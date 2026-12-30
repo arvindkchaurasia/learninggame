@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Memory Lights</title>
+<style>body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#fef9c3,#e0e7ff);color:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;margin:0}.card{background:#fff;border-radius:26px;padding:24px;max-width:500px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(15,23,42,.14);border:4px solid #fff}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-weight:800}.top-right{display:flex;align-items:center;gap:8px}.coins{background:#fef3c7;border:2px solid #f59e0b;color:#92400e;padding:4px 12px;border-radius:999px}.pads{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}button.pad{height:110px;border:4px solid #fff;border-radius:20px;cursor:pointer;font-size:1.3rem;font-weight:900;color:#fff;opacity:.78}button.pad.lit{opacity:1;transform:scale(1.04);filter:brightness(1.25)}.p0{background:#ef4444}.p1{background:#22c55e}.p2{background:#3b82f6}.p3{background:#f59e0b}.btn{border:none;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;font-weight:800;padding:10px 22px;border-radius:12px;cursor:pointer}.msg{font-weight:800;min-height:24px;margin-top:10px}
+    .sfx-btn { border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-family: inherit; font-weight: 800; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }
+    .sfx-btn:hover { background: #e2e8f0; }
+</style></head>
+<body><div class="card"><div class="top"><span>💡 Memory Lights</span><div class="top-right"><button type="button" class="sfx-btn" id="sfxToggle" onclick="sfxToggle()">🔊 Sound On</button><span class="coins">🪙 <span id="c">0</span></span></div></div><p>Watch the glowing order, then tap the pads in the same sequence!</p><div class="pads"><button type="button" class="pad p0" id="p0" onclick="tap(0)">Red</button><button type="button" class="pad p1" id="p1" onclick="tap(1)">Green</button><button type="button" class="pad p2" id="p2" onclick="tap(2)">Blue</button><button type="button" class="pad p3" id="p3" onclick="tap(3)">Gold</button></div><button class="btn" onclick="startGame()">▶ Start Round</button><div class="msg" id="msg">Press Start Round!</div></div>
+<script>
+    let __sfxMuted = false;
+    let __audioCtx = null;
+    function __getCtx() {
+      try {
+        if (!__audioCtx) __audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (__audioCtx.state === 'suspended') __audioCtx.resume();
+      } catch (e) {}
+      return __audioCtx;
+    }
+    function sfxToggle() {
+      __sfxMuted = !__sfxMuted;
+      const b = document.getElementById('sfxToggle');
+      if (b) b.textContent = __sfxMuted ? '🔇 Sound Off' : '🔊 Sound On';
+      if (!__sfxMuted) sfxPop(520);
+    }
+    function sfxPop(startFreq = 420) {
+      if (__sfxMuted) return;
+      try {
+        const ctx = __getCtx(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(startFreq, now);
+        o.frequency.exponentialRampToValueAtTime(startFreq * 1.65, now + 0.085);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.14, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.12);
+      } catch (e) {}
+    }
+    function sfxTap(freq = 300) {
+      if (__sfxMuted) return;
+      try {
+        const ctx = __getCtx(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.07);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.10, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.10);
+      } catch (e) {}
+    }
+    function sfxChime() {
+      if (__sfxMuted) return;
+      try {
+        const ctx = __getCtx(); if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((f, idx) => {
+          const t = ctx.currentTime + idx * 0.065;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.26);
+        });
+      } catch (e) {}
+    }
+    function sfxTone(freq, dur = 0.22) {
+      if (__sfxMuted) return;
+      try {
+        const ctx = __getCtx(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.13, now + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+const K='brain-memory-v1-coins',PAD_TONES=[261.63,329.63,392.00,523.25];let coins=0;try{coins=parseInt(localStorage.getItem(K)||'0',10)||0}catch(e){}document.getElementById('c').textContent=coins;let seq=[],user=[],playing=false;
+function flash(i,ms=420){const el=document.getElementById('p'+i);el.classList.add('lit');sfxTone(PAD_TONES[i],ms/1000);setTimeout(()=>el.classList.remove('lit'),ms);}
+window.startGame=function(){sfxPop(440);seq=[Math.floor(Math.random()*4),Math.floor(Math.random()*4)];user=[];playing=true;document.getElementById('msg').textContent='Watch carefully...';seq.forEach((p,idx)=>setTimeout(()=>flash(p),500+idx*650));setTimeout(()=>{document.getElementById('msg').textContent='Your turn! Repeat the order.';},500+seq.length*650);};
+window.tap=function(i){if(!playing)return;flash(i,220);user.push(i);const pos=user.length-1;if(user[pos]!==seq[pos]){playing=false;sfxTap(200);document.getElementById('msg').textContent='Almost! Press Start Round to try again.';return;}if(user.length===seq.length){playing=false;coins+=1;setTimeout(()=>sfxChime(),160);try{localStorage.setItem(K,String(coins))}catch(e){}document.getElementById('c').textContent=coins;document.getElementById('msg').textContent='🎉 Perfect memory! +1 Gold Coin!';}};
+</script></body></html>

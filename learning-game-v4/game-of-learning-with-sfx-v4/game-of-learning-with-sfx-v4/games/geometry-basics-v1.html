@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>geometry-basics-v1 | Interactive Geometry Game</title>
+  <style>
+    /* Design Tokens & Reset */
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --pink: #ec4899;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #1d4ed8 0%, var(--bg1) 45%, #311042 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Animated Cosmic Stars Background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 72% 14%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(3px 3px at 85% 58%, rgba(147,197,253,0.6), transparent),
+        radial-gradient(2px 2px at 26% 84%, rgba(244,114,182,0.55), transparent),
+        radial-gradient(2px 2px at 58% 35%, rgba(253,224,71,0.5), transparent);
+      animation: twinkle 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    /* Main Fluid Container */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .age-tag {
+      background: rgba(236,72,153,0.25);
+      border: 1px solid rgba(244,114,182,0.6);
+      color: #fce7f3;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons (Mobile-Safe Touch Targets) */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; box-shadow: 0 4px 0 #3730a3; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 #047857; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 0 #b45309; }
+    .btn-pink { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; box-shadow: 0 4px 0 #9d174d; }
+
+    /* Welcome Screen */
+    .welcome {
+      background: var(--card);
+      border-radius: 30px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.7rem, 4vw, 2.8rem);
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 640px;
+      margin: 0 auto 22px;
+      line-height: 1.5;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    /* Native Button Stage Cards */
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(99,102,241,0.18);
+    }
+
+    button.stage-card:active {
+      transform: scale(0.98);
+      border-color: #4f46e5;
+      background: #e0e7ff;
+    }
+
+    .stage-card .icon { font-size: 2rem; margin-bottom: 8px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 6px; font-size: 1.15rem; }
+    .stage-card p { font-size: 0.92rem; margin: 0; color: #475569; line-height: 1.4; }
+
+    /* Stage Navigation Tabs */
+    .stage-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255,255,255,0.14);
+      color: #e2e8f0;
+      border: 2px solid transparent;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #1e3a8a;
+      border-color: #38bdf8;
+    }
+
+    /* Quick-Jump Concept Pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255,255,255,0.15);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    /* Responsive Side-by-Side Main Content */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visual-box {
+      background: linear-gradient(145deg, #eff6ff, #f5f3ff);
+      border: 3px dashed #93c5fd;
+      border-radius: 20px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-box svg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.45rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .def-text {
+      font-size: 1rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 8px 0 12px;
+    }
+
+    .formula-box {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .ex-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ex-card .em { font-size: 1.4rem; }
+    .ex-card strong { font-size: 0.9rem; color: #0f172a; }
+    .ex-card span { font-size: 0.8rem; color: #475569; line-height: 1.3; }
+
+    .tip-bar {
+      margin-top: 14px;
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #065f46;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Quiz View */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 10px 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #6366f1; background: #eef2ff; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* Inline SVG Animations */
+    .draw {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: dash 1.8s ease forwards;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .pulse {
+      transform-origin: center;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Pause Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 26px;
+      padding: 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+
+    .modal h2 { color: #1e3a8a; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 18px; }
+
+    .hidden { display: none !important; }
+    .status-note { font-size: 0.78rem; color: #cbd5e1; text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <!-- Animated cosmic stars background -->
+  <div class="stars" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>📐</span>
+        <span class="badge">geometry-basics-v1</span>
+        <span class="age-tag">Ages 10–12</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.gbToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.gbPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.gbStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen (Native <button> stage cards for reliable mobile/touch launch) -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Welcome to Geometry Basics!</h1>
+      <p>Discover what geometry is, why engineers and designers use it every day, and how shapes, angles, area, and volume power the world around you.</p>
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.gbStart('learn')">
+          <div class="icon">🧭</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Step through 10 concepts from simple definitions to perimeter, area, circles, and 3D volume.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.gbStart('random')">
+          <div class="icon">🎲</div>
+          <h3>Stage 2: Geometry Lab</h3>
+          <p>Surprise Mode! Jump into random concepts to review animations and real-life applications.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.gbStart('quiz')">
+          <div class="icon">🏆</div>
+          <h3>Stage 3: Match &amp; Win Quiz</h3>
+          <p>Answer challenges with unlimited tries and zero penalties. Earn a gold coin for every right answer!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Stage View -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Game Stages">
+        <button type="button" class="tab" data-tab="learn" onclick="window.gbStart('learn')">Stage 1: Explore</button>
+        <button type="button" class="tab" data-tab="random" onclick="window.gbStart('random')">Stage 2: Random Lab</button>
+        <button type="button" class="tab" data-tab="quiz" onclick="window.gbStart('quiz')">Stage 3: Quiz</button>
+      </nav>
+
+      <!-- Stage 1 & Stage 2: Side-by-Side Concept View -->
+      <div id="viewLearn">
+        <div class="pills" id="topicPills"></div>
+        <div class="grid-main">
+          <!-- Left Panel: Animated Diagram & Controls -->
+          <div class="panel">
+            <span class="level-tag" id="conceptLevel">Foundation</span>
+            <h2 class="concept-title" id="conceptTitle">What is Geometry?</h2>
+            <div class="visual-box" id="conceptSvg"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-primary" onclick="window.gbReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-pink" onclick="window.gbSpeakCurrent()">🔊 Listen</button>
+            </div>
+          </div>
+
+          <!-- Right Panel: Definition, Formula, 2x2 Examples & Quick Tip -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptFormula"></div>
+            <h4 style="margin-bottom:8px; color:#1e293b;">Real-Life Uses &amp; Examples</h4>
+            <div class="examples-grid" id="conceptExamples"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row" id="learnNav">
+          <button type="button" class="btn btn-ghost" onclick="window.gbStep(-1)">⬅ Previous</button>
+          <span style="color:#e2e8f0; font-weight:700;" id="progressText">1 / 10</span>
+          <button type="button" class="btn btn-green" onclick="window.gbStep(1)">Next ➡</button>
+        </div>
+
+        <div class="nav-row hidden" id="randomNav" style="justify-content:center;">
+          <button type="button" class="btn btn-gold" onclick="window.gbSurprise()">🎲 Surprise Me!</button>
+        </div>
+      </div>
+
+      <!-- Stage 3: Match & Win Quiz -->
+      <div id="viewQuiz" class="hidden">
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Challenge</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="visual-box" id="quizSvg" style="min-height:170px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-pink" onclick="window.gbSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-green hidden" id="btnNextQuiz" onclick="window.gbNextQuiz()">Next Challenge ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-note">Open in Chrome, Edge, or Safari for voice narration.</div>
+  </div>
+
+  <!-- Pause / Continue Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="window.gbPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-ghost" style="color:#0f172a; background:#e2e8f0;" onclick="window.gbPause(false); window.gbStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Safe persistent storage key for geometry-basics-v1
+    const STORAGE_KEY = 'geometry-basics-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let mode = 'menu';
+    let currentIdx = 0;
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    // Load saved coins safely
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // 10 Progressive Geometry Concepts (Simple Foundations → Advanced Topics)
+    const concepts = [
+      {
+        level: 'Foundation 1',
+        title: 'What is Geometry?',
+        def: 'Geometry means "Earth measurement." It is the branch of math that studies shapes, sizes, positions, and how things fit together in space.',
+        formula: 'Big Idea: Points → Lines → Angles → 2D Shapes → 3D Objects',
+        tip: 'Look around your room: screens, doors, clocks, and pizza slices are all geometry in action!',
+        examples: [
+          { em: '🏗️', name: 'Architecture', desc: 'Helps engineers design safe bridges and tall skyscrapers.' },
+          { em: '🎮', name: 'Video Games', desc: '3D worlds are built out of thousands of tiny triangles.' },
+          { em: '⚽', name: 'Sports Fields', desc: 'Lines, circles, and angles keep games fair and measured.' },
+          { em: '🗺️', name: 'Maps & GPS', desc: 'Measures distances and directions across the planet.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><rect class="draw" x="28" y="45" width="76" height="76" rx="8" fill="rgba(59,130,246,0.18)" stroke="#2563eb" stroke-width="5"/><polygon class="draw" points="168,35 215,121 121,121" fill="rgba(236,72,153,0.18)" stroke="#db2777" stroke-width="5"/><circle class="pulse" cx="120" cy="142" r="28" fill="rgba(16,185,129,0.22)" stroke="#059669" stroke-width="5"/></svg>`
+      },
+      {
+        level: 'Foundation 2',
+        title: 'Points, Lines & Rays',
+        def: 'A point is an exact location. A line goes forever in both directions. A line segment has two endpoints, and a ray starts at one point and goes forever in one direction.',
+        formula: 'Segment = Fixed length | Line = Goes forever ↔ | Ray = Starts & goes →',
+        tip: 'Think of a ray of sunlight: it starts at the Sun and shoots out into space!',
+        examples: [
+          { em: '📍', name: 'Point', desc: 'A pin dropped on a map showing one exact spot.' },
+          { em: '📏', name: 'Line Segment', desc: 'A ruler edge or the side of a soccer goal.' },
+          { em: '🔦', name: 'Ray', desc: 'A flashlight beam starting at the bulb.' },
+          { em: '🛤️', name: 'Parallel Lines', desc: 'Train tracks that stay the same distance apart.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><circle cx="50" cy="45" r="7" fill="#ef4444"/><text x="66" y="50" font-size="14" font-weight="700" fill="#1e293b">Point</text><line class="draw" x1="30" y1="90" x2="210" y2="90" stroke="#2563eb" stroke-width="5"/><circle cx="30" cy="90" r="6" fill="#2563eb"/><circle cx="210" cy="90" r="6" fill="#2563eb"/><text x="82" y="80" font-size="13" font-weight="700" fill="#1e3a8a">Segment</text><line class="draw" x1="40" y1="145" x2="205" y2="145" stroke="#10b981" stroke-width="5"/><circle cx="40" cy="145" r="6" fill="#10b981"/><polygon points="205,145 190,136 190,154" fill="#10b981"/><text x="98" y="135" font-size="13" font-weight="700" fill="#065f46">Ray</text></svg>`
+      },
+      {
+        level: 'Foundation 3',
+        title: 'Angles: Acute, Right & Obtuse',
+        def: 'An angle is formed when two rays meet at a corner called a vertex. We measure angles in degrees (°).',
+        formula: 'Acute < 90° | Right = 90° | Obtuse > 90° & < 180°',
+        tip: 'A square corner (like a book) is always a Right Angle (90°).',
+        examples: [
+          { em: '🍕', name: 'Acute Angle', desc: 'A pointy slice of pizza (less than 90°).' },
+          { em: '📘', name: 'Right Angle', desc: 'The corner of a notebook or phone screen (90°).' },
+          { em: '📖', name: 'Obtuse Angle', desc: 'A wide-open laptop screen (more than 90°).' },
+          { em: '⏰', name: 'Clock Hands', desc: 'At 3:00, clock hands form an exact 90° angle.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><line x1="60" y1="145" x2="195" y2="145" stroke="#1e293b" stroke-width="5"/><line class="draw" x1="60" y1="145" x2="135" y2="48" stroke="#ec4899" stroke-width="5"/><path class="pulse" d="M 105 145 A 45 45 0 0 0 88 110" fill="none" stroke="#f59e0b" stroke-width="5"/><rect x="60" y="128" width="17" height="17" fill="none" stroke="#3b82f6" stroke-width="3" opacity="0.5"/><text x="108" y="118" font-size="16" font-weight="800" fill="#b45309">52°</text><circle cx="60" cy="145" r="7" fill="#0f172a"/></svg>`
+      },
+      {
+        level: 'Core 4',
+        title: 'Polygons & Symmetry',
+        def: 'A polygon is a flat, closed shape with straight sides. A shape has symmetry if you can fold it in half and both sides match perfectly.',
+        formula: 'Triangle (3) · Quadrilateral (4) · Pentagon (5) · Hexagon (6)',
+        tip: 'Circles are NOT polygons because they have curved edges instead of straight sides.',
+        examples: [
+          { em: '🛑', name: 'Octagon', desc: 'A STOP sign has 8 equal straight sides.' },
+          { em: '🐝', name: 'Hexagon', desc: 'Honeycomb cells pack together with no wasted space.' },
+          { em: '🦋', name: 'Symmetry', desc: 'Butterfly wings mirror each other across the center.' },
+          { em: '🪁', name: 'Quadrilateral', desc: 'Kites, rectangles, and squares all have 4 sides.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><polygon class="draw" points="120,25 182,60 182,130 120,165 58,130 58,60" fill="rgba(139,92,246,0.22)" stroke="#7c3aed" stroke-width="5"/><line x1="120" y1="15" x2="120" y2="175" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 6"/><text x="86" y="102" font-size="15" font-weight="800" fill="#4c1d95">6 sides</text></svg>`
+      },
+      {
+        level: 'Core 5',
+        title: 'Triangles & 180° Rule',
+        def: 'Every triangle has 3 sides and 3 angles. No matter how stretched or tiny a triangle is, its three inside angles ALWAYS add up to 180°!',
+        formula: 'Angle A + Angle B + Angle C = 180°',
+        tip: 'Triangles are the strongest shape in construction because they do not bend easily.',
+        examples: [
+          { em: '🌉', name: 'Bridge Trusses', desc: 'Steel triangles carry heavy cars and trains.' },
+          { em: '⛺', name: 'Camping Tents', desc: 'Triangular frames stand firm in the wind.' },
+          { em: '📐', name: 'Right Triangle', desc: 'One corner is 90°, used in stairs and ramps.' },
+          { em: '🔺', name: 'Equilateral', desc: 'All 3 sides equal and each angle is 60°.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><polygon class="draw" points="120,30 205,155 35,155" fill="rgba(59,130,246,0.18)" stroke="#2563eb" stroke-width="5"/><text x="103" y="75" font-size="14" font-weight="800" fill="#1e3a8a">60°</text><text x="56" y="145" font-size="14" font-weight="800" fill="#1e3a8a">60°</text><text x="155" y="145" font-size="14" font-weight="800" fill="#1e3a8a">60°</text></svg>`
+      },
+      {
+        level: 'Measurement 6',
+        title: 'Perimeter (Distance Around)',
+        def: 'Perimeter is the total distance around the outside edge of a flat shape. Just add up the length of every side!',
+        formula: 'Rectangle: P = 2 × (Length + Width)',
+        tip: 'Imagine walking along a backyard fence—the total steps around is the perimeter.',
+        examples: [
+          { em: '🏡', name: 'Building a Fence', desc: 'Tells you how much wood or wire to buy.' },
+          { em: '🖼️', name: 'Picture Frames', desc: 'Measures the trim needed around a photo.' },
+          { em: '🏃', name: 'Running Tracks', desc: 'One lap around the track is its perimeter.' },
+          { em: '🎄', name: 'String Lights', desc: 'How many feet of lights wrap around a window.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><rect class="draw" x="45" y="50" width="150" height="90" rx="6" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="6"/><text x="108" y="40" font-size="14" font-weight="800" fill="#065f46">6 cm</text><text x="108" y="162" font-size="14" font-weight="800" fill="#065f46">6 cm</text><text x="10" y="100" font-size="14" font-weight="800" fill="#065f46">4</text><text x="205" y="100" font-size="14" font-weight="800" fill="#065f46">4</text></svg>`
+      },
+      {
+        level: 'Measurement 7',
+        title: 'Area (Space Inside)',
+        def: 'Area is the amount of flat surface inside a shape, measured in square units (like square inches or square meters).',
+        formula: 'Rectangle: Area = Length × Width',
+        tip: 'Think of perimeter as the fence, and area as the grass inside the yard!',
+        examples: [
+          { em: '🎨', name: 'Painting a Wall', desc: 'Tells you how many cans of paint you need.' },
+          { em: '🧱', name: 'Floor Tiles', desc: 'Counts how many tiles cover a kitchen floor.' },
+          { em: '🌱', name: 'Garden Beds', desc: 'Measures space available for planting seeds.' },
+          { em: '📱', name: 'Screen Size', desc: 'How much viewing space is on a tablet.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><g stroke="#2563eb" stroke-width="2" fill="rgba(59,130,246,0.22)"><rect x="45" y="50" width="50" height="45"/><rect x="95" y="50" width="50" height="45"/><rect x="145" y="50" width="50" height="45"/><rect x="45" y="95" width="50" height="45"/><rect x="95" y="95" width="50" height="45"/><rect x="145" y="95" width="50" height="45"/></g><text x="72" y="164" font-size="14" font-weight="800" fill="#1e3a8a">3 × 2 = 6 sq units</text></svg>`
+      },
+      {
+        level: 'Advanced 8',
+        title: 'Circles: Radius, Diameter & π',
+        def: 'A circle is the set of all points equal distance from a center. The radius goes from center to edge. The diameter goes all the way across through the center.',
+        formula: 'Diameter = 2 × Radius | Circumference ≈ 3.14 × Diameter (π)',
+        tip: 'Pi (π ≈ 3.14) is a magical number that works for every single circle in the universe!',
+        examples: [
+          { em: '🚲', name: 'Bicycle Wheels', desc: 'Diameter determines how far one spin rolls.' },
+          { em: '🎯', name: 'Targets & Clocks', desc: 'Equal radius keeps every side balanced.' },
+          { em: '🏀', name: 'Sports Balls', desc: 'Spheres roll smoothly in every direction.' },
+          { em: '🛰️', name: 'Orbits', desc: 'Satellites travel in curved paths around Earth.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><circle class="draw" cx="120" cy="95" r="65" fill="rgba(236,72,153,0.14)" stroke="#db2777" stroke-width="5"/><line x1="120" y1="95" x2="185" y2="95" stroke="#2563eb" stroke-width="5"/><circle cx="120" cy="95" r="6" fill="#0f172a"/><text x="132" y="87" font-size="13" font-weight="800" fill="#1d4ed8">Radius</text><text x="95" y="180" font-size="13" font-weight="800" fill="#be185d">π ≈ 3.14</text></svg>`
+      },
+      {
+        level: 'Advanced 9',
+        title: '3D Shapes & Volume',
+        def: '3D shapes have length, width, AND height. Volume measures how much space fits inside a 3D object, measured in cubic units.',
+        formula: 'Box (Rectangular Prism): Volume = Length × Width × Height',
+        tip: 'Think of volume as how many cups of water or sand can fill a container.',
+        examples: [
+          { em: '📦', name: 'Shipping Boxes', desc: 'Calculates how many items fit inside a box.' },
+          { em: '🏊', name: 'Swimming Pools', desc: 'Measures how many gallons of water fill the pool.' },
+          { em: '🥤', name: 'Soda Cans', desc: 'Cylinders hold liquids efficiently.' },
+          { em: '🧊', name: 'Ice Cubes', desc: 'A cube has equal length, width, and height.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><g class="pulse" stroke="#4f46e5" stroke-width="4" fill="rgba(99,102,241,0.18)"><polygon points="75,70 155,70 185,45 105,45"/><rect x="75" y="70" width="80" height="80"/><polygon points="155,70 185,45 185,125 155,150"/></g><text x="92" y="176" font-size="13" font-weight="800" fill="#312e81">L × W × H</text></svg>`
+      },
+      {
+        level: 'Advanced 10',
+        title: 'Coordinate Grids',
+        def: 'A coordinate grid uses two number lines (x across, y up) to pinpoint exact locations using pairs of numbers like (3, 2).',
+        formula: 'Ordered Pair = (x, y) → First go across, then go up!',
+        tip: 'Remember: walk into the building (x) before you take the elevator up (y).',
+        examples: [
+          { em: '🗺️', name: 'Maps', desc: 'Find cities quickly using grid coordinates.' },
+          { em: '💻', name: 'Computer Graphics', desc: 'Every pixel on your screen has an (x, y) spot.' },
+          { em: '♟️', name: 'Chessboards', desc: 'Each square has a unique letter-number address.' },
+          { em: '✈️', name: 'Air Traffic', desc: 'Pilots track aircraft positions in 3D space.' }
+        ],
+        svg: `<svg viewBox="0 0 240 190"><g stroke="#cbd5e1" stroke-width="2"><line x1="40" y1="30" x2="40" y2="155"/><line x1="80" y1="30" x2="80" y2="155"/><line x1="120" y1="30" x2="120" y2="155"/><line x1="160" y1="30" x2="160" y2="155"/><line x1="200" y1="30" x2="200" y2="155"/><line x1="40" y1="155" x2="205" y2="155"/><line x1="40" y1="115" x2="205" y2="115"/><line x1="40" y1="75" x2="205" y2="75"/><line x1="40" y1="35" x2="205" y2="35"/></g><line x1="40" y1="155" x2="205" y2="155" stroke="#0f172a" stroke-width="4"/><line x1="40" y1="155" x2="40" y2="25" stroke="#0f172a" stroke-width="4"/><circle class="pulse" cx="160" cy="75" r="8" fill="#ef4444"/><text x="145" y="60" font-size="13" font-weight="800" fill="#b91c1c">(3, 2)</text></svg>`
+      }
+    ];
+
+    // 6 Interactive Multiple-Choice Quiz Challenges
+    const quizzes = [
+      { tag: 'Angles Quiz', q: 'An angle that measures 50° (smaller than a square corner) is called what?', svg: concepts[2].svg, opts: ['Acute Angle', 'Right Angle', 'Obtuse Angle', 'Straight Line'], ans: 0 },
+      { tag: 'Perimeter Quiz', q: 'A rectangular garden is 6 meters long and 4 meters wide. What is its perimeter?', svg: concepts[5].svg, opts: ['10 meters', '20 meters', '24 meters', '12 meters'], ans: 1 },
+      { tag: 'Area Quiz', q: 'A rectangle is 3 units wide and 2 units tall. What is its area?', svg: concepts[6].svg, opts: ['5 square units', '6 square units', '10 square units', '12 square units'], ans: 1 },
+      { tag: 'Triangles Quiz', q: 'All three inside angles of ANY triangle always add up to:', svg: concepts[4].svg, opts: ['90°', '120°', '180°', '360°'], ans: 2 },
+      { tag: 'Circles Quiz', q: 'If a circle has a radius of 5 cm, what is its diameter?', svg: concepts[7].svg, opts: ['2.5 cm', '5 cm', '10 cm', '15 cm'], ans: 2 },
+      { tag: '3D Volume Quiz', q: 'Which formula gives the volume of a rectangular box?', svg: concepts[8].svg, opts: ['L + W + H', '2 × (L + W)', 'L × W × H', 'π × Radius'], ans: 2 }
+    ];
+
+    // Safe Web Audio API tone helper
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) { /* audio blocked or unavailable */ }
+    }
+
+    // Safe Web Speech API narration helper
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__gbUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) { /* speechSynthesis unavailable */ }
+    }
+
+    // Persist gold coins safely
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try {
+        localStorage.setItem(STORAGE_KEY, String(coins));
+      } catch (e) { /* storage unavailable */ }
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+    }
+
+    function renderPills() {
+      const el = document.getElementById('topicPills');
+      el.innerHTML = '';
+      if (mode !== 'learn') return;
+      concepts.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill' + (i === currentIdx ? ' active' : '');
+        b.textContent = (i + 1) + '. ' + c.title.split(':')[0];
+        b.onclick = () => {
+          currentIdx = i;
+          renderConcept();
+          beep(520, 0.08);
+        };
+        el.appendChild(b);
+      });
+    }
+
+    function renderConcept() {
+      const c = concepts[currentIdx];
+      document.getElementById('conceptLevel').textContent = c.level;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptFormula').textContent = c.formula;
+      document.getElementById('conceptTip').textContent = '💡 ' + c.tip;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('progressText').textContent = (currentIdx + 1) + ' / ' + concepts.length;
+      document.getElementById('conceptExamples').innerHTML = c.examples.map(e =>
+        `<div class="ex-card"><div class="em">${e.em}</div><strong>${e.name}</strong><span>${e.desc}</span></div>`
+      ).join('');
+      renderPills();
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = quizzes[quizIdx];
+      document.getElementById('quizTag').textContent = item.tag + ` (${quizIdx + 1}/${quizzes.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvg').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (quizAnswered) return;
+          if (i === item.ans) {
+            quizAnswered = true;
+            btn.classList.add('correct');
+            document.getElementById('quizFeedback').textContent = '🎉 Spot on! +1 Gold Coin!';
+            document.getElementById('quizFeedback').style.color = '#059669';
+            addCoin();
+            document.getElementById('btnNextQuiz').classList.remove('hidden');
+          } else {
+            btn.classList.add('wrong');
+            document.getElementById('quizFeedback').textContent = 'Almost! No penalty—try another option.';
+            document.getElementById('quizFeedback').style.color = '#dc2626';
+            beep(260, 0.14, 'sawtooth');
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    // Globally exposed handlers for reliable mobile/touch/desktop interaction
+    window.gbStart = function (newMode) {
+      mode = newMode;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (mode === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === mode);
+      });
+
+      const learnEl = document.getElementById('viewLearn');
+      const quizEl = document.getElementById('viewQuiz');
+      if (mode === 'quiz') {
+        learnEl.classList.add('hidden');
+        quizEl.classList.remove('hidden');
+        renderQuiz();
+      } else {
+        quizEl.classList.add('hidden');
+        learnEl.classList.remove('hidden');
+        document.getElementById('learnNav').classList.toggle('hidden', mode !== 'learn');
+        document.getElementById('randomNav').classList.toggle('hidden', mode !== 'random');
+        if (mode === 'random') {
+          currentIdx = Math.floor(Math.random() * concepts.length);
+        }
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.gbStep = function (dir) {
+      currentIdx = (currentIdx + dir + concepts.length) % concepts.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.gbSurprise = function () {
+      let next = currentIdx;
+      while (next === currentIdx) {
+        next = Math.floor(Math.random() * concepts.length);
+      }
+      currentIdx = next;
+      renderConcept();
+      beep(620, 0.1, 'triangle');
+    };
+
+    window.gbReplay = function () {
+      const box = document.getElementById('conceptSvg');
+      const html = box.innerHTML;
+      box.innerHTML = '';
+      requestAnimationFrame(() => { box.innerHTML = html; });
+      beep(640, 0.08);
+    };
+
+    window.gbSpeakCurrent = function () {
+      const c = concepts[currentIdx];
+      speak(`${c.title}. ${c.def} ${c.tip}`);
+    };
+
+    window.gbSpeakQuiz = function () {
+      speak(quizzes[quizIdx].q);
+    };
+
+    window.gbNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % quizzes.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.gbToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.gbPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize coin display on load
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

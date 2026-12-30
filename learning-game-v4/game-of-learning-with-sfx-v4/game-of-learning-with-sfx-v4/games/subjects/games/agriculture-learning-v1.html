@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>agriculture-learning-v1 | From Seed to Table</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-deep: #022c22;
+      --bg-forest: #064e3b;
+      --bg-teal: #115e59;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --sky: #0ea5e9;
+      --sky-dark: #0369a1;
+      --earth: #92400e;
+      --rose: #f43f5e;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #0f766e 0%, var(--bg-forest) 45%, var(--bg-deep) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Sunlit Farm & Pollen Particle Background */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 18%, rgba(253, 224, 71, 0.55), transparent),
+        radial-gradient(3px 3px at 78% 12%, rgba(110, 231, 183, 0.55), transparent),
+        radial-gradient(2px 2px at 42% 70%, rgba(251, 191, 36, 0.45), transparent),
+        radial-gradient(3px 3px at 88% 58%, rgba(52, 211, 153, 0.5), transparent),
+        radial-gradient(2px 2px at 24% 84%, rgba(254, 240, 138, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 62% 36%, rgba(255, 255, 255, 0.5), transparent);
+      animation: twinkle 6.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.92; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #10b981, #f59e0b);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .age-tag {
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= BUTTONS (TOUCH-SAFE) ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 0 var(--gold-dark); }
+    .btn-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 4px 0 var(--sky-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1.5px solid #6ee7b7;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #d1fae5; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      color: #064e3b;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    /* ================= AGRICULTURE DEFINITION BANNER ================= */
+    .ag-intro-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+      border: 2px solid #10b981;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #064e3b;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
+    }
+
+    .ag-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #fbbf24;
+    }
+
+    .ag-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #059669, #d97706);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .ag-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #10b981;
+      background: #ecfdf5;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #d1fae5; color: #065f46; }
+    .diff-2 { background: #fef3c7; color: #92400e; }
+    .diff-3 { background: #e0f2fe; color: #075985; }
+    .diff-4 { background: #ede9fe; color: #5b21b6; }
+    .diff-5 { background: #ffe4e6; color: #9f1239; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ecfdf5;
+      border: 2px solid transparent;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #064e3b;
+      border-color: #fbbf24;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #fbbf24;
+      color: #451a03;
+      border-color: #fbbf24;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #ecfdf5 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ================= GLOSSARY PANEL ================= */
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #065f46;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #d1fae5;
+      color: #064e3b;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .formula-box {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #065f46;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= 4 REAL-WORLD EXAMPLE CARDS ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #064e3b;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #10b981; background: #ecfdf5; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= EDUCATIONAL SVG ANIMATIONS ================= */
+    .anim-on .flow-dash {
+      stroke-dasharray: 8 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+
+    .anim-on .drop-fall {
+      animation: dripFall 1.8s ease-in infinite;
+    }
+    .anim-on .drop-fall-2 {
+      animation: dripFall 1.8s ease-in 0.6s infinite;
+    }
+    @keyframes dripFall {
+      0% { transform: translateY(0px); opacity: 0.2; }
+      35% { opacity: 1; }
+      100% { transform: translateY(38px); opacity: 0; }
+    }
+
+    .anim-on .glow-soft { animation: glowSoft 2.3s ease-in-out infinite; }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .anim-on .drone-hover { animation: hoverY 2.6s ease-in-out infinite; }
+    @keyframes hoverY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .anim-on .sprout-grow {
+      transform-origin: 160px 140px;
+      animation: growPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes growPulse {
+      0%, 100% { transform: scaleY(0.92); }
+      50% { transform: scaleY(1.06); }
+    }
+
+    .anim-on .spin-slow {
+      transform-origin: 160px 104px;
+      animation: spinSlow 11s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #064e3b; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>🌾</span>
+        <span class="badge">agriculture-learning-v1</span>
+        <span class="age-tag">Ages 10+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.agToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.agPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.agStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>From Seed to Table!</h1>
+      <p>Discover where your food truly comes from and explore the science, soil, water, ecology, and modern technology needed to grow it sustainably. Every concept pairs an <strong>animated SVG textbook plate</strong> with a <strong>Glossary &amp; Terms Shown</strong> panel, real-world examples, and voice narration!</p>
+
+      <div class="ag-intro-banner">
+        <strong class="banner-label">🌱 What is Agriculture?</strong>
+        <p><strong>Agriculture</strong> is the science, art, and practice of growing crops and raising animals to produce food, fiber, and resources—connecting healthy soil, sunlight, water, and smart farming directly to the meals on your table.</p>
+      </div>
+
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.agStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">🌱</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Farm to Table, Soil &amp; Living Dirt, Plant Needs, and Seeds &amp; Germination.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.agStart('stage2')">
+          <span class="diff diff-2">Simple–Int.</span>
+          <div class="icon">💧</div>
+          <h3>Stage 2: Growing Crops</h3>
+          <p>Irrigation, Composting (NPK), Pollination, and Crop Rotation.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.agStart('stage3')">
+          <span class="diff diff-3">Int.–Complex</span>
+          <div class="icon">🚜</div>
+          <h3>Stage 3: Farm Ecosystems</h3>
+          <p>Grains &amp; Fruits, Sustainable Grazing, Seasons, and Food Preservation.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.agStart('stage4')">
+          <span class="diff diff-4">Complex</span>
+          <div class="icon">🛰️</div>
+          <h3>Stage 4: Modern Farming</h3>
+          <p>Regenerative Ag, Hydroponics, Precision Drones &amp; Food Security.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.agStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Harvest Quiz (20)</h3>
+          <p>Filter by stage or play All Mixed Challenges to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Agriculture Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.agStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.agStart('stage2')">2: Growing Crops</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.agStart('stage3')">3: Ecosystems</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.agStart('stage4')">4: Modern Ag</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.agStart('stage5')">5: Harvest Quiz (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1AgBanner" class="ag-intro-banner on-dark hidden">
+          <strong class="banner-label">🌱 What is Agriculture?</strong>
+          <p><strong>Agriculture</strong> is the science and practice of cultivating soil, growing crops, and raising animals to feed and clothe the world.</p>
+        </div>
+
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Card: Animated SVG Plate + Controls + Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">Farm to Table</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-emerald" onclick="window.agReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-sky" onclick="window.agSpeakCurrent()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Definition, Key Principle, 4 Real-World Cards, Plate Tip -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptRule"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-World Examples</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.agStep(-1)">⬅ Previous</button>
+          <span style="color:#fef3c7; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-gold" onclick="window.agStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Harvest Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.agSetQuizFilter('all')">All Mixed (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.agSetQuizFilter('stage1')">Stage 1 (5)</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.agSetQuizFilter('stage2')">Stage 2 (5)</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.agSetQuizFilter('stage3')">Stage 3 (5)</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.agSetQuizFilter('stage4')">Stage 4 (5)</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Harvest Quiz</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-sky" onclick="window.agSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.agNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready scientific SVG plates with zero external image dependencies. Tap <strong>Search Real Photo ↗</strong> on any example card to browse Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-emerald" onclick="window.agPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.agPause(false); window.agStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'agriculture-learning-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED SCIENTIFIC SVG PLATES =================
+    const SVGS = {
+      farmToTable: `<svg viewBox="0 0 320 205" aria-label="Farm to table journey diagram">
+        <rect x="12" y="28" width="84" height="62" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+        <text x="54" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">1. FARM</text>
+        <text x="54" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Grow &amp; Harvest</text>
+        <rect x="118" y="28" width="84" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="160" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">2. PROCESS</text>
+        <text x="160" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Clean &amp; Pack</text>
+        <rect x="224" y="28" width="84" height="62" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="266" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#075985">3. MARKET</text>
+        <text x="266" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Ship &amp; Store</text>
+        <rect x="88" y="122" width="144" height="58" rx="14" fill="#064e3b" stroke="#fbbf24" stroke-width="3"/>
+        <text x="160" y="148" text-anchor="middle" font-size="12" font-weight="900" fill="#fef3c7">4. YOUR TABLE</text>
+        <text x="160" y="166" text-anchor="middle" font-size="9.5" font-weight="700" fill="#a7f3d0">Fresh Nutritious Meals</text>
+        <path class="flow-dash" d="M96 59 L118 59 M202 59 L224 59 M266 90 Q266 151 232 151" fill="none" stroke="#0f172a" stroke-width="3"/>
+      </svg>`,
+
+      soilLayers: `<svg viewBox="0 0 320 205" aria-label="Soil horizons cross-section">
+        <rect x="30" y="26" width="260" height="30" rx="6" fill="#3f2718"/>
+        <rect x="30" y="56" width="260" height="44" fill="#5c3a21"/>
+        <rect x="30" y="100" width="260" height="46" fill="#92400e"/>
+        <rect x="30" y="146" width="260" height="36" rx="6" fill="#64748b"/>
+        <path class="sprout-grow" d="M160 26 L160 8 M160 18 Q144 8 136 16 M160 14 Q176 4 184 12" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+        <g font-size="10.5" font-weight="800" fill="#ffffff">
+          <text x="44" y="45">O-Horizon: Humus (Organic Matter)</text>
+          <text x="44" y="82">A-Horizon: Topsoil (Roots &amp; Microbes)</text>
+          <text x="44" y="127">B-Horizon: Subsoil (Minerals &amp; Clay)</text>
+          <text x="44" y="168">C-Horizon: Bedrock (Parent Rock)</text>
+        </g>
+      </svg>`,
+
+      plantNeeds: `<svg viewBox="0 0 320 205" aria-label="Plant photosynthesis inputs and outputs">
+        <rect x="0" y="152" width="320" height="53" fill="#78350f" opacity="0.22"/>
+        <circle class="glow-soft" cx="56" cy="48" r="24" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
+        <line class="flow-dash" x1="80" y1="62" x2="140" y2="92" stroke="#f59e0b" stroke-width="3.5"/>
+        <path d="M160 156 L160 72" stroke="#059669" stroke-width="8" stroke-linecap="round"/>
+        <path d="M160 156 Q140 176 118 186 M160 156 Q180 176 202 186" fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M158 112 C122 92, 102 108, 118 128 C132 140, 152 126, 158 112 Z" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+        <path d="M162 96 C198 76, 218 92, 202 112 C188 124, 168 110, 162 96 Z" fill="#34d399" stroke="#065f46" stroke-width="2"/>
+        <g font-size="10.5" font-weight="800">
+          <text x="18" y="84" fill="#b45309">Sunlight</text>
+          <text x="208" y="64" fill="#0284c7">CO₂ In → O₂ Out</text>
+          <text x="210" y="182" fill="#78350f">H₂O + NPK ↑</text>
+        </g>
+      </svg>`,
+
+      germination: `<svg viewBox="0 0 320 205" aria-label="Seed anatomy and germination steps">
+        <rect x="0" y="132" width="320" height="73" fill="#92400e" opacity="0.22"/>
+        <!-- Step 1: Seed -->
+        <ellipse cx="64" cy="148" rx="18" ry="12" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+        <text x="64" y="182" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f">1. Dormant Seed</text>
+        <!-- Step 2: Radicle Root -->
+        <ellipse cx="160" cy="142" rx="16" ry="11" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+        <path d="M160 153 Q156 170 166 178" fill="none" stroke="#a16207" stroke-width="4" stroke-linecap="round"/>
+        <text x="160" y="194" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f">2. Radicle Root</text>
+        <!-- Step 3: Shoot -->
+        <path class="sprout-grow" d="M256 140 L256 80 M256 96 Q236 80 226 92 M256 90 Q276 74 286 86" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+        <path d="M256 140 Q242 162 232 170 M256 140 Q270 162 280 170" fill="none" stroke="#78350f" stroke-width="3.5"/>
+        <text x="256" y="188" text-anchor="middle" font-size="10" font-weight="800" fill="#065f46">3. Sprout Shoot</text>
+      </svg>`,
+
+      irrigation: `<svg viewBox="0 0 320 205" aria-label="Drip irrigation tube watering roots">
+        <rect x="0" y="128" width="320" height="77" fill="#92400e" opacity="0.22"/>
+        <rect x="20" y="102" width="280" height="14" rx="7" fill="#1e293b"/>
+        <circle class="drop-fall" cx="84" cy="118" r="5.5" fill="#0ea5e9"/>
+        <circle class="drop-fall-2" cx="160" cy="118" r="5.5" fill="#0ea5e9"/>
+        <circle class="drop-fall" cx="236" cy="118" r="5.5" fill="#0ea5e9"/>
+        <path d="M84 102 L84 62 M160 102 L160 56 M236 102 L236 62" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="84" cy="58" rx="16" ry="8" fill="#10b981"/>
+        <ellipse cx="160" cy="52" rx="18" ry="9" fill="#34d399"/>
+        <ellipse cx="236" cy="58" rx="16" ry="8" fill="#10b981"/>
+        <text x="160" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">Drip Tube → Targeted Root Watering</text>
+      </svg>`,
+
+      compost: `<svg viewBox="0 0 320 205" aria-label="NPK nutrients and compost cycle">
+        <rect x="28" y="34" width="264" height="72" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="160" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">N · P · K  Essential Nutrients</text>
+        <rect x="46" y="66" width="66" height="28" rx="8" fill="#10b981"/><text x="79" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">N (Leaf)</text>
+        <rect x="127" y="66" width="66" height="28" rx="8" fill="#f59e0b"/><text x="160" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">P (Root)</text>
+        <rect x="208" y="66" width="66" height="28" rx="8" fill="#0ea5e9"/><text x="241" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">K (Fruit)</text>
+        <path class="flow-dash" d="M84 128 Q160 176 236 128" fill="none" stroke="#92400e" stroke-width="4"/>
+        <text x="160" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">Food Scraps + Microbes → Rich Humus</text>
+      </svg>`,
+
+      pollination: `<svg viewBox="0 0 320 205" aria-label="Bee transferring pollen between flowers">
+        <circle cx="80" cy="128" r="24" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
+        <circle cx="80" cy="128" r="10" fill="#78350f"/>
+        <circle cx="240" cy="128" r="24" fill="#fb7185" stroke="#e11d48" stroke-width="2.5"/>
+        <circle cx="240" cy="128" r="10" fill="#78350f"/>
+        <path class="flow-dash" d="M98 110 Q160 40 222 110" fill="none" stroke="#f59e0b" stroke-width="3.5"/>
+        <g class="drone-hover">
+          <ellipse cx="160" cy="68" rx="16" ry="10" fill="#facc15" stroke="#0f172a" stroke-width="2.5"/>
+          <line x1="154" y1="60" x2="154" y2="76" stroke="#0f172a" stroke-width="3"/>
+          <line x1="166" y1="60" x2="166" y2="76" stroke="#0f172a" stroke-width="3"/>
+          <ellipse cx="154" cy="54" rx="7" ry="4" fill="#e0f2fe" opacity="0.9"/>
+        </g>
+        <text x="160" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">Pollen Transfer → Seeds &amp; Fruit</text>
+      </svg>`,
+
+      rotation: `<svg viewBox="0 0 320 205" aria-label="4-year crop rotation cycle">
+        <g class="spin-slow">
+          <circle cx="160" cy="104" r="68" fill="none" stroke="#10b981" stroke-width="4" stroke-dasharray="12 8"/>
+        </g>
+        <rect x="116" y="16" width="88" height="32" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <text x="160" y="36" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">1. Legumes (+N)</text>
+        <rect x="218" y="88" width="90" height="32" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="263" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">2. Leafy Greens</text>
+        <rect x="116" y="160" width="88" height="32" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+        <text x="160" y="180" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9f1239">3. Fruit Crops</text>
+        <rect x="12" y="88" width="90" height="32" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="57" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">4. Root Crops</text>
+      </svg>`,
+
+      crops: `<svg viewBox="0 0 320 205" aria-label="Staple grains, vegetables, and orchard fruits">
+        <rect x="14" y="32" width="90" height="136" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="59" y="64" text-anchor="middle" font-size="28">🌾</text>
+        <text x="59" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">GRAINS</text>
+        <text x="59" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Wheat, Rice,</text>
+        <text x="59" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Corn &amp; Oats</text>
+        <rect x="115" y="32" width="90" height="136" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+        <text x="160" y="64" text-anchor="middle" font-size="28">🥕</text>
+        <text x="160" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">VEGGIES</text>
+        <text x="160" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Carrots, Beans,</text>
+        <text x="160" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Greens &amp; Roots</text>
+        <rect x="216" y="32" width="90" height="136" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+        <text x="261" y="64" text-anchor="middle" font-size="28">🍎</text>
+        <text x="261" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9f1239">FRUITS</text>
+        <text x="261" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">Orchard Trees</text>
+        <text x="261" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">&amp; Berry Vines</text>
+      </svg>`,
+
+      grazing: `<svg viewBox="0 0 320 205" aria-label="Rotational grazing pasture cycle">
+        <rect x="20" y="42" width="84" height="114" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+        <text x="62" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">Paddock A</text>
+        <text x="62" y="102" text-anchor="middle" font-size="22">🐄</text>
+        <text x="62" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Active Grazing</text>
+        <rect x="118" y="42" width="84" height="114" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="160" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">Paddock B</text>
+        <text x="160" y="102" text-anchor="middle" font-size="22">🌱</text>
+        <text x="160" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Resting Soil</text>
+        <rect x="216" y="42" width="84" height="114" rx="12" fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+        <text x="258" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#14532d">Paddock C</text>
+        <text x="258" y="102" text-anchor="middle" font-size="22">🌿</text>
+        <text x="258" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">Regrown Grass</text>
+        <path class="flow-dash" d="M62 164 Q160 198 258 164" fill="none" stroke="#065f46" stroke-width="3"/>
+      </svg>`,
+
+      seasons: `<svg viewBox="0 0 320 205" aria-label="Four seasons growing cycle">
+        <rect x="20" y="24" width="132" height="72" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="2.5"/>
+        <text x="86" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">SPRING • Plant</text>
+        <text x="86" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Warming soil &amp; seeds</text>
+        <rect x="168" y="24" width="132" height="72" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="234" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">SUMMER • Grow</text>
+        <text x="234" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Peak sun &amp; irrigation</text>
+        <rect x="168" y="110" width="132" height="72" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="234" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">AUTUMN • Harvest</text>
+        <text x="234" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c2410c">Pick, store &amp; preserve</text>
+        <rect x="20" y="110" width="132" height="72" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="86" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#075985">WINTER • Rest</text>
+        <text x="86" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Cover crops &amp; plan</text>
+      </svg>`,
+
+      harvest: `<svg viewBox="0 0 320 205" aria-label="Harvest and food preservation methods">
+        <rect x="20" y="34" width="280" height="50" rx="12" fill="#064e3b"/>
+        <text x="160" y="64" text-anchor="middle" font-size="13" font-weight="900" fill="#fef3c7">Harvest Fresh → Slow Spoilage</text>
+        <g font-size="10.5" font-weight="800">
+          <rect x="20" y="104" width="86" height="74" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+          <text x="63" y="136" text-anchor="middle" fill="#075985">❄️ Cold</text>
+          <text x="63" y="156" text-anchor="middle" font-size="9" fill="#0369a1">Freezing / Cooling</text>
+          <rect x="117" y="104" width="86" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="160" y="136" text-anchor="middle" fill="#92400e">☀️ Drying</text>
+          <text x="160" y="156" text-anchor="middle" font-size="9" fill="#b45309">Remove moisture</text>
+          <rect x="214" y="104" width="86" height="74" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+          <text x="257" y="136" text-anchor="middle" fill="#065f46">🫙 Canning</text>
+          <text x="257" y="156" text-anchor="middle" font-size="9" fill="#047857">Airtight seal</text>
+        </g>
+      </svg>`,
+
+      regen: `<svg viewBox="0 0 320 205" aria-label="Carbon sequestration via cover crops">
+        <rect x="0" y="128" width="320" height="77" fill="#5c3a21" opacity="0.88"/>
+        <path class="flow-dash" d="M160 22 L160 148" fill="none" stroke="#38bdf8" stroke-width="4"/>
+        <text x="160" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#0284c7">CO₂ from Air ↓</text>
+        <path class="sprout-grow" d="M90 128 L90 78 M160 128 L160 66 M230 128 L230 78" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+        <text x="160" y="164" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fef3c7">No-Till Soil Stores Carbon (C)</text>
+        <text x="160" y="184" text-anchor="middle" font-size="9.5" font-weight="700" fill="#a7f3d0">Deep roots prevent erosion &amp; hold water</text>
+      </svg>`,
+
+      hydro: `<svg viewBox="0 0 320 205" aria-label="Hydroponics stacked vertical farm">
+        <rect x="40" y="24" width="240" height="156" rx="14" fill="#ecfeff" stroke="#0284c7" stroke-width="3"/>
+        <rect x="64" y="54" width="192" height="18" rx="6" fill="#0ea5e9"/>
+        <rect x="64" y="102" width="192" height="18" rx="6" fill="#0ea5e9"/>
+        <rect x="64" y="146" width="192" height="18" rx="6" fill="#0284c7"/>
+        <g class="glow-soft" stroke="#a855f7" stroke-width="4">
+          <line x1="76" y1="36" x2="244" y2="36"/><line x1="76" y1="84" x2="244" y2="84"/>
+        </g>
+        <g fill="#10b981">
+          <circle cx="96" cy="48" r="7"/><circle cx="140" cy="48" r="7"/><circle cx="184" cy="48" r="7"/><circle cx="228" cy="48" r="7"/>
+          <circle cx="96" cy="96" r="7"/><circle cx="140" cy="96" r="7"/><circle cx="184" cy="96" r="7"/><circle cx="228" cy="96" r="7"/>
+        </g>
+        <text x="160" y="196" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">Nutrient Water + LED Grow Lights (No Soil)</text>
+      </svg>`,
+
+      precision: `<svg viewBox="0 0 320 205" aria-label="Precision agriculture drone scanning crop field">
+        <rect x="18" y="138" width="284" height="44" rx="8" fill="#10b981"/>
+        <g class="drone-hover">
+          <rect x="132" y="46" width="56" height="18" rx="6" fill="#1e293b"/>
+          <line x1="112" y1="54" x2="208" y2="54" stroke="#475569" stroke-width="4"/>
+          <circle cx="112" cy="46" r="7" fill="#0ea5e9"/><circle cx="208" cy="46" r="7" fill="#0ea5e9"/>
+          <polygon class="glow-soft" points="160,64 98,138 222,138" fill="rgba(14,165,233,0.24)"/>
+        </g>
+        <circle cx="160" cy="158" r="6" fill="#fbbf24"/>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">GPS Drone + Soil Moisture Sensors</text>
+      </svg>`,
+
+      foodWaste: `<svg viewBox="0 0 320 205" aria-label="Reduce reuse recycle food pyramid">
+        <polygon points="160,22 250,174 70,174" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+        <line x1="116" y1="96" x2="204" y2="96" stroke="#059669" stroke-width="2.5"/>
+        <line x1="92" y1="136" x2="228" y2="136" stroke="#059669" stroke-width="2.5"/>
+        <text x="160" y="76" text-anchor="middle" font-size="11" font-weight="900" fill="#064e3b">REDUCE</text>
+        <text x="160" y="120" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">SHARE / FEED</text>
+        <text x="160" y="160" text-anchor="middle" font-size="11" font-weight="900" fill="#065f46">COMPOST</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'What is Agriculture? (Farm to Table)', svg: SVGS.farmToTable,
+          caption: 'The 4-Step Journey from Farm Fields to Your Dinner Plate',
+          def: 'Every bite of food you eat—from bread and apples to milk and rice—begins on a farm or ranch before being cleaned, moved, and sold at a market.',
+          rule: 'Core Path: Grow & Harvest → Clean & Pack → Ship & Store → Your Table',
+          tip: 'Next time you eat lunch, try tracing one ingredient all the way back to the soil or farm it came from!',
+          glossary: [
+            { term: 'Farm', def: 'Where crops are planted, cared for, and harvested.' },
+            { term: 'Process', def: 'Washing, milling, or packaging food safely for travel.' },
+            { term: 'Market', def: 'Grocery stores and farmers markets connecting farms to families.' },
+            { term: 'Table', def: 'Where nutritious food fuels your body every day.' }
+          ],
+          apps: [
+            { em: '🌾', t: 'Wheat to Bread', d: 'Farmers harvest grain; mills grind flour for bakeries.', q: 'Wheat harvest combine' },
+            { em: '🍎', t: 'Orchard to Juice', d: 'Picked apples are washed, pressed, and bottled.', q: 'Apple orchard harvest' },
+            { em: '🥕', t: 'Farmers Markets', d: 'Local growers sell fresh veggies straight to families.', q: 'Farmers market vegetables' },
+            { em: '🥛', t: 'Dairy to Cheese', d: 'Milk is chilled, tested, and turned into yogurt or cheese.', q: 'Dairy farm cows' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Soil & Living Dirt', svg: SVGS.soilLayers,
+          caption: 'Soil Horizons: Organic Humus, Topsoil, Subsoil & Bedrock',
+          def: 'Healthy soil is not dead dirt—it is a living ecosystem packed with billions of friendly bacteria, fungi, earthworms, air pockets, and minerals.',
+          rule: 'O (Humus) → A (Topsoil / Roots) → B (Subsoil / Minerals) → C (Bedrock)',
+          tip: 'Just one teaspoon of healthy farm topsoil holds more living microbes than there are humans on Earth!',
+          glossary: [
+            { term: 'Humus (O)', def: 'Dark, rich organic matter from decayed leaves and roots.' },
+            { term: 'Topsoil (A)', def: 'Nutrient-rich layer where most plant roots grow.' },
+            { term: 'Subsoil (B)', def: 'Deeper layer storing minerals and rainwater.' },
+            { term: 'Bedrock (C)', def: 'Solid parent rock that slowly breaks down into soil.' }
+          ],
+          apps: [
+            { em: '🪱', t: 'Earthworms', d: 'Dig tunnels that bring air and water to plant roots.', q: 'Earthworm healthy soil' },
+            { em: '🍄', t: 'Soil Fungi', d: 'Help roots absorb water and mineral nutrients.', q: 'Mycorrhizae soil fungi' },
+            { em: '🍂', t: 'Mulch Layer', d: 'Protects soil from drying out or washing away.', q: 'Garden mulch soil' },
+            { em: '🥔', t: 'Root Crops', d: 'Carrots and potatoes swell right inside loose topsoil.', q: 'Harvesting carrots soil' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'What Plants Need', svg: SVGS.plantNeeds,
+          caption: 'Photosynthesis & Nutrient Uptake in Action',
+          def: 'Plants build their own food by combining sunlight, carbon dioxide from air, and water plus dissolved minerals absorbed through their roots.',
+          rule: 'Sunlight + CO₂ + Water (H₂O) → Plant Sugars + Fresh Oxygen (O₂)',
+          tip: 'When you eat veggies or fruit, you are actually eating stored energy originally captured from sunlight!',
+          glossary: [
+            { term: 'Sunlight', def: 'Energy source captured by green chlorophyll in leaves.' },
+            { term: 'CO₂ → O₂', def: 'Plants take in carbon dioxide and release fresh oxygen.' },
+            { term: 'H₂O', def: 'Water pulled up from soil through roots and stems.' },
+            { term: 'NPK', def: 'Key minerals (Nitrogen, Phosphorus, Potassium) for growth.' }
+          ],
+          apps: [
+            { em: '☀️', t: 'Greenhouses', d: 'Trap sunlight to grow warm crops year-round.', q: 'Agriculture greenhouse plants' },
+            { em: '🥬', t: 'Leafy Greens', d: 'Broad green leaves maximize sunlight capture.', q: 'Lettuce farm field' },
+            { em: '🌧️', t: 'Rainfed Crops', d: 'Fields rely on balanced rainfall for steady H₂O.', q: 'Rain over farmland' },
+            { em: '🌳', t: 'Oxygen Makers', d: 'Orchards and forests refresh the air we breathe.', q: 'Green orchard sunlight' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Seeds & Germination', svg: SVGS.germination,
+          caption: 'From Dormant Seed to Root Radicle & Sprouting Shoot',
+          def: 'A seed is a tiny sleeping baby plant packed with stored food. When moisture, warmth, and oxygen arrive, it wakes up and germinates!',
+          rule: 'Moisture + Warmth + Oxygen → Root Down (Radicle) → Shoot Up',
+          tip: 'Every giant oak tree or stalk of sweet corn once fit inside a single tiny seed coat!',
+          glossary: [
+            { term: 'Dormant Seed', def: 'A resting seed protected by an outer seed coat.' },
+            { term: 'Radicle Root', def: 'First root to emerge downward to anchor & drink water.' },
+            { term: 'Sprout Shoot', def: 'Young stem pushing upward to reach sunlight.' },
+            { term: 'Germination', def: 'The process of a seed waking up and beginning to grow.' }
+          ],
+          apps: [
+            { em: '🌽', t: 'Corn Kernels', d: 'Each kernel on a cob is a seed that can grow a new stalk.', q: 'Corn kernel germination' },
+            { em: '🫘', t: 'Bean Sprouts', d: 'Easy classroom seeds that sprout within days.', q: 'Bean seed sprouting' },
+            { em: '🌻', t: 'Sunflower Seeds', d: 'Both a tasty snack and next season’s flowers.', q: 'Sunflower seeds harvest' },
+            { em: '🏛️', t: 'Seed Vaults', d: 'Protect rare crop seeds for future generations.', q: 'Svalbard seed vault' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Growing Crops', title: 'Irrigation & Water Cycles', svg: SVGS.irrigation,
+          caption: 'Drip Irrigation Delivering Water Directly to Plant Roots',
+          def: 'Irrigation moves water to crops when rain is scarce. Smart drip irrigation delivers drops straight to roots, wasting far less water than flood irrigation.',
+          rule: 'Water Efficiency: Drip Systems save up to 50–70% more water than flooding!',
+          tip: 'Watering early in the morning keeps water in the soil before the hot afternoon sun evaporates it.',
+          glossary: [
+            { term: 'Drip Tube', def: 'Narrow pipe with tiny holes releasing slow water drops.' },
+            { term: 'Root Zone', def: 'Underground area where roots drink water & minerals.' },
+            { term: 'Evaporation', def: 'Water turning into vapor and escaping in hot sun.' },
+            { term: 'Irrigation', def: 'Planned watering systems that help crops survive droughts.' }
+          ],
+          apps: [
+            { em: '💧', t: 'Drip Lines', d: 'Used in orchards, tomatoes, and dry regions.', q: 'Drip irrigation farm' },
+            { em: '🌀', t: 'Center Pivots', d: 'Rotating sprinklers forming giant green crop circles.', q: 'Center pivot irrigation' },
+            { em: '🪣', t: 'Rain Barrels', d: 'Capture roof rainwater for backyard veggie beds.', q: 'Rain barrel garden' },
+            { em: '🌾', t: 'Terrace Farming', d: 'Stepped hills slow water runoff on mountains.', q: 'Rice terrace irrigation' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Growing Crops', title: 'Composting & NPK Nutrients', svg: SVGS.compost,
+          caption: 'Food Scraps Recycling into N-P-K Rich Humus',
+          def: 'Composting turns fruit peels, dry leaves, and yard waste into nutrient-rich humus using helpful microbes—recycling kitchen scraps back into farm food.',
+          rule: 'N = Nitrogen (Leaves) · P = Phosphorus (Roots) · K = Potassium (Fruit)',
+          tip: 'Think of N-P-K as "Up, Down, All-Around": leaves up, roots down, strong fruit all around!',
+          glossary: [
+            { term: 'N (Nitrogen)', def: 'Builds bright green leaves and strong stems.' },
+            { term: 'P (Phosphorus)', def: 'Powers deep roots, flowers, and seed growth.' },
+            { term: 'K (Potassium)', def: 'Boosts overall plant health and juicy fruit.' },
+            { term: 'Compost', def: 'Dark, earthy fertilizer made from decomposed organic scraps.' }
+          ],
+          apps: [
+            { em: '🍌', t: 'Kitchen Compost', d: 'Apple cores & banana peels become garden gold.', q: 'Compost bin organic' },
+            { em: '🍂', t: 'Brown Material', d: 'Dry leaves add carbon and keep compost airy.', q: 'Compost pile leaves' },
+            { em: '🧪', t: 'Soil Testing', d: 'Checks exact NPK levels before adding fertilizer.', q: 'Soil test kit' },
+            { em: '🌿', t: 'Green Manure', d: 'Clover plants naturally add nitrogen to soil.', q: 'Clover cover crop' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Growing Crops', title: 'Pollination & Helpful Insects', svg: SVGS.pollination,
+          caption: 'Honeybee Carrying Pollen Between Blossoms',
+          def: 'About 1 in every 3 bites of food depends on pollinators! Bees, butterflies, and hummingbirds move pollen between flowers so plants can make seeds and fruit.',
+          rule: 'Flower Nectar (Reward) + Pollen Transfer → Seeds, Nuts & Fruits',
+          tip: 'Ladybugs and praying mantises are also farm helpers because they eat crop-damaging pests naturally!',
+          glossary: [
+            { term: 'Pollen', def: 'Fine yellow powder flowers need to create seeds.' },
+            { term: 'Nectar', def: 'Sweet sugary liquid that attracts bees and butterflies.' },
+            { term: 'Pollinator', def: 'Animal (like a bee) that carries pollen between flowers.' },
+            { term: 'Beneficial Bug', def: 'Helpful insect like a ladybug that protects crops.' }
+          ],
+          apps: [
+            { em: '🐝', t: 'Honeybees', d: 'Pollinate almonds, apples, berries, and pumpkins.', q: 'Honeybee pollinating flower' },
+            { em: '🐞', t: 'Ladybugs', d: 'Eat tiny aphids so farmers need fewer chemicals.', q: 'Ladybug aphid plant' },
+            { em: '🦋', t: 'Butterflies', d: 'Sip nectar and carry pollen across wide fields.', q: 'Butterfly on flower' },
+            { em: '🍓', t: 'Pollinated Berries', d: 'Well-pollinated flowers grow full, sweet fruit.', q: 'Strawberry blossom' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Growing Crops', title: 'Crop Rotation & Companion Planting', svg: SVGS.rotation,
+          caption: '4-Year Crop Rotation Cycle Protecting Soil Health',
+          def: 'Growing the exact same crop in one spot year after year drains soil nutrients and attracts pests. Rotating plant families keeps soil balanced and healthy.',
+          rule: 'Legumes (+N) → Leafy Greens → Fruit Crops → Root Crops → Repeat',
+          tip: 'Classic "Three Sisters" planting grows corn, beans, and squash together so each helps the others!',
+          glossary: [
+            { term: 'Legumes (+N)', def: 'Beans and peas that naturally add nitrogen back to soil.' },
+            { term: 'Crop Rotation', def: 'Switching plant families in a field each growing season.' },
+            { term: 'Companion', def: 'Two different plants grown side by side to help each other.' },
+            { term: 'Pest Break', def: 'Starves crop-specific bugs by moving their favorite food.' }
+          ],
+          apps: [
+            { em: '🌽', t: 'Three Sisters', d: 'Corn supports beans; squash shades the soil.', q: 'Three sisters garden' },
+            { em: '🫘', t: 'Soybean Rotation', d: 'Often rotated with corn to restore soil nitrogen.', q: 'Corn soybean field' },
+            { em: '🌼', t: 'Marigold Borders', d: 'Bright flowers help deter harmful garden insects.', q: 'Marigold companion planting' },
+            { em: '🥕', t: 'Root Rest', d: 'Follows heavy feeders to loosen deep soil layers.', q: 'Vegetable crop rotation' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Farm Ecosystems', title: 'Grains, Vegetables & Fruits', svg: SVGS.crops,
+          caption: 'Three Major Plant Food Groups Grown Worldwide',
+          def: 'Staple grains like wheat, rice, and corn provide daily energy for billions of people, while vegetables and orchard fruits supply essential vitamins and fiber.',
+          rule: 'Staple Grains (Energy) + Vegetables (Vitamins) + Fruits (Natural Sugars)',
+          tip: 'A colorful plate usually means you are eating a healthy mix of different plant parts: roots, leaves, stems, and fruits!',
+          glossary: [
+            { term: 'Staple Crop', def: 'High-energy grain eaten regularly (wheat, rice, corn).' },
+            { term: 'Orchard', def: 'Farm dedicated to growing fruit or nut trees.' },
+            { term: 'Vegetable', def: 'Edible plant parts like roots, stems, or leaves.' },
+            { term: 'Fruit', def: 'Seed-bearing part developed from a pollinated flower.' }
+          ],
+          apps: [
+            { em: '🌾', t: 'Wheat Fields', d: 'Ground into flour for bread, pasta, and tortillas.', q: 'Golden wheat field' },
+            { em: '🍚', t: 'Rice Paddies', d: 'Primary staple food for over half the world.', q: 'Rice paddy harvest' },
+            { em: '🥕', t: 'Root Veggies', d: 'Carrots, beets, and onions store food underground.', q: 'Fresh vegetable harvest' },
+            { em: '🍊', t: 'Citrus Groves', d: 'Oranges and lemons packed with Vitamin C.', q: 'Orange grove orchard' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Farm Ecosystems', title: 'Livestock & Sustainable Grazing', svg: SVGS.grazing,
+          caption: 'Rotational Grazing: Moving Animals to Rest Pasture Soil',
+          def: 'When cows, sheep, or chickens are rotated across fresh grassy paddocks, their manure naturally fertilizes the soil and gives grass time to grow deep roots.',
+          rule: 'Graze Briefly → Move to New Paddock → Rest & Regrow Grass',
+          tip: 'Well-managed pastureland acts like a giant sponge that soaks up rainwater and helps prevent floods!',
+          glossary: [
+            { term: 'Paddock', def: 'Fenced section of pasture used in rotational grazing.' },
+            { term: 'Livestock', def: 'Farm animals raised for milk, eggs, wool, or meat.' },
+            { term: 'Rest Period', def: 'Time without grazing so grass roots recover deeply.' },
+            { term: 'Manure Cycle', def: 'Natural animal waste returning nutrients back to soil.' }
+          ],
+          apps: [
+            { em: '🐄', t: 'Pasture Cattle', d: 'Moving herds mimics wild bison grazing patterns.', q: 'Cattle grazing green pasture' },
+            { em: '🐔', t: 'Free-Range Hens', d: 'Scratch soil, eat pests, and lay farm eggs.', q: 'Free range chickens pasture' },
+            { em: '🐑', t: 'Sheep & Wool', d: 'Keep hillsides trimmed while producing natural wool.', q: 'Sheep grazing meadow' },
+            { em: '🌱', t: 'Deep Grass Roots', d: 'Hold topsoil tightly during heavy storms.', q: 'Pasture grass roots' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Farm Ecosystems', title: 'Weather, Seasons & Climate Zones', svg: SVGS.seasons,
+          caption: 'The 4-Season Farming Calendar',
+          def: 'Farmers plan every crop around temperature, frost dates, daylight hours, and rainfall. Tropical climates grow bananas year-round, while cold zones have shorter summers.',
+          rule: 'Spring (Plant) → Summer (Grow) → Autumn (Harvest) → Winter (Rest)',
+          tip: 'Knowing the "last spring frost" keeps tender seedlings from freezing overnight!',
+          glossary: [
+            { term: 'Frost Date', def: 'Last expected freezing morning before safe planting.' },
+            { term: 'Growing Season', def: 'Warm days between last spring frost and first fall frost.' },
+            { term: 'Climate Zone', def: 'Long-term weather pattern determining which crops thrive.' },
+            { term: 'Cover Crop', def: 'Winter plants protecting bare soil from wind & snow.' }
+          ],
+          apps: [
+            { em: '🌡️', t: 'Hardiness Zones', d: 'Maps showing which plants survive winter cold.', q: 'Plant hardiness zone map' },
+            { em: '🍌', t: 'Tropical Crops', d: 'Bananas, cacao, and coffee love warm rainy zones.', q: 'Banana plantation farm' },
+            { em: '🎃', t: 'Autumn Harvest', d: 'Pumpkins and apples ripen in crisp fall weather.', q: 'Pumpkin patch harvest' },
+            { em: '❄️', t: 'Winter Wheat', d: 'Planted in fall and wakes up early next spring.', q: 'Winter wheat field' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Farm Ecosystems', title: 'Harvesting & Food Preservation', svg: SVGS.harvest,
+          caption: 'Keeping Harvested Food Safe & Fresh Longer',
+          def: 'Once crops are picked, microbes and air start spoiling them. Cooling, drying, canning, and freezing slow spoilage so families can eat healthy food all year.',
+          rule: 'Preserve by Removing: Heat (Cooling), Water (Drying), or Air (Canning)',
+          tip: 'Raisins are simply sun-dried grapes—removing water stops mold from growing!',
+          glossary: [
+            { term: 'Harvest', def: 'Gathering ripe crops from the field at peak nutrition.' },
+            { term: 'Spoilage', def: 'Decay caused by bacteria, mold, heat, or oxygen.' },
+            { term: 'Drying', def: 'Removing moisture so microbes cannot survive.' },
+            { term: 'Canning', def: 'Sealing cooked food airtight in jars to last months.' }
+          ],
+          apps: [
+            { em: '🚜', t: 'Combine Harvester', d: 'Cuts, threshes, and cleans grain in one pass.', q: 'Combine harvester wheat' },
+            { em: '❄️', t: 'Cold Storage', d: 'Keeps apples crisp and crunchy through winter.', q: 'Cold storage apples' },
+            { em: '🍇', t: 'Sun Drying', d: 'Turns grapes into raisins and plums into prunes.', q: 'Sun drying raisins' },
+            { em: '🫙', t: 'Home Canning', d: 'Preserves tomato sauce, jams, and pickles safely.', q: 'Canning jars preserves' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Modern Ag', title: 'Regenerative Farming & Carbon', svg: SVGS.regen,
+          caption: 'Pulling CO₂ from Air and Storing Carbon Deep in Living Soil',
+          def: 'Regenerative agriculture goes beyond sustaining land—it actively heals damaged soil using no-till planting, diverse cover crops, and deep root networks that lock away carbon.',
+          rule: 'Less Plowing + Always-Covered Soil = More Stored Carbon & Water',
+          tip: 'Healthy regenerative soil acts like a giant carbon bank that helps fight climate change!',
+          glossary: [
+            { term: 'No-Till', def: 'Planting directly into soil without heavy plowing.' },
+            { term: 'Cover Crop', def: 'Plants grown between harvests to protect and feed soil.' },
+            { term: 'Sequestration', def: 'Capturing CO₂ from air and storing carbon underground.' },
+            { term: 'Erosion', def: 'Wind or rain washing away precious fertile topsoil.' }
+          ],
+          apps: [
+            { em: '🌱', t: 'No-Till Drills', d: 'Slip seeds cleanly into undisturbed living soil.', q: 'No till farming' },
+            { em: '🌿', t: 'Cover Crop Mix', d: 'Rye, clover, and radishes rebuild organic matter.', q: 'Cover crop field' },
+            { em: '💧', t: 'Sponge Soil', d: 'Holds more rainwater during droughts and storms.', q: 'Healthy dark farm soil' },
+            { em: '🌳', t: 'Agroforestry', d: 'Blends shade trees with crops and grazing animals.', q: 'Agroforestry farm' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Modern Ag', title: 'Hydroponics, Aquaponics & Vertical', svg: SVGS.hydro,
+          caption: 'Soil-Free Stacked Growing with Nutrient Water & LEDs',
+          def: 'Hydroponics grows plants in mineral-rich water instead of soil. Aquaponics pairs fish tanks with plants in a closed loop—and vertical farms stack racks indoors in cities!',
+          rule: 'Closed Loop: Fish Waste → Microbes → Plant Nutrients → Clean Water',
+          tip: 'Hydroponic farms use up to 90% LESS water than traditional outdoor fields because water recirculates!',
+          glossary: [
+            { term: 'Hydroponics', def: 'Growing plants in water solutions with dissolved nutrients.' },
+            { term: 'Aquaponics', def: 'Combining fish farming and hydroponics in one ecosystem.' },
+            { term: 'Vertical Farm', def: 'Stacking indoor plant trays upward to save land.' },
+            { term: 'LED Grow Light', def: 'Energy-efficient lights tuned for plant photosynthesis.' }
+          ],
+          apps: [
+            { em: '🥬', t: 'Indoor Lettuce', d: 'Crisp greens grown year-round right inside cities.', q: 'Hydroponic vertical farm' },
+            { em: '🐟', t: 'Aquaponics Tanks', d: 'Tilapia fish naturally feed basil and lettuce roots.', q: 'Aquaponics greenhouse' },
+            { em: '🚀', t: 'Space Gardens', d: 'NASA grows fresh salad greens aboard the ISS!', q: 'NASA space station plants' },
+            { em: '💧', t: 'Water Recycling', d: 'Recirculates up to 90% of water used.', q: 'Hydroponic roots water' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Modern Ag', title: 'Precision Agriculture & Tech', svg: SVGS.precision,
+          caption: 'GPS Drones & Soil Sensors Guiding Smart Farming',
+          def: 'Modern farmers use satellites, flying drones, and underground soil sensors to give each exact spot in a field only the water and nutrients it truly needs.',
+          rule: 'Right Place + Right Amount + Right Time = Less Waste & Higher Yields',
+          tip: 'GPS-guided tractors can steer straight within 1 inch—saving fuel, seeds, and fertilizer!',
+          glossary: [
+            { term: 'GPS', def: 'Satellite positioning guiding tractors & field maps.' },
+            { term: 'Ag Drone', def: 'Flies overhead with cameras to spot dry or sick crops.' },
+            { term: 'Soil Sensor', def: 'Measures exact underground moisture & temperature.' },
+            { term: 'Yield Map', def: 'Digital map showing which parts of a field grow best.' }
+          ],
+          apps: [
+            { em: '🛸', t: 'Crop Drones', d: 'Quickly scan hundreds of acres for stress or pests.', q: 'Agriculture drone field' },
+            { em: '📡', t: 'Moisture Probes', d: 'Send live soil data straight to a farmer’s phone.', q: 'Soil moisture sensor' },
+            { em: '🚜', t: 'Smart Tractors', d: 'Auto-steer with GPS to avoid overlapping rows.', q: 'Precision agriculture tractor' },
+            { em: '📊', t: 'Weather Models', d: 'Forecast rain and frost to protect young crops.', q: 'Farm weather station' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Modern Ag', title: 'Food Waste & Global Security', svg: SVGS.foodWaste,
+          caption: 'The Food Recovery Pyramid: Reduce First, Then Share & Compost',
+          def: 'Roughly one-third of all food grown worldwide is wasted! Reducing waste, sharing extra food, and composting scraps help ensure everyone has safe, nutritious meals.',
+          rule: 'Best Priority: 1. Reduce Waste → 2. Share/Donate → 3. Compost Scraps',
+          tip: 'Saving one apple from the trash also saves the water, sunlight, fuel, and farm labor used to grow it!',
+          glossary: [
+            { term: 'Food Security', def: 'Reliable access to enough safe, nutritious food for all.' },
+            { term: 'Reduce', def: 'Buying and cooking only what you can eat fresh.' },
+            { term: 'Share / Feed', def: 'Donating safe extra food to food banks or animals.' },
+            { term: 'Compost', def: 'Returning unavoidable scraps back into living soil.' }
+          ],
+          apps: [
+            { em: '🍎', t: 'Imperfect Produce', d: 'Curvy carrots & spotted apples taste just as sweet!', q: 'Imperfect vegetables market' },
+            { em: '🧊', t: 'Smart Storage', d: 'Proper fridge temps keep berries fresh longer.', q: 'Fresh produce storage' },
+            { em: '🤝', t: 'Food Banks', d: 'Rescue surplus harvests to feed local communities.', q: 'Food bank fresh produce' },
+            { em: '♻️', t: 'Zero-Waste Lunch', d: 'Taking only what you eat honors farm work.', q: 'Reusable lunch container' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 HARVEST QUIZ QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Farm to Table', q: 'What is the typical journey of food from where it grows to your meal?', svg: SVGS.farmToTable, opts: ['Market → Farm → Table', 'Farm → Process → Market → Table', 'Table → Farm → Market', 'Store → Seed → Soil'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Soil', q: 'Which dark, rich organic top layer (O-Horizon) comes from decayed leaves and roots?', svg: SVGS.soilLayers, opts: ['Bedrock', 'Clay', 'Humus', 'Gravel'], ans: 2 },
+      { stage: 'stage1', tag: 'Stage 1 • Plant Needs', q: 'What gas do green plants RELEASE into the air during photosynthesis?', svg: SVGS.plantNeeds, opts: ['Oxygen (O₂)', 'Smoke', 'Helium', 'Neon'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Germination', q: 'What is the very first root that emerges downward from a sprouting seed?', svg: SVGS.germination, opts: ['Petal', 'Radicle', 'Cone', 'Leaf'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Soil', q: 'Which organisms dig tunnels in soil to bring air and water to plant roots?', svg: SVGS.soilLayers, opts: ['Earthworms', 'Eagles', 'Sharks', 'Rocks'], ans: 0 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • Irrigation', q: 'Which irrigation system saves the most water by delivering drops right to roots?', svg: SVGS.irrigation, opts: ['Flooding the field', 'Drip irrigation', 'Spraying at noon', 'Paving over soil'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • NPK Nutrients', q: 'In N-P-K plant nutrients, what does N (Nitrogen) mainly help grow?', svg: SVGS.compost, opts: ['Green leaves & stems', 'Rocks', 'Plastic', 'Ice'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Pollination', q: 'Why are honeybees and butterflies so important to farms?', svg: SVGS.pollination, opts: ['They dig deep wells', 'They transfer pollen so fruits & seeds grow', 'They harvest wheat', 'They make rain'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Crop Rotation', q: 'Which plant family naturally adds nitrogen back into farm soil?', svg: SVGS.rotation, opts: ['Legumes (beans & peas)', 'Concrete', 'Salt', 'Pine cones'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Beneficial Bugs', q: 'How do ladybugs help farmers protect crops naturally?', svg: SVGS.pollination, opts: ['By eating pest aphids', 'By chewing roots', 'By blocking sunlight', 'By drinking all water'], ans: 0 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • Crops', q: 'Which of these is a major staple grain crop providing daily energy worldwide?', svg: SVGS.crops, opts: ['Wheat & Rice', 'Rose petals', 'Oak bark', 'Moss'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Grazing', q: 'In rotational grazing, why do farmers move cattle between paddocks?', svg: SVGS.grazing, opts: ['So grass rests and roots regrow deeply', 'To hide the fence', 'To stop sunlight', 'To dry out soil'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Seasons', q: 'What does a "last spring frost date" tell a farmer?', svg: SVGS.seasons, opts: ['When snow will double', 'When it is warm enough to plant safely', 'When to stop watering forever', 'When winter begins'], ans: 1 },
+      { stage: 'stage3', tag: 'Stage 3 • Preservation', q: 'How does sun-drying grapes into raisins keep them from molding?', svg: SVGS.harvest, opts: ['Removes moisture microbes need', 'Adds extra water', 'Turns them to glass', 'Freezes them'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Seasons', q: 'Which season is primarily used for gathering ripe crops and preserving food?', svg: SVGS.seasons, opts: ['Autumn (Fall)', 'Deep Winter', 'Mid-Frost', 'Ice Age'], ans: 0 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Regenerative Ag', q: 'What does "no-till" regenerative farming help keep stored underground?', svg: SVGS.regen, opts: ['Carbon & soil moisture', 'Plastic bottles', 'Loud noise', 'Hailstones'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Hydroponics', q: 'How does hydroponic farming grow plants without traditional soil?', svg: SVGS.hydro, opts: ['In nutrient-rich recirculating water', 'In dry sand only', 'Inside dark caves', 'On metal roofs'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Aquaponics', q: 'In aquaponics, what naturally feeds the plant roots?', svg: SVGS.hydro, opts: ['Processed fish tank waste', 'Gasoline', 'Saltwater ice', 'Paint'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Precision Ag', q: 'How do agricultural drones help farmers reduce waste?', svg: SVGS.precision, opts: ['By spotting exact dry/sick spots in a field', 'By removing all leaves', 'By blocking rain', 'By plowing roads'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Food Security', q: 'What is the #1 BEST priority on the Food Recovery Pyramid?', svg: SVGS.foodWaste, opts: ['Reduce food waste first', 'Throw away curvy fruit', 'Leave food uncovered', 'Ignore expiration'], ans: 0 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__agUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#10b981', '#f59e0b', '#0ea5e9', '#34d399', '#fde047', '#f43f5e'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      document.getElementById('stage1AgBanner').classList.toggle('hidden', currentStage !== 'stage1');
+
+      document.getElementById('conceptPills').innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.agSelectConcept(${i})">${i + 1}. ${item.title.split('(')[0].trim()}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptRule').textContent = c.rule;
+      document.getElementById('conceptTip').textContent = '🍽️ ' + c.tip;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      document.getElementById('conceptGlossary').innerHTML = (c.glossary || []).map(g =>
+        `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+      ).join('');
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.agAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.agStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.agSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.agSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.agStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.agReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.agSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.agAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.agNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.agSpeakCurrent = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.agSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.agToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.agPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

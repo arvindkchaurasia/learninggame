@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>english-grammar-v1 | Sparkly Grammar Adventure</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Playful rounded Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base Font & Reset */
+    :root {
+      --font-display: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      font-family: var(--font-display);
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Dreamy bright pastel rainbow gradient background */
+    body {
+      background: linear-gradient(135deg, #d8f3ff 0%, #ede0ff 38%, #fff6cc 72%, #ffe0ec 100%);
+      background-attachment: fixed;
+    }
+
+    /* Floating Twinkling Sparkles in Background */
+    .sparkle-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-star {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.65;
+      animation: twinkleFloat var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkleFloat {
+      0%, 100% { transform: translateY(0px) scale(0.85) rotate(0deg); opacity: 0.45; }
+      50% { transform: translateY(-16px) scale(1.2) rotate(18deg); opacity: 0.95; }
+    }
+
+    /* Bubbly 3D Candy Buttons */
+    .bubble-btn {
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      border-width: 3px;
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+    }
+
+    .bubble-btn::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 12%;
+      right: 12%;
+      height: 36%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+
+    .bubble-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .bubble-btn:active {
+      transform: translateY(3px) scale(0.96);
+    }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #ff7eb3 0%, #ff5c8a 100%);
+      box-shadow: 0 7px 0 #d9386a, 0 12px 24px rgba(255, 92, 138, 0.35);
+      color: #ffffff;
+    }
+    .btn-coral:active { box-shadow: 0 2px 0 #d9386a; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe066 0%, #ffb703 100%);
+      box-shadow: 0 7px 0 #d48900, 0 12px 24px rgba(255, 183, 3, 0.35);
+      color: #5c3a00;
+    }
+    .btn-gold:active { box-shadow: 0 2px 0 #d48900; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+      box-shadow: 0 7px 0 #047857, 0 12px 24px rgba(16, 185, 129, 0.32);
+      color: #ffffff;
+    }
+    .btn-mint:active { box-shadow: 0 2px 0 #047857; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%);
+      box-shadow: 0 7px 0 #0369a1, 0 12px 24px rgba(14, 165, 233, 0.32);
+      color: #ffffff;
+    }
+    .btn-sky:active { box-shadow: 0 2px 0 #0369a1; }
+
+    .btn-berry {
+      background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+      box-shadow: 0 7px 0 #6b21a8, 0 12px 24px rgba(147, 51, 234, 0.32);
+      color: #ffffff;
+    }
+    .btn-berry:active { box-shadow: 0 2px 0 #6b21a8; }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 0 5px 0 #cbd5e1, 0 10px 20px rgba(100, 116, 139, 0.18);
+      color: #334155;
+      border-color: #ffffff;
+    }
+    .btn-white:active { box-shadow: 0 2px 0 #cbd5e1; }
+
+    /* Bubbly Glass Cards */
+    .bubble-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 4px solid #ffffff;
+      box-shadow: 0 12px 32px rgba(124, 92, 200, 0.14), inset 0 4px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Example Picture Card */
+    .example-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .example-card:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .example-card:active {
+      transform: scale(0.95);
+    }
+
+    /* Highlighted target word pill inside example sentence */
+    .word-highlight {
+      display: inline-block;
+      padding: 0.05rem 0.45rem;
+      border-radius: 0.6rem;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 2.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-bounce-soft {
+      animation: bounceSoft 2.4s ease-in-out infinite;
+    }
+
+    @keyframes tapPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08) rotate(-1.5deg); }
+      70% { transform: scale(0.97) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-tap-pop {
+      animation: tapPop 0.42s ease;
+    }
+
+    @keyframes wobbleGentle {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-5px) rotate(-2deg); }
+      80% { transform: translateX(5px) rotate(2deg); }
+    }
+    .animate-wobble {
+      animation: wobbleGentle 0.55s ease-in-out;
+    }
+
+    @keyframes coinSpin {
+      0% { transform: scale(1) rotateY(0deg); }
+      50% { transform: scale(1.35) rotateY(180deg); }
+      100% { transform: scale(1) rotateY(360deg); }
+    }
+    .animate-coin-spin {
+      animation: coinSpin 0.65s ease-in-out;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Flying Coin Animation Element */
+    .flying-coin {
+      position: fixed;
+      font-size: 2.8rem;
+      z-index: 70;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(245, 158, 11, 0.5));
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Twinkling Star Background -->
+  <div class="sparkle-bg" id="sparkle-bg" aria-hidden="true"></div>
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 min-h-screen flex flex-col max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4">
+
+    <!-- ================= TOP CONTROL BAR ================= -->
+    <header id="top-bar" class="hidden w-full mb-3 sm:mb-4">
+      <div class="bubble-card rounded-3xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+
+        <!-- Left: Exit/Home + Title Badge + Stage Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="exit-btn" class="bubble-btn btn-coral px-3 sm:px-4 h-10 sm:h-11 rounded-full font-bold text-sm sm:text-base flex items-center gap-1" title="Exit to Menu" aria-label="Exit to Menu">
+            🏠 <span class="hidden sm:inline">Menu</span>
+          </button>
+
+          <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full shadow-md">
+            ✨ english-grammar-v1
+          </span>
+
+          <!-- Stage Pill Switcher -->
+          <nav class="flex items-center gap-1 bg-purple-50 p-1 rounded-full border-2 border-white shadow-inner">
+            <button data-stage="1" class="stage-tab bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2" aria-label="Stage 1: Learn Grammar">
+              1: Learn
+            </button>
+            <button data-stage="2" class="stage-tab bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2" aria-label="Stage 2: Random Grammar">
+              2: Random
+            </button>
+            <button data-stage="3" class="stage-tab bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2" aria-label="Stage 3: Match and Win Quiz">
+              3: Quiz
+            </button>
+          </nav>
+        </div>
+
+        <!-- Right: Coin Counter & Audio/Pause Controls -->
+        <div class="flex items-center gap-2">
+          <div id="coin-badge" class="flex items-center gap-1.5 bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-amber-400 px-3 sm:px-4 py-1.5 rounded-full shadow-md">
+            <span id="coin-icon" class="text-xl sm:text-2xl inline-block leading-none">🪙</span>
+            <span id="coin-count" class="text-lg sm:text-xl font-extrabold text-amber-900 leading-none">0</span>
+          </div>
+
+          <button id="mute-btn" class="bubble-btn btn-white w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-lg sm:text-xl" title="Toggle Sound" aria-label="Toggle Sound">
+            🔊
+          </button>
+
+          <button id="pause-btn" class="bubble-btn btn-gold px-3 sm:px-4 h-10 sm:h-11 rounded-full font-bold text-sm sm:text-base flex items-center gap-1" title="Pause Game" aria-label="Pause Game">
+            ⏸️ <span class="hidden sm:inline">Pause</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Voice Indicator -->
+      <div class="text-center mt-1.5">
+        <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-purple-700/80 bg-white/60 px-3 py-0.5 rounded-full">
+          🎙️ Built-in Voice Pronunciation & Sparkle Chimes (Works offline!)
+        </span>
+      </div>
+    </header>
+
+    <!-- ================= HOME / WELCOME SCREEN ================= -->
+    <main id="home-screen" class="flex-1 flex flex-col items-center justify-center py-4 sm:py-8">
+      <div class="bubble-card rounded-[2.5rem] p-6 sm:p-10 w-full max-w-3xl text-center animate-pop-in">
+        <!-- Floating Title Badge -->
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-300 via-yellow-200 to-pink-200 border-2 border-white px-4 py-1.5 rounded-full shadow-sm mb-4">
+          <span class="text-base sm:text-lg">🌟</span>
+          <span class="font-bold text-purple-800 text-sm sm:text-base">english-grammar-v1</span>
+          <span class="text-base sm:text-lg">🌟</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-600 to-sky-500 mb-3 drop-shadow-sm">
+          Grammar Sparkle Play!
+        </h1>
+        <p class="text-base sm:text-xl font-semibold text-slate-600 mb-6 max-w-xl mx-auto">
+          Learn <strong>Nouns, Pronouns, Verbs, Adjectives</strong> and more with friendly pictures, sentences, and shiny gold coins!
+        </p>
+
+        <!-- Saved Coins Pill -->
+        <div class="inline-flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-5 py-2 rounded-full mb-7 shadow-inner">
+          <span class="text-2xl animate-bounce-soft">🪙</span>
+          <span class="text-lg sm:text-xl font-extrabold text-amber-900">
+            Your Gold Coins: <span id="home-coin-count">0</span>
+          </span>
+        </div>
+
+        <!-- 3 Big Stage Selection Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-6">
+          <button data-start-stage="1" class="bubble-btn btn-sky rounded-3xl p-5 flex flex-col items-center gap-2">
+            <span class="text-4xl sm:text-5xl">📚</span>
+            <span class="text-lg sm:text-xl font-extrabold">Stage 1</span>
+            <span class="text-xs sm:text-sm font-semibold opacity-95">Learn Grammar</span>
+          </button>
+
+          <button data-start-stage="2" class="bubble-btn btn-berry rounded-3xl p-5 flex flex-col items-center gap-2">
+            <span class="text-4xl sm:text-5xl">🎲</span>
+            <span class="text-lg sm:text-xl font-extrabold">Stage 2</span>
+            <span class="text-xs sm:text-sm font-semibold opacity-95">Random Explorer</span>
+          </button>
+
+          <button data-start-stage="3" class="bubble-btn btn-mint rounded-3xl p-5 flex flex-col items-center gap-2">
+            <span class="text-4xl sm:text-5xl">🪙</span>
+            <span class="text-lg sm:text-xl font-extrabold">Stage 3</span>
+            <span class="text-xs sm:text-sm font-semibold opacity-95">Match & Win Quiz!</span>
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-purple-700/80 bg-purple-50/80 inline-block px-4 py-1.5 rounded-full">
+          🎙️ Tap any picture or sentence to hear it read aloud!
+        </p>
+      </div>
+    </main>
+
+    <!-- ================= STAGE 1 & STAGE 2 VIEW (SIDE-BY-SIDE LAYOUT) ================= -->
+    <section id="learn-screen" class="hidden flex-1 flex flex-col justify-center">
+      <!-- Quick-Jump Pill Bar (Stage 1 only) -->
+      <div id="quick-jump-bar" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+
+      <!-- Swipeable Side-by-Side Area -->
+      <div id="swipe-area" class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+        <!-- Left Column: Big Bubbly Part-of-Speech Card -->
+        <div class="sm:col-span-5 flex flex-col">
+          <div id="pos-hero-card" class="bubble-card rounded-[2.5rem] p-5 sm:p-7 flex-1 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[290px] sm:min-h-[360px]">
+            <!-- Decorative corner bubbles -->
+            <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/35 pointer-events-none"></div>
+            <div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-white/30 pointer-events-none"></div>
+
+            <!-- Color-coded Stage & Index Badge -->
+            <div class="mb-2 sm:mb-3 flex flex-wrap justify-center items-center gap-2">
+              <span id="learn-stage-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/85 text-purple-700 shadow-sm">
+                Stage 1 • Learn
+              </span>
+              <span id="learn-progress-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/85 text-slate-700 shadow-sm">
+                1 / 8
+              </span>
+            </div>
+
+            <!-- Friendly Emoji Icon -->
+            <div id="pos-emoji" class="text-6xl sm:text-7xl my-1 drop-shadow-md animate-bounce-soft">
+              🐱
+            </div>
+
+            <!-- Big Grammar Word Title -->
+            <h2 id="pos-title" class="text-4xl sm:text-5xl md:text-6xl font-extrabold uppercase tracking-wide text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] mt-1 mb-2">
+              NOUN
+            </h2>
+
+            <!-- Simple Kid-Friendly Definition -->
+            <p id="pos-definition" class="text-base sm:text-lg md:text-xl font-bold text-white/95 bg-black/15 px-4 py-2 rounded-2xl mb-4 max-w-xs leading-snug">
+              Person, place, animal, or thing!
+            </p>
+
+            <!-- Mini Listen Speaker Button -->
+            <button id="hear-pos-btn" class="bubble-btn btn-gold px-6 sm:px-7 py-3 rounded-full text-base sm:text-lg font-extrabold flex items-center gap-2">
+              <span class="text-xl sm:text-2xl">🔊</span> Listen
+            </button>
+
+            <p class="mt-2.5 text-xs font-semibold text-white/90 drop-shadow-sm">
+              Tap a card on the right to hear the sentence!
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: 2x2 Grid of 4 Illustrated Example Cards -->
+        <div class="sm:col-span-7 flex flex-col justify-between">
+          <div id="examples-grid" class="grid grid-cols-2 gap-3 sm:gap-4 h-full">
+            <!-- Populated dynamically by JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar (Stage 1 only) -->
+      <div id="sequence-progress-wrap" class="mt-4 px-2">
+        <div class="w-full h-3.5 bg-white/80 rounded-full overflow-hidden border-2 border-white shadow-inner">
+          <div id="sequence-progress-bar" class="h-full bg-gradient-to-r from-pink-400 via-amber-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 12.5%;"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        <!-- Stage 1 Buttons -->
+        <div id="stage1-controls" class="flex items-center gap-3 sm:gap-5">
+          <button id="prev-pos-btn" class="bubble-btn btn-coral px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            ⬅️ Previous
+          </button>
+          <button id="next-pos-btn" class="bubble-btn btn-mint px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            Next ➡️
+          </button>
+        </div>
+
+        <!-- Stage 2 Buttons -->
+        <div id="stage2-controls" class="hidden flex items-center gap-3 sm:gap-5">
+          <button id="random-pos-btn" class="bubble-btn btn-berry px-8 sm:px-11 py-4 rounded-full text-lg sm:text-2xl font-extrabold flex items-center gap-2.5">
+            🎲 Surprise Me!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 3: MATCH & WIN QUIZ ================= -->
+    <section id="match-screen" class="hidden flex-1 flex flex-col justify-center">
+      <!-- Question & Highlighted Example Sentence Card -->
+      <div class="bubble-card rounded-[2.5rem] p-5 sm:p-8 mb-4 sm:mb-6 text-center relative overflow-hidden">
+        <p id="quiz-question" class="text-lg sm:text-2xl font-extrabold text-purple-700 mb-3">
+          Which word type is "jump"?
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 my-2">
+          <div id="quiz-emoji" class="text-7xl sm:text-8xl leading-none drop-shadow-md animate-bounce-soft">
+            🦘
+          </div>
+          <div class="flex flex-col items-center gap-3">
+            <div id="quiz-sentence" class="text-2xl sm:text-4xl font-extrabold text-slate-700 bg-purple-50/90 border-2 border-purple-200 px-5 sm:px-7 py-3 sm:py-4 rounded-3xl shadow-inner">
+              Frogs <span class="word-highlight bg-emerald-200 text-emerald-900">jump</span> high!
+            </div>
+            <button id="quiz-hear-btn" class="bubble-btn btn-gold px-6 py-2.5 rounded-full text-base sm:text-lg font-extrabold flex items-center gap-2">
+              🔊 Listen
+            </button>
+          </div>
+        </div>
+
+        <!-- Encouraging Feedback Message -->
+        <div id="quiz-feedback" class="mt-4 min-h-[2.5rem] flex items-center justify-center">
+          <span class="text-base sm:text-lg font-bold text-slate-500">Tap the right word type below!</span>
+        </div>
+      </div>
+
+      <!-- 4 Bubbly Part-of-Speech Choice Buttons -->
+      <div id="quiz-choices-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 mb-5">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+
+      <!-- Next Question Button -->
+      <div class="flex justify-center">
+        <button id="next-quiz-btn" class="bubble-btn btn-sky px-8 sm:px-10 py-3.5 sm:py-4 rounded-full text-lg sm:text-xl font-extrabold flex items-center gap-2">
+          ✨ Next ➡️
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= PAUSE OVERLAY MODAL ================= -->
+  <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-purple-950/40 backdrop-blur-sm p-4">
+    <div class="bubble-card rounded-[2.5rem] p-7 sm:p-10 w-full max-w-md text-center animate-pop-in">
+      <div class="text-6xl mb-3 animate-bounce-soft">⏸️</div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-purple-700 mb-2">Game Paused</h2>
+      <p class="text-slate-600 font-semibold mb-7">Take a little break! Ready to keep playing?</p>
+      <div class="flex flex-col gap-3.5">
+        <button id="resume-btn" class="bubble-btn btn-mint py-4 rounded-full text-xl font-extrabold w-full">
+          ▶️ Continue Playing
+        </button>
+        <button id="pause-exit-btn" class="bubble-btn btn-coral py-4 rounded-full text-xl font-extrabold w-full">
+          🏠 Exit to Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. RICH 8-PART-OF-SPEECH GRAMMAR DATASET
+     *************************************************************************/
+    const GRAMMAR_DATA = [
+      {
+        id: 'noun',
+        name: 'Noun',
+        icon: '🐱',
+        definition: 'Person, place, animal, or thing!',
+        color: 'linear-gradient(135deg, #ff7eb3, #ff4d6d)',
+        pillClass: 'bg-pink-200 text-pink-900',
+        btnClass: 'btn-coral',
+        examples: [
+          { word: 'Cat', emoji: '🐱', sentence: 'The cat naps.', target: 'cat' },
+          { word: 'Apple', emoji: '🍎', sentence: 'I eat an apple.', target: 'apple' },
+          { word: 'School', emoji: '🏫', sentence: 'We go to school.', target: 'school' },
+          { word: 'Ball', emoji: '🏀', sentence: 'Kick the red ball.', target: 'ball' }
+        ]
+      },
+      {
+        id: 'pronoun',
+        name: 'Pronoun',
+        icon: '👫',
+        definition: 'A little helper word for a name!',
+        color: 'linear-gradient(135deg, #60a5fa, #2563eb)',
+        pillClass: 'bg-sky-200 text-sky-900',
+        btnClass: 'btn-sky',
+        examples: [
+          { word: 'He', emoji: '👦', sentence: 'He likes to run.', target: 'He' },
+          { word: 'She', emoji: '👧', sentence: 'She has a book.', target: 'She' },
+          { word: 'They', emoji: '👫', sentence: 'They play together.', target: 'They' },
+          { word: 'It', emoji: '🧸', sentence: 'It is so soft!', target: 'It' }
+        ]
+      },
+      {
+        id: 'verb',
+        name: 'Verb',
+        icon: '🦘',
+        definition: 'An action word — something you do!',
+        color: 'linear-gradient(135deg, #34d399, #059669)',
+        pillClass: 'bg-emerald-200 text-emerald-900',
+        btnClass: 'btn-mint',
+        examples: [
+          { word: 'Jump', emoji: '🦘', sentence: 'Frogs jump high!', target: 'jump' },
+          { word: 'Swim', emoji: '🏊', sentence: 'Fish swim fast.', target: 'swim' },
+          { word: 'Sing', emoji: '🎤', sentence: 'Birds sing songs.', target: 'sing' },
+          { word: 'Read', emoji: '📖', sentence: 'We read a story.', target: 'read' }
+        ]
+      },
+      {
+        id: 'adjective',
+        name: 'Adjective',
+        icon: '✨',
+        definition: 'A word that describes!',
+        color: 'linear-gradient(135deg, #fbbf24, #f97316)',
+        pillClass: 'bg-amber-200 text-amber-900',
+        btnClass: 'btn-gold',
+        examples: [
+          { word: 'Happy', emoji: '😊', sentence: 'A happy puppy!', target: 'happy' },
+          { word: 'Big', emoji: '🐘', sentence: 'A big elephant.', target: 'big' },
+          { word: 'Red', emoji: '🍓', sentence: 'A red berry.', target: 'red' },
+          { word: 'Sparkly', emoji: '✨', sentence: 'A sparkly star!', target: 'sparkly' }
+        ]
+      },
+      {
+        id: 'adverb',
+        name: 'Adverb',
+        icon: '🐇',
+        definition: 'Tells HOW something happens!',
+        color: 'linear-gradient(135deg, #c084fc, #7c3aed)',
+        pillClass: 'bg-purple-200 text-purple-900',
+        btnClass: 'btn-berry',
+        examples: [
+          { word: 'Quickly', emoji: '🐇', sentence: 'She runs quickly.', target: 'quickly' },
+          { word: 'Slowly', emoji: '🐢', sentence: 'The turtle walks slowly.', target: 'slowly' },
+          { word: 'Loudly', emoji: '🦁', sentence: 'The lion roars loudly.', target: 'loudly' },
+          { word: 'Softly', emoji: '🤫', sentence: 'He whispers softly.', target: 'softly' }
+        ]
+      },
+      {
+        id: 'preposition',
+        name: 'Preposition',
+        icon: '📦',
+        definition: 'Tells WHERE something is!',
+        color: 'linear-gradient(135deg, #2dd4bf, #0d9488)',
+        pillClass: 'bg-teal-200 text-teal-900',
+        btnClass: 'btn-mint',
+        examples: [
+          { word: 'In', emoji: '📦', sentence: 'The toy is in the box.', target: 'in' },
+          { word: 'On', emoji: '🪑', sentence: 'The cat sits on the chair.', target: 'on' },
+          { word: 'Under', emoji: '☂️', sentence: 'We stand under the umbrella.', target: 'under' },
+          { word: 'Next to', emoji: '🌳', sentence: 'Play next to the tree.', target: 'next to' }
+        ]
+      },
+      {
+        id: 'conjunction',
+        name: 'Conjunction',
+        icon: '🌈',
+        definition: 'A joining word!',
+        color: 'linear-gradient(135deg, #818cf8, #4f46e5)',
+        pillClass: 'bg-indigo-200 text-indigo-900',
+        btnClass: 'btn-sky',
+        examples: [
+          { word: 'And', emoji: '🍎', sentence: 'Apples and bananas.', target: 'and' },
+          { word: 'But', emoji: '🌧️', sentence: 'Sunny but windy.', target: 'but' },
+          { word: 'Or', emoji: '🍦', sentence: 'Cake or ice cream?', target: 'or' },
+          { word: 'Because', emoji: '🌈', sentence: "Smile because it's fun!", target: 'because' }
+        ]
+      },
+      {
+        id: 'interjection',
+        name: 'Interjection',
+        icon: '🎉',
+        definition: 'A big feeling word!',
+        color: 'linear-gradient(135deg, #fb7185, #e11d48)',
+        pillClass: 'bg-rose-200 text-rose-900',
+        btnClass: 'btn-coral',
+        examples: [
+          { word: 'Yay!', emoji: '🎉', sentence: 'Yay! We did it!', target: 'Yay!' },
+          { word: 'Wow!', emoji: '🤩', sentence: 'Wow! Look at that!', target: 'Wow!' },
+          { word: 'Oops!', emoji: '🙊', sentence: 'Oops! Try again!', target: 'Oops!' },
+          { word: 'Hooray!', emoji: '🥳', sentence: 'Hooray! Gold coin!', target: 'Hooray!' }
+        ]
+      }
+    ];
+
+    /*************************************************************************
+     * 2. APP STATE & PERSISTENCE (localStorage)
+     *************************************************************************/
+    const COINS_STORAGE_KEY = 'english-grammar-v1-coins';
+    let state = {
+      screen: 'home',       // 'home' | 'stage1' | 'stage2' | 'stage3'
+      currentIndex: 0,      // 0..7
+      lastRandomIndex: -1,
+      coins: 0,
+      isMuted: false,
+      isPaused: false,
+      quizTargetPosIndex: 0,
+      quizTargetExample: null,
+      quizSolved: false
+    };
+
+    try {
+      const saved = localStorage.getItem(COINS_STORAGE_KEY);
+      if (saved !== null) state.coins = Math.max(0, parseInt(saved, 10) || 0);
+    } catch (e) {
+      console.warn('localStorage unavailable:', e);
+    }
+
+    function saveCoins() {
+      try {
+        localStorage.setItem(COINS_STORAGE_KEY, String(state.coins));
+      } catch (e) { /* ignore */ }
+    }
+
+    /*************************************************************************
+     * 3. WEB AUDIO API SYNTHESIZER + WEB SPEECH API PRONUNCIATION
+     *************************************************************************/
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // Soft sparkle chime on tap
+    function playChimeSound() {
+      if (state.isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) { /* ignore */ }
+    }
+
+    // Celebratory fanfare on gold coin earned
+    function playWinFanfare() {
+      if (state.isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const start = ctx.currentTime + i * 0.08;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.18, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.36);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.38);
+        });
+      } catch (e) { /* ignore */ }
+    }
+
+    // Gentle encouraging bounce on wrong try
+    function playTryAgainBounce() {
+      if (state.isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.24);
+      } catch (e) { /* ignore */ }
+    }
+
+    // Built-in browser speech pronunciation
+    function speakText(text) {
+      if (state.isMuted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        utter.pitch = 1.1;
+        window.speechSynthesis.speak(utter);
+      } catch (e) { /* ignore */ }
+    }
+
+    function speakPos(item) {
+      speakText(`${item.name}. ${item.definition}`);
+    }
+
+    /*************************************************************************
+     * 4. HELPER: HIGHLIGHT TARGET WORD INSIDE SENTENCE
+     *************************************************************************/
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function formatHighlightedSentence(sentence, target, pillClass) {
+      const escaped = escapeRegex(target);
+      const regex = new RegExp(`(${escaped})`, 'i');
+      return sentence.replace(
+        regex,
+        `<span class="word-highlight ${pillClass}">$1</span>`
+      );
+    }
+
+    /*************************************************************************
+     * 5. SPARKLING BACKGROUND & CONFETTI CELEBRATION
+     *************************************************************************/
+    function initSparkleBackground() {
+      const container = document.getElementById('sparkle-bg');
+      const icons = ['✨', '⭐', '🌟', '💫', '🫧'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'bg-star';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${Math.random() * 94 + 2}%`;
+        el.style.top = `${Math.random() * 92 + 2}%`;
+        el.style.fontSize = `${1 + Math.random() * 1.1}rem`;
+        el.style.setProperty('--dur', `${3.2 + Math.random() * 3.5}s`);
+        el.style.setProperty('--delay', `${Math.random() * 3}s`);
+        container.appendChild(el);
+      }
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRAF = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(count = 70) {
+      const colors = ['#ff5c8a', '#ffb703', '#10b981', '#0ea5e9', '#a855f7', '#fde047'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.42;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 9;
+        confettiParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 7 + Math.random() * 7,
+          color: colors[i % colors.length],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14,
+          life: 1,
+          shape: i % 3 === 0 ? 'circle' : 'rect'
+        });
+      }
+      if (!confettiRAF) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vrot;
+        p.life -= 0.015;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        if (p.shape === 'circle') {
+          cCtx.beginPath();
+          cCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          cCtx.fill();
+        } else {
+          cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+        }
+        cCtx.restore();
+      });
+      if (confettiParticles.length > 0) {
+        confettiRAF = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRAF = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    function flyCoinToCounter(sourceEl) {
+      const targetEl = document.getElementById('coin-badge');
+      if (!sourceEl || !targetEl) return;
+      const sRect = sourceEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
+
+      const coin = document.createElement('div');
+      coin.className = 'flying-coin';
+      coin.textContent = '🪙';
+      coin.style.left = `${sRect.left + sRect.width / 2 - 22}px`;
+      coin.style.top = `${sRect.top + sRect.height / 2 - 22}px`;
+      document.body.appendChild(coin);
+
+      requestAnimationFrame(() => {
+        const dx = (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2);
+        const dy = (tRect.top + tRect.height / 2) - (sRect.top + sRect.height / 2);
+        coin.style.transform = `translate(${dx}px, ${dy}px) scale(0.45) rotate(360deg)`;
+        coin.style.opacity = '0.25';
+      });
+
+      setTimeout(() => coin.remove(), 800);
+    }
+
+    /*************************************************************************
+     * 6. UI REFERENCES & RENDERING
+     *************************************************************************/
+    const topBar = document.getElementById('top-bar');
+    const homeScreen = document.getElementById('home-screen');
+    const learnScreen = document.getElementById('learn-screen');
+    const matchScreen = document.getElementById('match-screen');
+    const pauseModal = document.getElementById('pause-modal');
+
+    function updateCoinDisplay(animate = false) {
+      document.getElementById('coin-count').textContent = state.coins;
+      document.getElementById('home-coin-count').textContent = state.coins;
+      if (animate) {
+        const icon = document.getElementById('coin-icon');
+        icon.classList.remove('animate-coin-spin');
+        void icon.offsetWidth;
+        icon.classList.add('animate-coin-spin');
+      }
+    }
+
+    function updateStageTabs() {
+      document.querySelectorAll('.stage-tab').forEach(btn => {
+        const num = Number(btn.dataset.stage);
+        const active = state.screen === `stage${num}`;
+        btn.classList.toggle('btn-sky', active && num === 1);
+        btn.classList.toggle('btn-berry', active && num === 2);
+        btn.classList.toggle('btn-mint', active && num === 3);
+        btn.classList.toggle('btn-white', !active);
+      });
+    }
+
+    function renderQuickJumpBar() {
+      const bar = document.getElementById('quick-jump-bar');
+      bar.innerHTML = '';
+      GRAMMAR_DATA.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === state.currentIndex;
+        btn.className = `bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2 ${isActive ? item.btnClass : 'btn-white'}`;
+        btn.textContent = `${item.icon} ${item.name}`;
+        btn.addEventListener('click', () => {
+          playChimeSound();
+          state.currentIndex = idx;
+          renderGrammarItem(idx, true);
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function switchScreen(target) {
+      state.screen = target;
+      state.isPaused = false;
+      pauseModal.classList.add('hidden');
+
+      homeScreen.classList.toggle('hidden', target !== 'home');
+      topBar.classList.toggle('hidden', target === 'home');
+      learnScreen.classList.toggle('hidden', !(target === 'stage1' || target === 'stage2'));
+      matchScreen.classList.toggle('hidden', target !== 'stage3');
+
+      updateStageTabs();
+
+      if (target === 'stage1') {
+        document.getElementById('stage1-controls').classList.remove('hidden');
+        document.getElementById('stage2-controls').classList.add('hidden');
+        document.getElementById('quick-jump-bar').classList.remove('hidden');
+        document.getElementById('sequence-progress-wrap').classList.remove('hidden');
+        document.getElementById('learn-stage-badge').textContent = 'Stage 1 • Learn';
+        renderGrammarItem(state.currentIndex, true);
+      } else if (target === 'stage2') {
+        document.getElementById('stage1-controls').classList.add('hidden');
+        document.getElementById('stage2-controls').classList.remove('hidden');
+        document.getElementById('quick-jump-bar').classList.add('hidden');
+        document.getElementById('sequence-progress-wrap').classList.add('hidden');
+        document.getElementById('learn-stage-badge').textContent = 'Stage 2 • Random';
+        pickRandomGrammar(true);
+      } else if (target === 'stage3') {
+        startQuizRound();
+      }
+    }
+
+    function renderGrammarItem(index, autoSpeak = false) {
+      const item = GRAMMAR_DATA[index];
+      const heroCard = document.getElementById('pos-hero-card');
+      heroCard.style.background = item.color;
+      heroCard.classList.remove('animate-pop-in');
+      void heroCard.offsetWidth;
+      heroCard.classList.add('animate-pop-in');
+
+      document.getElementById('pos-emoji').textContent = item.icon;
+      document.getElementById('pos-title').textContent = item.name.toUpperCase();
+      document.getElementById('pos-definition').textContent = item.definition;
+      document.getElementById('learn-progress-badge').textContent =
+        state.screen === 'stage1' ? `${index + 1} / ${GRAMMAR_DATA.length}` : '🎲 Surprise!';
+
+      const pct = ((index + 1) / GRAMMAR_DATA.length) * 100;
+      document.getElementById('sequence-progress-bar').style.width = `${pct}%`;
+
+      if (state.screen === 'stage1') {
+        renderQuickJumpBar();
+      }
+
+      // Render 4 example cards in a 2x2 grid side by side
+      const grid = document.getElementById('examples-grid');
+      grid.innerHTML = '';
+      item.examples.forEach((ex, i) => {
+        const card = document.createElement('button');
+        card.className = 'example-card bubble-card rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center animate-pop-in border-4 border-white';
+        card.style.animationDelay = `${i * 0.05}s`;
+        const highlighted = formatHighlightedSentence(ex.sentence, ex.target, item.pillClass);
+        card.innerHTML = `
+          <span class="text-5xl sm:text-6xl leading-none select-none">${ex.emoji}</span>
+          <span class="inline-block text-xs sm:text-sm font-extrabold px-3 py-0.5 rounded-full ${item.pillClass}">
+            ${ex.word}
+          </span>
+          <span class="text-sm sm:text-base md:text-lg font-bold text-slate-700 leading-snug">
+            ${highlighted}
+          </span>
+        `;
+        card.addEventListener('click', () => {
+          playChimeSound();
+          // Brief highlight pop on tapped card
+          card.classList.remove('animate-tap-pop', 'border-white');
+          card.classList.add('border-amber-300');
+          void card.offsetWidth;
+          card.classList.add('animate-tap-pop');
+          setTimeout(() => {
+            card.classList.remove('border-amber-300');
+            card.classList.add('border-white');
+          }, 700);
+          speakText(`${ex.word}. ${ex.sentence}`);
+        });
+        grid.appendChild(card);
+      });
+
+      if (autoSpeak) {
+        speakPos(item);
+      }
+    }
+
+    function nextGrammarItem() {
+      playChimeSound();
+      state.currentIndex = (state.currentIndex + 1) % GRAMMAR_DATA.length;
+      renderGrammarItem(state.currentIndex, true);
+    }
+
+    function prevGrammarItem() {
+      playChimeSound();
+      state.currentIndex = (state.currentIndex - 1 + GRAMMAR_DATA.length) % GRAMMAR_DATA.length;
+      renderGrammarItem(state.currentIndex, true);
+    }
+
+    function pickRandomGrammar(autoSpeak = true) {
+      let next;
+      do {
+        next = Math.floor(Math.random() * GRAMMAR_DATA.length);
+      } while (next === state.lastRandomIndex && GRAMMAR_DATA.length > 1);
+      state.lastRandomIndex = next;
+      state.currentIndex = next;
+      renderGrammarItem(next, autoSpeak);
+    }
+
+    /*************************************************************************
+     * 7. STAGE 3: MATCH & WIN QUIZ (Unlimited tries, no penalties)
+     *************************************************************************/
+    function startQuizRound() {
+      state.quizSolved = false;
+
+      // Pick random part of speech and example
+      const targetPosIdx = Math.floor(Math.random() * GRAMMAR_DATA.length);
+      const targetItem = GRAMMAR_DATA[targetPosIdx];
+      const example = targetItem.examples[Math.floor(Math.random() * targetItem.examples.length)];
+
+      state.quizTargetPosIndex = targetPosIdx;
+      state.quizTargetExample = example;
+
+      // Update prompt
+      document.getElementById('quiz-question').textContent = `Which word type is "${example.target}"?`;
+      document.getElementById('quiz-emoji').textContent = example.emoji;
+      document.getElementById('quiz-sentence').innerHTML =
+        formatHighlightedSentence(example.sentence, example.target, targetItem.pillClass);
+      document.getElementById('quiz-feedback').innerHTML =
+        '<span class="text-base sm:text-lg font-bold text-slate-500">Tap the right word type below!</span>';
+
+      // Build 4 unique choices (1 correct + 3 distractors)
+      const choices = [{ item: targetItem, isCorrect: true }];
+      const used = new Set([targetPosIdx]);
+      while (choices.length < 4) {
+        const randIdx = Math.floor(Math.random() * GRAMMAR_DATA.length);
+        if (used.has(randIdx)) continue;
+        used.add(randIdx);
+        choices.push({ item: GRAMMAR_DATA[randIdx], isCorrect: false });
+      }
+
+      // Shuffle choices
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+
+      const grid = document.getElementById('quiz-choices-grid');
+      grid.innerHTML = '';
+      choices.forEach((choice, i) => {
+        const btn = document.createElement('button');
+        btn.className = `bubble-btn ${choice.item.btnClass} rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center gap-1.5 text-center animate-pop-in`;
+        btn.style.animationDelay = `${i * 0.05}s`;
+        btn.innerHTML = `
+          <span class="text-3xl sm:text-4xl">${choice.item.icon}</span>
+          <span class="text-lg sm:text-xl font-extrabold">${choice.item.name}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          if (state.quizSolved) return;
+
+          if (choice.isCorrect) {
+            state.quizSolved = true;
+            btn.classList.add('animate-tap-pop', 'ring-4', 'ring-amber-300');
+            playWinFanfare();
+            launchConfetti(80);
+            speakText(`Yay! "${example.target}" is a ${targetItem.name}! You earned a gold coin!`);
+
+            state.coins += 1;
+            saveCoins();
+            flyCoinToCounter(btn);
+            setTimeout(() => updateCoinDisplay(true), 450);
+
+            document.getElementById('quiz-feedback').innerHTML =
+              `<span class="inline-flex items-center gap-2 text-lg sm:text-2xl font-extrabold text-emerald-600 animate-pop-in">🎉 Yay! "${example.target}" is a ${targetItem.name}! +1 Gold Coin! 🪙</span>`;
+          } else {
+            // No penalty, unlimited tries!
+            playTryAgainBounce();
+            btn.classList.remove('animate-wobble');
+            void btn.offsetWidth;
+            btn.classList.add('animate-wobble', 'opacity-75');
+            speakText('Nice try! Listen and try again!');
+            document.getElementById('quiz-feedback').innerHTML =
+              '<span class="text-base sm:text-xl font-extrabold text-pink-500">💛 Nice try! Listen and try again!</span>';
+          }
+        });
+        grid.appendChild(btn);
+      });
+
+      speakText(`Which word type is ${example.target}? ${example.sentence}`);
+    }
+
+    /*************************************************************************
+     * 8. EVENT LISTENERS, SWIPE GESTURES & KEYBOARD SUPPORT
+     *************************************************************************/
+    document.querySelectorAll('[data-start-stage]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playChimeSound();
+        switchScreen(`stage${btn.dataset.startStage}`);
+      });
+    });
+
+    document.querySelectorAll('.stage-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playChimeSound();
+        switchScreen(`stage${btn.dataset.stage}`);
+      });
+    });
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      document.getElementById('mute-btn').textContent = state.isMuted ? '🔇' : '🔊';
+      if (state.isMuted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      } else {
+        playChimeSound();
+      }
+    });
+
+    document.getElementById('pause-btn').addEventListener('click', () => {
+      playChimeSound();
+      state.isPaused = true;
+      pauseModal.classList.remove('hidden');
+    });
+    document.getElementById('resume-btn').addEventListener('click', () => {
+      playChimeSound();
+      state.isPaused = false;
+      pauseModal.classList.add('hidden');
+    });
+    document.getElementById('pause-exit-btn').addEventListener('click', () => {
+      playChimeSound();
+      switchScreen('home');
+    });
+    document.getElementById('exit-btn').addEventListener('click', () => {
+      playChimeSound();
+      switchScreen('home');
+    });
+
+    document.getElementById('hear-pos-btn').addEventListener('click', () => {
+      playChimeSound();
+      speakPos(GRAMMAR_DATA[state.currentIndex]);
+    });
+    document.getElementById('prev-pos-btn').addEventListener('click', prevGrammarItem);
+    document.getElementById('next-pos-btn').addEventListener('click', nextGrammarItem);
+    document.getElementById('random-pos-btn').addEventListener('click', () => {
+      playChimeSound();
+      pickRandomGrammar(true);
+    });
+
+    document.getElementById('quiz-hear-btn').addEventListener('click', () => {
+      playChimeSound();
+      const ex = state.quizTargetExample;
+      if (ex) speakText(`Which word type is ${ex.target}? ${ex.sentence}`);
+    });
+    document.getElementById('next-quiz-btn').addEventListener('click', () => {
+      playChimeSound();
+      startQuizRound();
+    });
+
+    // Touch Swipe Gestures for Stage 1 & Stage 2
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const swipeArea = document.getElementById('swipe-area');
+    swipeArea.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    swipeArea.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+        if (state.screen === 'stage1') {
+          if (dx < 0) nextGrammarItem();
+          else prevGrammarItem();
+        } else if (state.screen === 'stage2') {
+          playChimeSound();
+          pickRandomGrammar(true);
+        }
+      }
+    }, { passive: true });
+
+    // Keyboard Left / Right Arrows
+    window.addEventListener('keydown', e => {
+      if (state.isPaused) return;
+      if (state.screen === 'stage1') {
+        if (e.key === 'ArrowRight') nextGrammarItem();
+        if (e.key === 'ArrowLeft') prevGrammarItem();
+      } else if (state.screen === 'stage2') {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          playChimeSound();
+          pickRandomGrammar(true);
+        }
+      }
+    });
+
+    // Initialize on load
+    window.onload = function () {
+      initSparkleBackground();
+      updateCoinDisplay(false);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Game of Learning with-sfx-v4 | Student Learning Hub</title>
+  <style>
+    :root {
+      --bg1: #e0f2fe;
+      --bg2: #f3e8ff;
+      --bg3: #fef9c3;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 48%, var(--bg3) 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 3px solid #fff;
+      border-radius: 22px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.1);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); font-weight: 800; color: #1e1b4b; line-height: 1.1; }
+    .brand small { display: block; font-size: 0.78rem; font-weight: 700; color: #64748b; }
+
+    .student-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 2px solid #e2e8f0;
+      border-radius: 999px; padding: 6px 13px;
+      font-size: 0.85rem; font-weight: 800; color: #1e293b;
+    }
+
+    .pill-coins {
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      border-color: #f59e0b; color: #78350f; font-size: 0.95rem;
+    }
+
+    .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+    .clock {
+      font-size: 0.8rem; font-weight: 800; color: #334155;
+      background: #f1f5f9; padding: 4px 11px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; white-space: nowrap;
+    }
+
+    .btn {
+      border: none; cursor: pointer; font-family: inherit; font-weight: 800;
+      border-radius: 12px; padding: 7px 13px; font-size: 0.82rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      touch-action: manipulation; transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 3px 0 var(--accent-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 3px 0 #047857; }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 3px 0 #92400e; }
+    .btn-rose { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; box-shadow: 0 3px 0 #9f1239; }
+    .btn-soft { background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; }
+
+    .controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: rgba(255, 255, 255, 0.78);
+      border: 2px solid #fff; border-radius: 18px; padding: 8px 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .tier-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tier-tab {
+      font-family: inherit; border: 2px solid #cbd5e1; background: #fff;
+      color: #334155; font-weight: 800; font-size: 0.82rem;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer;
+      touch-action: manipulation; transition: all 0.14s ease;
+    }
+
+    .tier-tab.active {
+      background: #4f46e5; color: #fff; border-color: #4f46e5;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+    }
+
+    .launch-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 800; color: #334155;
+      background: #f8fafc; border: 1.5px solid #cbd5e1;
+      padding: 5px 10px; border-radius: 999px;
+    }
+
+    .launch-toggle select {
+      font-family: inherit; font-weight: 800; font-size: 0.78rem;
+      color: #1e1b4b; border: none; background: transparent; cursor: pointer; outline: none;
+    }
+
+    .tiles-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 560px) { .tiles-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 860px) { .tiles-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1120px) { .tiles-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+
+    button.subject-tile {
+      width: 100%; font-family: inherit; border: 4px solid #fff;
+      border-radius: var(--radius); padding: 20px 16px 16px; cursor: pointer;
+      text-align: center; display: flex; flex-direction: column; align-items: center;
+      gap: 10px; touch-action: manipulation;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    button.subject-tile:hover { transform: translateY(-4px) scale(1.02); }
+    button.subject-tile:active { transform: translateY(2px) scale(0.97); }
+
+    .tile-top {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; font-weight: 800;
+    }
+
+    .tier-badge { background: rgba(255, 255, 255, 0.88); color: #1e293b; padding: 2px 9px; border-radius: 999px; }
+    .coin-mini { background: rgba(254, 243, 199, 0.95); color: #92400e; border: 1.5px solid #f59e0b; padding: 2px 8px; border-radius: 999px; }
+
+    .tile-icon {
+      width: 74px; height: 74px; border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .tile-title { font-size: 1.2rem; font-weight: 900; color: #0f172a; }
+
+    .tile-progress-wrap { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.7); border-radius: 999px; overflow: hidden; }
+    .tile-progress-bar { height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); border-radius: 999px; transition: width 0.3s ease; }
+
+    .tile-play {
+      background: #fff; color: #0f172a; padding: 6px 16px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 800; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    .t-pink { background: linear-gradient(155deg, #fff1f2, #fbcfe8); box-shadow: 0 7px 0 #f472b6; }
+    .t-lav { background: linear-gradient(155deg, #f5f3ff, #ddd6fe); box-shadow: 0 7px 0 #a78bfa; }
+    .t-sky { background: linear-gradient(155deg, #f0f9ff, #bae6fd); box-shadow: 0 7px 0 #38bdf8; }
+    .t-indigo { background: linear-gradient(155deg, #eef2ff, #fde68a); box-shadow: 0 7px 0 #818cf8; }
+    .t-blue { background: linear-gradient(155deg, #eff6ff, #a5f3fc); box-shadow: 0 7px 0 #38bdf8; }
+    .t-mint { background: linear-gradient(155deg, #ecfdf5, #a7f3d0); box-shadow: 0 7px 0 #34d399; }
+    .t-teal { background: linear-gradient(155deg, #f0fdfa, #99f6e4); box-shadow: 0 7px 0 #2dd4bf; }
+    .t-aqua { background: linear-gradient(155deg, #ecfeff, #a5f3fc); box-shadow: 0 7px 0 #22d3ee; }
+    .t-amber { background: linear-gradient(155deg, #fef3c7, #cbd5e1); box-shadow: 0 7px 0 #d97706; }
+    .t-yellow { background: linear-gradient(155deg, #fef9c3, #bae6fd); box-shadow: 0 7px 0 #f59e0b; }
+    .t-orange { background: linear-gradient(155deg, #ffedd5, #e2e8f0); box-shadow: 0 7px 0 #f97316; }
+    .t-violet { background: linear-gradient(155deg, #e0e7ff, #f5d0fe); box-shadow: 0 7px 0 #6366f1; }
+    .t-brain1 { background: linear-gradient(155deg, #ffe4e6, #fef3c7); box-shadow: 0 7px 0 #fb7185; }
+    .t-brain2 { background: linear-gradient(155deg, #dcfce7, #e0f2fe); box-shadow: 0 7px 0 #22c55e; }
+    .t-brain3 { background: linear-gradient(155deg, #fae8ff, #ffedd5); box-shadow: 0 7px 0 #d946ef; }
+    .t-brain4 { background: linear-gradient(155deg, #fef9c3, #e0e7ff); box-shadow: 0 7px 0 #eab308; }
+    .t-iq1 { background: linear-gradient(155deg, #e0e7ff, #dbeafe); box-shadow: 0 7px 0 #6366f1; }
+    .t-iq2 { background: linear-gradient(155deg, #fce7f3, #ffedd5); box-shadow: 0 7px 0 #ec4899; }
+    .t-iq3 { background: linear-gradient(155deg, #d1fae5, #fef3c7); box-shadow: 0 7px 0 #10b981; }
+    .t-iq4 { background: linear-gradient(155deg, #ede9fe, #cffafe); box-shadow: 0 7px 0 #8b5cf6; }
+
+    .viewer-overlay {
+      position: fixed; inset: 0; background: #0f172a; z-index: 90;
+      display: none; flex-direction: column;
+    }
+    .viewer-overlay.open { display: flex; }
+
+    .viewer-bar {
+      background: #1e293b; color: #fff; padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .viewer-frame { flex: 1; width: 100%; border: none; background: #fff; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff; border-radius: 26px; padding: 24px; max-width: 430px; width: 100%;
+      text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .modal h2 { color: #1e1b4b; font-size: 1.4rem; }
+    .modal p { color: #475569; font-size: 0.9rem; line-height: 1.45; }
+
+    .input-box {
+      width: 100%; font-family: inherit; font-size: 1rem; font-weight: 700;
+      padding: 10px 14px; border-radius: 12px; border: 2px solid #cbd5e1; outline: none;
+    }
+    .input-box:focus { border-color: #4f46e5; }
+
+    .footer { text-align: center; font-size: 0.78rem; color: #475569; padding: 6px 0 10px; font-weight: 600; }
+    .footer a { color: #4f46e5; text-decoration: none; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <h1>Game of Learning with-sfx-v4</h1>
+          <small>Offline-Ready Student Hub • 5 Tiers • 20 Games</small>
+        </div>
+      </div>
+
+      <div class="student-strip">
+        <span class="pill" id="studentNamePill">👤 Student</span>
+        <span class="pill" id="rollPill">🆔 GLP-0000</span>
+        <span class="pill pill-coins">🪙 <span id="totalCoins">0</span> Coins</span>
+      </div>
+
+      <div class="right-stack">
+        <div class="clock" id="liveClock">Loading date &amp; time...</div>
+        <button type="button" class="btn btn-soft" onclick="window.hubOpenSettings()">⚙️ Profile &amp; Reset</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div class="tier-tabs" id="tierTabs">
+        <button type="button" class="tier-tab active" data-tier="all" onclick="window.hubSetTier('all')">All (20)</button>
+        <button type="button" class="tier-tab" data-tier="starter" onclick="window.hubSetTier('starter')">1. Starter (4)</button>
+        <button type="button" class="tier-tab" data-tier="core" onclick="window.hubSetTier('core')">2. Core Science (4)</button>
+        <button type="button" class="tier-tab" data-tier="maker" onclick="window.hubSetTier('maker')">3. Maker &amp; Systems (4)</button>
+        <button type="button" class="tier-tab" data-tier="brain" onclick="window.hubSetTier('brain')">4. Brain Skills (4)</button>
+        <button type="button" class="tier-tab" data-tier="aptitude" onclick="window.hubSetTier('aptitude')">5. IQ &amp; Aptitude (4)</button>
+      </div>
+
+      <label class="launch-toggle" title="Choose how subject games open">
+        <span>Open mode:</span>
+        <select id="launchMode">
+          <option value="embed">Same Window (Recommended)</option>
+          <option value="popup">New Browser Tab</option>
+        </select>
+      </label>
+    </div>
+
+    <main class="tiles-grid" id="tilesGrid"></main>
+
+    <footer class="footer">
+      Works offline in Chrome, Edge, or Safari. Need a browser? <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer">Download Google Chrome ↗</a> • <a href="USER_GUIDE.html" target="_blank" rel="noopener noreferrer">Open User Guide ↗</a>
+    </footer>
+  </div>
+
+  <div class="viewer-overlay" id="viewerOverlay">
+    <div class="viewer-bar">
+      <button type="button" class="btn btn-amber" onclick="window.hubCloseViewer()">⬅ Back to Hub</button>
+      <strong id="viewerTitle" style="font-size:0.98rem;">Subject</strong>
+      <button type="button" class="btn btn-soft" onclick="window.hubPopOutCurrent()">↗ Pop Out Tab</button>
+    </div>
+    <iframe class="viewer-frame" id="viewerFrame" title="Learning Game"></iframe>
+  </div>
+
+  <div class="modal-bg" id="welcomeModal">
+    <div class="modal">
+      <h2>👋 Welcome to Game of Learning v4!</h2>
+      <p>Enter your name to create your personal profile. A unique Roll Number will be assigned automatically to save your gold coins.</p>
+      <input type="text" class="input-box" id="studentNameInput" placeholder="e.g., Maya or Aarav" maxlength="28" />
+      <button type="button" class="btn btn-emerald" style="width:100%; padding:11px;" onclick="window.hubSaveStudent()">🚀 Start Learning</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ Profile &amp; Safety Settings</h2>
+      <p id="settingsInfo"></p>
+      <input type="text" class="input-box" id="renameInput" placeholder="Update student name" maxlength="28" />
+      <button type="button" class="btn btn-primary" onclick="window.hubRenameStudent()">💾 Save Name</button>
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:6px 0;" />
+      <p style="font-weight:800; color:#9f1239; font-size:0.84rem;">Parent Check to Reset Progress &amp; Erase Coins:</p>
+      <p id="mathQuestion" style="font-weight:900; color:#0f172a; font-size:1.05rem;"></p>
+      <input type="number" class="input-box" id="mathAnswer" placeholder="Type answer to unlock reset" />
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-rose" onclick="window.hubConfirmReset()">🗑️ Reset Coins</button>
+        <button type="button" class="btn btn-soft" onclick="window.hubCloseSettings()">Close</button>
+      </div>
+      <div id="resetMsg" style="font-size:0.82rem; font-weight:800; min-height:18px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="browserModal">
+    <div class="modal">
+      <h2>🌐 Browser Popup Blocked</h2>
+      <p>Your browser blocked opening a new tab. Switch Open Mode to <strong>Same Window</strong>, or download Google Chrome for the best experience.</p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <a class="btn btn-emerald" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Download Chrome ↗</a>
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('browserModal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PROFILE_KEY = 'glp-v4-profile';
+      const SUBJECTS = [
+        // Tier 1: Starter
+        { id: 'abcs', tier: 'starter', tierLabel: 'Starter', title: 'ABCs', icon: '🔤', file: 'games/alphabet-learning-v1a.html', coinKey: 'alphabet_learning_v1a_coins', theme: 't-pink' },
+        { id: 'grammar', tier: 'starter', tierLabel: 'Starter', title: 'Grammar', icon: '📖', file: 'games/english-grammar-v1.html', coinKey: 'english-grammar-v1-coins', theme: 't-lav' },
+        { id: 'numbers', tier: 'starter', tierLabel: 'Starter', title: 'Numbers', icon: '🔢', file: 'games/learn-math-v1.html', coinKey: 'learn-math-v1-coins', theme: 't-sky' },
+        { id: 'logic', tier: 'starter', tierLabel: 'Starter', title: 'Logic', icon: '🧩', file: 'games/logic-basics-v1.html', coinKey: 'logic-basics-v1-coins', theme: 't-indigo' },
+        // Tier 2: Core Science
+        { id: 'geometry', tier: 'core', tierLabel: 'Core', title: 'Geometry', icon: '📐', file: 'games/geometry-basics-v1.html', coinKey: 'geometry-basics-v1-coins', theme: 't-blue' },
+        { id: 'biology', tier: 'core', tierLabel: 'Core', title: 'Biology', icon: '🧬', file: 'games/biology-basics-v3.html', coinKey: 'biology-basics-v3-coins', theme: 't-mint' },
+        { id: 'chemistry', tier: 'core', tierLabel: 'Core', title: 'Chemistry', icon: '⚗️', file: 'games/chemistry-basics-v1.html', coinKey: 'chemistry-basics-v1-coins', theme: 't-teal' },
+        { id: 'physics', tier: 'core', tierLabel: 'Core', title: 'Physics', icon: '🚀', file: 'games/physics-learning-v1.html', coinKey: 'physics-learning-v1-coins', theme: 't-violet' },
+        // Tier 3: Maker & Systems
+        { id: 'farming', tier: 'maker', tierLabel: 'Maker', title: 'Farming', icon: '🌾', file: 'games/agriculture-learning-v1.html', coinKey: 'agriculture-learning-v1-coins', theme: 't-yellow' },
+        { id: 'water', tier: 'maker', tierLabel: 'Maker', title: 'Water Loop', icon: '💧', file: 'games/closed-loop-water-v1.html', coinKey: 'closed-loop-water-v1-coins', theme: 't-aqua' },
+        { id: 'circuits', tier: 'maker', tierLabel: 'Maker', title: 'Circuits', icon: '⚡', file: 'games/electrical-electronics-v1.html', coinKey: 'electrical-electronics-v1-coins', theme: 't-amber' },
+        { id: 'workshop', tier: 'maker', tierLabel: 'Maker', title: 'Workshop', icon: '🛠️', file: 'games/wood-metal-machining-v1.html', coinKey: 'wood-metal-machining-v1-coins', theme: 't-orange' },
+        // Tier 4: Brain Skills (with cheerful SFX)
+        { id: 'assoc', tier: 'brain', tierLabel: 'Brain 🔊', title: 'Match Pairs', icon: '🔗', file: 'games/association-match-withSFX-v3.html', coinKey: 'association-match-v1-coins', theme: 't-brain1' },
+        { id: 'diff', tier: 'brain', tierLabel: 'Brain 🔊', title: 'Odd One Out', icon: '🔍', file: 'games/differentiation-lab-withSFX-v3.html', coinKey: 'differentiation-lab-v1-coins', theme: 't-brain2' },
+        { id: 'coord', tier: 'brain', tierLabel: 'Brain 🔊', title: 'Trace & Catch', icon: '🎯', file: 'games/coordination-play-withSFX-v3.html', coinKey: 'coordination-play-v1-coins', theme: 't-brain3' },
+        { id: 'memory', tier: 'brain', tierLabel: 'Brain 🔊', title: 'Memory Lights', icon: '💡', file: 'games/brain-memory-withSFX-v3.html', coinKey: 'brain-memory-v1-coins', theme: 't-brain4' },
+        // Tier 5: IQ & Aptitude (NEW in with-sfx-v4)
+        { id: 'shadow', tier: 'aptitude', tierLabel: 'IQ 🔊', title: 'Shadow Match', icon: '👤', file: 'games/shadow-match-with-sfx-v4.html', coinKey: 'shadow-match-v4-coins', theme: 't-iq1' },
+        { id: 'matrix', tier: 'aptitude', tierLabel: 'IQ 🔊', title: 'Pattern Matrix', icon: '🧠', file: 'games/pattern-matrix-with-sfx-v4.html', coinKey: 'pattern-matrix-v4-coins', theme: 't-iq2' },
+        { id: 'balance', tier: 'aptitude', tierLabel: 'IQ 🔊', title: 'Balance Algebra', icon: '⚖️', file: 'games/balance-algebra-with-sfx-v4.html', coinKey: 'balance-algebra-v4-coins', theme: 't-iq3' },
+        { id: 'nback', tier: 'aptitude', tierLabel: 'IQ 🔊', title: 'N-Back Focus', icon: '⏱️', file: 'games/n-back-focus-with-sfx-v4.html', coinKey: 'n-back-focus-v4-coins', theme: 't-iq4' }
+      ];
+
+      let activeTier = 'all';
+      let currentGame = null;
+      let mathA = 7, mathB = 8;
+
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+      function getProfile() {
+        try { return JSON.parse(safeGet(PROFILE_KEY) || 'null'); } catch (e) { return null; }
+      }
+
+      function makeRoll() { return 'GLP-' + Math.floor(1000 + Math.random() * 9000); }
+
+      function updateClock() {
+        const now = new Date();
+        document.getElementById('liveClock').textContent =
+          now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) +
+          ' • ' + now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function renderProfile() {
+        const p = getProfile();
+        if (!p) return;
+        document.getElementById('studentNamePill').textContent = '👤 ' + p.name;
+        document.getElementById('rollPill').textContent = '🆔 ' + p.roll;
+      }
+
+      function getCoinsFor(sub) {
+        return Math.max(0, parseInt(safeGet(sub.coinKey) || '0', 10) || 0);
+      }
+
+      function renderTiles() {
+        const grid = document.getElementById('tilesGrid');
+        const list = activeTier === 'all' ? SUBJECTS : SUBJECTS.filter(s => s.tier === activeTier);
+        let total = 0;
+        SUBJECTS.forEach(s => { total += getCoinsFor(s); });
+        document.getElementById('totalCoins').textContent = total;
+
+        grid.innerHTML = list.map(s => {
+          const c = getCoinsFor(s);
+          const pct = Math.min(100, c * 10);
+          return `<button type="button" class="subject-tile ${s.theme}" onclick="window.hubLaunch('${s.id}')">
+            <div class="tile-top">
+              <span class="tier-badge">${s.tierLabel}</span>
+              <span class="coin-mini">🪙 ${c}</span>
+            </div>
+            <div class="tile-icon">${s.icon}</div>
+            <div class="tile-title">${s.title}</div>
+            <div class="tile-progress-wrap"><div class="tile-progress-bar" style="width:${pct}%"></div></div>
+            <span class="tile-play">Play ↗</span>
+          </button>`;
+        }).join('');
+      }
+
+      window.hubSetTier = function (tier) {
+        activeTier = tier;
+        document.querySelectorAll('.tier-tab').forEach(b => b.classList.toggle('active', b.dataset.tier === tier));
+        renderTiles();
+      };
+
+      window.hubLaunch = function (id) {
+        const sub = SUBJECTS.find(s => s.id === id);
+        if (!sub) return;
+        currentGame = sub;
+        const mode = document.getElementById('launchMode').value;
+        if (mode === 'popup') {
+          const win = window.open(sub.file, '_blank', 'noopener');
+          if (!win) document.getElementById('browserModal').classList.add('open');
+        } else {
+          document.getElementById('viewerTitle').textContent = `${sub.icon} ${sub.title}`;
+          document.getElementById('viewerFrame').src = sub.file;
+          document.getElementById('viewerOverlay').classList.add('open');
+        }
+      };
+
+      window.hubCloseViewer = function () {
+        document.getElementById('viewerOverlay').classList.remove('open');
+        document.getElementById('viewerFrame').src = 'about:blank';
+        renderTiles();
+      };
+
+      window.hubPopOutCurrent = function () {
+        if (!currentGame) return;
+        const win = window.open(currentGame.file, '_blank', 'noopener');
+        if (!win) document.getElementById('browserModal').classList.add('open');
+      };
+
+      window.hubSaveStudent = function () {
+        const name = (document.getElementById('studentNameInput').value || '').trim() || 'Explorer';
+        safeSet(PROFILE_KEY, JSON.stringify({ name, roll: makeRoll() }));
+        document.getElementById('welcomeModal').classList.remove('open');
+        renderProfile();
+      };
+
+      window.hubOpenSettings = function () {
+        const p = getProfile() || { name: 'Student', roll: 'GLP-0000' };
+        document.getElementById('settingsInfo').textContent = `Active Profile: ${p.name} (${p.roll})`;
+        document.getElementById('renameInput').value = p.name;
+        mathA = Math.floor(4 + Math.random() * 6);
+        mathB = Math.floor(5 + Math.random() * 6);
+        document.getElementById('mathQuestion').textContent = `What is ${mathA} + ${mathB} ?`;
+        document.getElementById('mathAnswer').value = '';
+        document.getElementById('resetMsg').textContent = '';
+        document.getElementById('settingsModal').classList.add('open');
+      };
+
+      window.hubCloseSettings = function () { document.getElementById('settingsModal').classList.remove('open'); };
+
+      window.hubRenameStudent = function () {
+        const p = getProfile() || { roll: makeRoll() };
+        const name = (document.getElementById('renameInput').value || '').trim() || 'Explorer';
+        safeSet(PROFILE_KEY, JSON.stringify({ name, roll: p.roll }));
+        renderProfile();
+        document.getElementById('resetMsg').style.color = '#059669';
+        document.getElementById('resetMsg').textContent = 'Name saved!';
+      };
+
+      window.hubConfirmReset = function () {
+        const ans = parseInt(document.getElementById('mathAnswer').value, 10);
+        const msg = document.getElementById('resetMsg');
+        if (ans !== mathA + mathB) {
+          msg.style.color = '#e11d48';
+          msg.textContent = 'Incorrect parent check answer. Try again.';
+          return;
+        }
+        SUBJECTS.forEach(s => safeRemove(s.coinKey));
+        renderTiles();
+        msg.style.color = '#059669';
+        msg.textContent = 'All coins erased & progress reset!';
+      };
+
+      window.addEventListener('focus', renderTiles);
+      updateClock();
+      setInterval(updateClock, 15000);
+      if (!getProfile()) document.getElementById('welcomeModal').classList.add('open');
+      else renderProfile();
+      renderTiles();
+    })();
+  </script>
+</body>
+</html>

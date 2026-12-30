@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>electrical-electronics-v1 | Electrical &amp; Electronics Learning Game</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-navy: #0f172a;
+      --bg-sky-deep: #0c4a6e;
+      --bg-sky: #0284c7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --sky: #0ea5e9;
+      --sky-dark: #0369a1;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --rose: #e11d48;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, #0369a1 0%, #0f2942 42%, var(--bg-navy) 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Twinkling Sparks / Circuit Nodes Background */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, rgba(251, 191, 36, 0.7), transparent),
+        radial-gradient(2.5px 2.5px at 78% 12%, rgba(56, 189, 248, 0.65), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(125, 211, 252, 0.55), transparent),
+        radial-gradient(3px 3px at 88% 58%, rgba(245, 158, 11, 0.55), transparent),
+        radial-gradient(2px 2px at 24% 82%, rgba(56, 189, 248, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 62% 34%, rgba(255, 255, 255, 0.55), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #0ea5e9, #f59e0b);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .age-tag {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      color: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= TOUCH-SAFE 3D BUTTONS ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.25); }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 0 var(--amber-dark); }
+    .btn-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 4px 0 var(--sky-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 4px 0 var(--indigo-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #e0f2fe; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      border: 3px solid #bae6fd;
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      color: #0c4a6e;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    .ee-intro-banner {
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+      border: 2px solid #0ea5e9;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.14);
+    }
+
+    .ee-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: #fbbf24;
+    }
+
+    .ee-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #0284c7, #d97706);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .ee-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 3px solid #bae6fd;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #d1fae5; color: #065f46; }
+    .diff-2 { background: #e0f2fe; color: #075985; }
+    .diff-3 { background: #fef3c7; color: #92400e; }
+    .diff-4 { background: #e0e7ff; color: #3730a3; }
+    .diff-5 { background: #ffe4e6; color: #9f1239; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #0c4a6e;
+      border-color: #f59e0b;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      border: 2px solid #bae6fd;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ================= GLOSSARY PANEL ================= */
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0369a1;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .formula-box {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #0c4a6e;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= 4 REAL-WORLD EXAMPLE CARDS ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #0ea5e9; background: #e0f2fe; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= EDUCATIONAL SVG ANIMATIONS ================= */
+    .anim-on .flow-dash {
+      stroke-dasharray: 8 8;
+      animation: flowDash 1.2s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -32; } }
+
+    .anim-on .glow-soft { animation: glowSoft 2.1s ease-in-out infinite; }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 1; }
+    }
+
+    .anim-on .orbit-spin {
+      transform-origin: 160px 104px;
+      animation: spinSlow 6s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-on .wave-shift {
+      stroke-dasharray: 14 6;
+      animation: flowDash 1.1s linear infinite;
+    }
+
+    .anim-on .charge-pulse {
+      animation: chargeGrow 2.4s ease-in-out infinite;
+    }
+    @keyframes chargeGrow {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #0c4a6e; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #bae6fd;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.92;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>⚡</span>
+        <span class="badge">electrical-electronics-v1</span>
+        <span class="age-tag">Ages 10–14+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.eeToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.eePause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.eeStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Electrical &amp; Electronics Learning Game!</h1>
+      <p>Start with simple, friendly foundations—how electrons flow and light up a bulb—then progress through resistors, LEDs, electromagnets, transformers, transistors, logic gates, and microchips. Every topic pairs an <strong>animated SVG sketch</strong> with a <strong>Glossary &amp; Terms Shown</strong> panel right below it!</p>
+
+      <div class="ee-intro-banner">
+        <strong class="banner-label">⚡ What is Electrical &amp; Electronics?</strong>
+        <p><strong>Electrical</strong> engineering focuses on generating and delivering power to run big things like lights, motors, and homes. <strong>Electronics</strong> focuses on controlling tiny electrical signals using circuits, transistors, sensors, and microchips to power phones, computers, and robots.</p>
+      </div>
+
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.eeStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">💡</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Electricity, Conductors vs. Insulators, Simple Circuits, and Ohm’s Law.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.eeStart('stage2')">
+          <span class="diff diff-2">Simple–Int.</span>
+          <div class="icon">🔋</div>
+          <h3>Stage 2: Core Components</h3>
+          <p>Resistors, Capacitors, Diodes &amp; LEDs, and Series vs. Parallel.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.eeStart('stage3')">
+          <span class="diff diff-3">Int.–Complex</span>
+          <div class="icon">🧲</div>
+          <h3>Stage 3: Magnetism &amp; Power</h3>
+          <p>Electromagnets, DC vs. AC Power, Switches &amp; Relays, Transformers.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.eeStart('stage4')">
+          <span class="diff diff-4">Complex</span>
+          <div class="icon">🤖</div>
+          <h3>Stage 4: Modern Electronics</h3>
+          <p>Transistors, Logic Gates, Sensors &amp; Microcontrollers, Microchips.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.eeStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Quiz Lab (20)</h3>
+          <p>Filter by stage or play All Mixed Challenges to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Electrical and Electronics Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.eeStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.eeStart('stage2')">2: Components</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.eeStart('stage3')">3: Power &amp; Mag</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.eeStart('stage4')">4: Electronics</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.eeStart('stage5')">5: Quiz Lab (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1EeBanner" class="ee-intro-banner on-dark hidden">
+          <strong class="banner-label">⚡ What is Electrical &amp; Electronics?</strong>
+          <p><strong>Electrical</strong> delivers power to run machines and lights; <strong>Electronics</strong> controls tiny signals with circuits and chips.</p>
+        </div>
+
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Panel: Level Badge, Title, Animated SVG, Controls & Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">What is Electricity?</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-amber" onclick="window.eeReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-sky" onclick="window.eeSpeakCurrent()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Definition, Formula/Rule, 2x2 Real-World Cards, Look Around You -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptRule"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-World Examples</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.eeStep(-1)">⬅ Previous</button>
+          <span style="color:#fef3c7; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-amber" onclick="window.eeStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.eeSetQuizFilter('all')">All Mixed (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.eeSetQuizFilter('stage1')">Stage 1 (5)</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.eeSetQuizFilter('stage2')">Stage 2 (5)</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.eeSetQuizFilter('stage3')">Stage 3 (5)</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.eeSetQuizFilter('stage4')">Stage 4 (5)</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Quiz Lab</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-sky" onclick="window.eeSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.eeNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready scientific SVG sketches with zero external image dependencies. Tap <strong>Search Real Photo ↗</strong> on any example card to browse Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-amber" onclick="window.eePause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.eePause(false); window.eeStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'electrical-electronics-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED INLINE SVG SKETCHES =================
+    const SVGS = {
+      electricity: `<svg viewBox="0 0 320 205" aria-label="Atom with orbiting electrons flowing through a wire">
+        <ellipse cx="160" cy="104" rx="88" ry="34" fill="none" stroke="#0284c7" stroke-width="2.5" opacity="0.6" transform="rotate(-18 160 104)"/>
+        <ellipse cx="160" cy="104" rx="88" ry="34" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0.6" transform="rotate(24 160 104)"/>
+        <circle cx="160" cy="104" r="22" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+        <text x="160" y="109" text-anchor="middle" font-size="13" font-weight="900" fill="#fef3c7">+</text>
+        <g class="orbit-spin">
+          <circle cx="248" cy="104" r="9" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/>
+          <text x="248" y="108" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">−</text>
+        </g>
+        <text x="160" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0c4a6e">Electric Charge: Moving Electrons (−)</text>
+        <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Protons (+) stay in nucleus · Electrons (−) flow</text>
+      </svg>`,
+
+      conductors: `<svg viewBox="0 0 320 205" aria-label="Copper conductor wire with rubber insulation">
+        <rect x="24" y="42" width="272" height="54" rx="27" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="24" y="54" width="212" height="30" rx="15" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+        <line class="flow-dash" x1="36" y1="69" x2="224" y2="69" stroke="#fef08a" stroke-width="5"/>
+        <text x="130" y="32" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">Copper Core (Conductor → Flows!)</text>
+        <text x="160" y="122" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">Rubber Coating (Insulator → Blocks!)</text>
+        <rect x="44" y="142" width="232" height="36" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="160" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#075985">Free e⁻ zip in copper · Locked in rubber</text>
+      </svg>`,
+
+      circuit: `<svg viewBox="0 0 320 205" aria-label="Simple closed loop circuit with battery, switch, and glowing bulb">
+        <rect class="flow-dash" x="56" y="48" width="208" height="114" rx="18" fill="none" stroke="#0ea5e9" stroke-width="5"/>
+        <!-- Battery -->
+        <rect x="38" y="84" width="36" height="44" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="56" y="102" text-anchor="middle" font-size="10" font-weight="900" fill="#fde047">+</text>
+        <text x="56" y="121" text-anchor="middle" font-size="10" font-weight="900" fill="#93c5fd">−</text>
+        <!-- Switch -->
+        <line x1="132" y1="48" x2="188" y2="48" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="132" cy="48" r="5" fill="#0f172a"/><circle cx="188" cy="48" r="5" fill="#0f172a"/>
+        <text x="160" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#047857">Switch (Closed)</text>
+        <!-- Bulb -->
+        <circle class="glow-soft" cx="264" cy="106" r="26" fill="#fde047" stroke="#f59e0b" stroke-width="3.5"/>
+        <text x="264" y="112" text-anchor="middle" font-size="16">💡</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0c4a6e">Closed Loop = Current Flows &amp; Bulb Lights!</text>
+      </svg>`,
+
+      ohmsPipe: `<svg viewBox="0 0 320 205" aria-label="Water pipe analogy for Voltage, Current, and Resistance">
+        <rect x="28" y="64" width="264" height="58" rx="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <path d="M128 64 L160 84 L192 64 M128 122 L160 102 L192 122" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/>
+        <line class="flow-dash" x1="42" y1="93" x2="278" y2="93" stroke="#0ea5e9" stroke-width="8"/>
+        <text x="64" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">V = Push</text>
+        <text x="160" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">R = Pinch</text>
+        <text x="256" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0284c7">I = Flow</text>
+        <rect x="76" y="144" width="168" height="36" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <text x="160" y="167" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">V = I × R</text>
+      </svg>`,
+
+      resistor: `<svg viewBox="0 0 320 205" aria-label="Axial resistor with color code bands">
+        <line x1="20" y1="102" x2="300" y2="102" stroke="#64748b" stroke-width="8"/>
+        <line class="flow-dash" x1="20" y1="102" x2="90" y2="102" stroke="#f59e0b" stroke-width="4"/>
+        <rect x="86" y="72" width="148" height="60" rx="22" fill="#fde68a" stroke="#92400e" stroke-width="3"/>
+        <rect x="114" y="72" width="14" height="60" fill="#92400e"/>
+        <rect x="142" y="72" width="14" height="60" fill="#0f172a"/>
+        <rect x="170" y="72" width="14" height="60" fill="#dc2626"/>
+        <rect x="200" y="72" width="12" height="60" fill="#d97706"/>
+        <text x="160" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Color Bands Show Resistance (Ω)</text>
+        <text x="160" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Brown · Black · Red = 1,000 Ω (1 kΩ)</text>
+      </svg>`,
+
+      capacitor: `<svg viewBox="0 0 320 205" aria-label="Parallel plate capacitor storing charge">
+        <line x1="28" y1="104" x2="132" y2="104" stroke="#0284c7" stroke-width="6"/>
+        <line x1="188" y1="104" x2="292" y2="104" stroke="#0284c7" stroke-width="6"/>
+        <rect x="132" y="48" width="16" height="112" rx="4" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/>
+        <rect x="172" y="48" width="16" height="112" rx="4" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+        <g class="charge-pulse" font-size="14" font-weight="900">
+          <text x="114" y="76" fill="#0284c7">+</text><text x="114" y="108" fill="#0284c7">+</text><text x="114" y="140" fill="#0284c7">+</text>
+          <text x="196" y="76" fill="#d97706">−</text><text x="196" y="108" fill="#d97706">−</text><text x="196" y="140" fill="#d97706">−</text>
+        </g>
+        <text x="160" y="30" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0c4a6e">Capacitor: Stores &amp; Releases Charge</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Measured in Farads (F / µF)</text>
+      </svg>`,
+
+      diodeLed: `<svg viewBox="0 0 320 205" aria-label="Diode one-way valve and glowing LED">
+        <line x1="28" y1="108" x2="128" y2="108" stroke="#64748b" stroke-width="6"/>
+        <line x1="184" y1="108" x2="292" y2="108" stroke="#64748b" stroke-width="6"/>
+        <line class="flow-dash" x1="28" y1="108" x2="292" y2="108" stroke="#10b981" stroke-width="3.5"/>
+        <polygon points="128,74 128,142 184,108" fill="#10b981" stroke="#065f46" stroke-width="3"/>
+        <line x1="184" y1="74" x2="184" y2="142" stroke="#065f46" stroke-width="6"/>
+        <g class="glow-soft" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+          <line x1="166" y1="62" x2="186" y2="38"/><line x1="188" y1="70" x2="212" y2="48"/>
+        </g>
+        <text x="106" y="166" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857">Anode (+)</text>
+        <text x="206" y="166" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">Cathode (−)</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0c4a6e">LED: One-Way Light-Emitting Valve</text>
+      </svg>`,
+
+      seriesParallel: `<svg viewBox="0 0 320 205" aria-label="Series vs parallel two-bulb circuits">
+        <rect x="10" y="18" width="144" height="170" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+        <rect x="166" y="18" width="144" height="170" rx="14" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2"/>
+        <text x="82" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">SERIES (1 Path)</text>
+        <text x="238" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">PARALLEL (2 Paths)</text>
+        <rect class="flow-dash" x="30" y="64" width="104" height="84" rx="10" fill="none" stroke="#f59e0b" stroke-width="4"/>
+        <circle class="glow-soft" cx="62" cy="64" r="12" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+        <circle class="glow-soft" cx="102" cy="64" r="12" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+        <rect class="flow-dash" x="188" y="64" width="100" height="84" rx="10" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+        <line class="flow-dash" x1="188" y1="106" x2="288" y2="106" stroke="#0ea5e9" stroke-width="4"/>
+        <circle class="glow-soft" cx="238" cy="64" r="12" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+        <circle class="glow-soft" cx="238" cy="106" r="12" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+        <text x="82" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">1 out = Both out</text>
+        <text x="238" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">1 out = Other stays ON</text>
+      </svg>`,
+
+      electromagnet: `<svg viewBox="0 0 320 205" aria-label="Coil wound around iron nail creating magnetic field">
+        <ellipse class="glow-soft" cx="160" cy="104" rx="124" ry="62" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <rect x="64" y="92" width="192" height="24" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>
+        <g stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round">
+          <path d="M104 80 L104 128"/><path d="M124 80 L124 128"/><path d="M144 80 L144 128"/>
+          <path d="M164 80 L164 128"/><path d="M184 80 L184 128"/><path d="M204 80 L204 128"/>
+        </g>
+        <text x="72" y="108" font-size="11" font-weight="900" fill="#fff">N</text>
+        <text x="242" y="108" font-size="11" font-weight="900" fill="#fff">S</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0c4a6e">Copper Coil + Iron Core + Current</text>
+      </svg>`,
+
+      dcAc: `<svg viewBox="0 0 320 205" aria-label="DC steady line vs AC oscillating sine wave">
+        <rect x="10" y="22" width="144" height="162" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <rect x="166" y="22" width="144" height="162" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="82" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">DC (Direct Current)</text>
+        <text x="238" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#075985">AC (Alternating)</text>
+        <line x1="28" y1="108" x2="136" y2="108" stroke="#d97706" stroke-width="5"/>
+        <path class="wave-shift" d="M182 108 Q202 64 222 108 T262 108 T298 108" fill="none" stroke="#0284c7" stroke-width="5"/>
+        <text x="82" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Batteries &amp; Phones</text>
+        <text x="238" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Wall Outlets (60 Hz)</text>
+      </svg>`,
+
+      relay: `<svg viewBox="0 0 320 205" aria-label="Relay using small coil to switch big circuit">
+        <rect x="24" y="46" width="110" height="114" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <rect x="186" y="46" width="110" height="114" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="79" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">Small Signal</text>
+        <text x="241" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">Big Load</text>
+        <rect x="52" y="88" width="54" height="36" rx="6" fill="#0284c7"/>
+        <text x="79" y="110" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">Coil</text>
+        <line class="flow-dash" x1="106" y1="106" x2="186" y2="106" stroke="#10b981" stroke-width="4"/>
+        <circle cx="241" cy="112" r="20" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+        <text x="241" y="117" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">Motor</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Safe Small Control → Switches Heavy Power</text>
+      </svg>`,
+
+      transformer: `<svg viewBox="0 0 320 205" aria-label="Step-up and step-down transformer coils">
+        <rect x="132" y="44" width="56" height="118" rx="8" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+        <g stroke="#d97706" stroke-width="5" fill="none">
+          <path d="M98 62 L132 62 M98 84 L132 84 M98 106 L132 106 M98 128 L132 128"/>
+        </g>
+        <g stroke="#0ea5e9" stroke-width="5" fill="none">
+          <path d="M188 78 L222 78 M188 112 L222 112"/>
+        </g>
+        <text x="64" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">Primary<br/>(More Turns)</text>
+        <text x="256" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">Secondary</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Transformer: Steps Voltage Up or Down</text>
+      </svg>`,
+
+      transistor: `<svg viewBox="0 0 320 205" aria-label="NPN transistor electronic switch and amplifier">
+        <circle cx="160" cy="104" r="56" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5"/>
+        <line x1="146" y1="68" x2="146" y2="140" stroke="#0f172a" stroke-width="7"/>
+        <line x1="48" y1="104" x2="146" y2="104" stroke="#f59e0b" stroke-width="5"/>
+        <line x1="146" y1="86" x2="220" y2="48" stroke="#10b981" stroke-width="5"/>
+        <line x1="146" y1="122" x2="220" y2="160" stroke="#0284c7" stroke-width="5"/>
+        <text x="72" y="92" font-size="11" font-weight="800" fill="#b45309">Base (B)</text>
+        <text x="228" y="52" font-size="11" font-weight="800" fill="#047857">Collector (C)</text>
+        <text x="228" y="164" font-size="11" font-weight="800" fill="#0369a1">Emitter (E)</text>
+        <text x="160" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Tiny Base Signal Controls Larger C → E Flow</text>
+      </svg>`,
+
+      logicGates: `<svg viewBox="0 0 320 205" aria-label="AND, OR, NOT logic gate symbols">
+        <rect x="12" y="34" width="90" height="136" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <rect x="115" y="34" width="90" height="136" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <rect x="218" y="34" width="90" height="136" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+        <text x="57" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#075985">AND</text>
+        <path d="M36 74 L60 74 A20 20 0 0 1 60 114 L36 114 Z" fill="#0284c7"/>
+        <text x="57" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0c4a6e">Both 1 → 1</text>
+        <text x="160" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e">OR</text>
+        <path d="M138 74 Q150 94 138 114 L162 114 Q182 94 162 74 Z" fill="#f59e0b"/>
+        <text x="160" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Any 1 → 1</text>
+        <text x="263" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">NOT</text>
+        <polygon points="242,74 242,114 274,94" fill="#10b981"/><circle cx="280" cy="94" r="5" fill="#fff" stroke="#065f46" stroke-width="2.5"/>
+        <text x="263" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Flips 1 ↔ 0</text>
+      </svg>`,
+
+      sensors: `<svg viewBox="0 0 320 205" aria-label="Input sensor to microcontroller brain to output actuator">
+        <rect x="14" y="64" width="84" height="72" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="56" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#075985">SENSOR</text>
+        <text x="56" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">Light / Temp</text>
+        <rect class="glow-soft" x="118" y="56" width="84" height="88" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+        <text x="160" y="96" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fde047">MCU</text>
+        <text x="160" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#bae6fd">Code / Brain</text>
+        <rect x="222" y="64" width="84" height="72" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="2.5"/>
+        <text x="264" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#065f46">OUTPUT</text>
+        <text x="264" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">LED / Motor</text>
+        <line class="flow-dash" x1="98" y1="100" x2="118" y2="100" stroke="#0ea5e9" stroke-width="4"/>
+        <line class="flow-dash" x1="202" y1="100" x2="222" y2="100" stroke="#10b981" stroke-width="4"/>
+        <text x="160" y="178" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Sense → Think → Act Loop</text>
+      </svg>`,
+
+      microchip: `<svg viewBox="0 0 320 205" aria-label="Integrated circuit silicon microchip with metal pins">
+        <g stroke="#94a3b8" stroke-width="5">
+          <line x1="92" y1="54" x2="92" y2="154"/><line x1="126" y1="54" x2="126" y2="154"/>
+          <line x1="160" y1="54" x2="160" y2="154"/><line x1="194" y1="54" x2="194" y2="154"/>
+          <line x1="228" y1="54" x2="228" y2="154"/>
+        </g>
+        <rect x="74" y="68" width="172" height="72" rx="10" fill="#1e293b" stroke="#0ea5e9" stroke-width="3"/>
+        <rect class="glow-soft" x="122" y="84" width="76" height="40" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+        <text x="160" y="108" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">IC DIE</text>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0c4a6e">Integrated Circuit (Millions of Transistors)</text>
+        <text x="160" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Metal Pins Connect to the Circuit Board (PCB)</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES (16 CONCEPTS) =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'What is Electricity?', svg: SVGS.electricity,
+          caption: 'Electric Charge: Tiny Negative Electrons Orbiting a Positive Nucleus',
+          def: 'Electricity is the flow of tiny charged particles called electrons (−) moving through a material. When millions of electrons flow together, they carry energy to light bulbs, motors, and screens.',
+          rule: 'Like Charges Repel (+ / +)  |  Opposite Charges Attract (+ / −)',
+          tip: 'Static electricity on a balloon works from the exact same positive (+) and negative (−) charges!',
+          glossary: [
+            { term: 'Nucleus (+)', def: 'Heavy center of the atom holding positive protons.' },
+            { term: 'Electron (−)', def: 'Tiny negative particle that moves to create electricity.' },
+            { term: 'Charge', def: 'Electrical property (+ or −) carried by atomic particles.' },
+            { term: 'Flow', def: 'Steady stream of electrons pushed along a wire.' }
+          ],
+          apps: [
+            { em: '⚡', t: 'Lightning', d: 'Giant natural spark of moving electric charge in clouds.', q: 'Lightning bolt storm' },
+            { em: '🎈', t: 'Static Balloon', d: 'Rubbing transfers electrons so the balloon sticks.', q: 'Static electricity balloon' },
+            { em: '💡', t: 'Home Lights', d: 'Flowing electrons light up rooms cleanly & safely.', q: 'LED light bulb glowing' },
+            { em: '🔋', t: 'Portable Power', d: 'Batteries push electrons using stored chemical energy.', q: 'AA battery power' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Conductors vs. Insulators', svg: SVGS.conductors,
+          caption: 'Copper Wire Core (Conductor) Wrapped in Rubber (Insulator)',
+          def: 'Conductors (like copper and aluminum) let electrons move freely. Insulators (like rubber, glass, and plastic) hold electrons tightly to keep electricity safely inside wires.',
+          rule: 'Conductors = Carry Current (Metals)  |  Insulators = Block Current (Safety)',
+          tip: 'Never touch damaged cords—the rubber insulator protects your body from electric shock!',
+          glossary: [
+            { term: 'Copper Core', def: 'Metal conductor where free electrons travel easily.' },
+            { term: 'Rubber', def: 'Flexible insulator that blocks electric leaks.' },
+            { term: 'Free e−', def: 'Loose electrons in metals ready to carry current.' },
+            { term: 'Safety', def: 'Insulation prevents accidental shock or short circuits.' }
+          ],
+          apps: [
+            { em: '🔌', t: 'Charger Cables', d: 'Copper wires inside, smooth plastic jacket outside.', q: 'Copper electrical cable' },
+            { em: '🧤', t: 'Rubber Gloves', d: 'Electricians wear insulated gloves for safety.', q: 'Electrical insulating gloves' },
+            { em: '⚡', t: 'Power Towers', d: 'Ceramic/glass discs insulate high-voltage lines.', q: 'High voltage ceramic insulator' },
+            { em: '🪙', t: 'Gold Contacts', d: 'Never rusts—used inside clean phone & USB plugs.', q: 'Gold plated USB connector' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Simple Closed Circuit', svg: SVGS.circuit,
+          caption: 'Complete Loop: Battery (+) → Switch → Bulb → Battery (−)',
+          def: 'Electricity only flows around a complete, unbroken loop called a closed circuit. If a switch opens a gap in the loop, the current stops immediately and the bulb turns off.',
+          rule: 'Closed Loop = Current Flows (ON)  |  Open Loop = Break in Path (OFF)',
+          tip: 'Every light switch in your bedroom simply opens and closes a copper loop!',
+          glossary: [
+            { term: 'Battery (+/−)', def: 'Power source pushing current around the loop.' },
+            { term: 'Switch', def: 'Gate that opens (OFF) or closes (ON) the wire path.' },
+            { term: 'Closed Loop', def: 'Unbroken path from (+) all the way back to (−).' },
+            { term: 'Load (Bulb)', def: 'Device that uses electric energy to make light or heat.' }
+          ],
+          apps: [
+            { em: '🔦', t: 'Flashlights', d: 'Simple loop: batteries, slide switch, and LED bulb.', q: 'Flashlight open circuit' },
+            { em: '🚪', t: 'Doorbells', d: 'Pressing the button closes the circuit to chime.', q: 'Electric doorbell button' },
+            { em: '🎄', t: 'String Lights', d: 'Loops glowing bulbs along one cheerful wire.', q: 'LED string lights' },
+            { em: '🎮', t: 'Game Buttons', d: 'Each tap closes a tiny switch inside the controller.', q: 'Game controller button PCB' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Voltage, Current & Resistance', svg: SVGS.ohmsPipe,
+          caption: 'Water-Pipe Analogy: Push (V), Pinch (R), and Flow (I)',
+          def: 'Voltage (V) is the electrical push, like water pressure. Current (I) is the flow rate of electrons. Resistance (R) squeezes the pipe to slow the flow down.',
+          rule: 'Ohm’s Law: V = I × R   (Volts = Amps × Ohms)',
+          tip: 'Raise the voltage push and more current flows—raise the resistance pinch and less current flows!',
+          glossary: [
+            { term: 'V (Volts)', def: 'Electrical push/pressure driving electrons forward.' },
+            { term: 'I (Amps)', def: 'Flow rate of electric charge passing per second.' },
+            { term: 'R (Ohms, Ω)', def: 'Opposition/pinch that slows down electron flow.' },
+            { term: 'V = I × R', def: 'Ohm’s Law linking push, flow, and resistance.' }
+          ],
+          apps: [
+            { em: '🔋', t: 'AA Battery (1.5V)', d: 'Gentle voltage push safe for toys & clocks.', q: 'AA battery voltage' },
+            { em: '🔌', t: 'USB Charger (5V)', d: 'Standard steady push for phones & tablets.', q: 'USB charger adapter' },
+            { em: '🔥', t: 'Toaster Wires', d: 'High resistance glows red-hot to toast bread.', q: 'Toaster heating coil' },
+            { em: '🎛️', t: 'Dimmer Knob', d: 'Adjusts resistance to dim or brighten lamps.', q: 'Rotary dimmer switch' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Core Components', title: 'Resistors & Color Bands', svg: SVGS.resistor,
+          caption: 'Painted Color Stripes Tell You the Exact Resistance in Ohms',
+          def: 'Resistors protect delicate parts like LEDs by limiting how much current can pass. Engineers read the painted color bands to know each resistor’s exact Ohm value.',
+          rule: 'Brown (1) · Black (0) · Red (×100)  →  1,000 Ω (1 kΩ)',
+          tip: 'Without a small resistor, a bright LED hooked straight to a 9V battery can burn out in seconds!',
+          glossary: [
+            { term: 'Color Bands', def: 'Standard striped code showing the Ohm value.' },
+            { term: 'Ω (Ohm)', def: 'Unit measuring how strongly a resistor slows current.' },
+            { term: '1 kΩ', def: 'One kilo-ohm, equal to 1,000 Ohms.' },
+            { term: 'Current Limit', def: 'Keeps fragile chips and LEDs from overheating.' }
+          ],
+          apps: [
+            { em: '💡', t: 'LED Protection', d: 'Limits current so LEDs glow brightly without burning.', q: 'Resistor LED breadboard' },
+            { em: '🔊', t: 'Volume Knobs', d: 'Variable resistors (potentiometers) set loudness.', q: 'Potentiometer volume knob' },
+            { em: '🔥', t: 'Space Heaters', d: 'Turn electric energy directly into warm heat.', q: 'Electric heater element' },
+            { em: '🖥️', t: 'Circuit Boards', d: 'Dozens of tiny resistors balance signals inside PCs.', q: 'SMD resistor PCB' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Core Components', title: 'Capacitors (Charge Storage)', svg: SVGS.capacitor,
+          caption: 'Two Metal Plates Separated by an Insulator Storing + and −',
+          def: 'A capacitor acts like a tiny, super-fast rechargeable tank. It stores electric charge on two parallel plates and releases it rapidly when the circuit needs a quick boost.',
+          rule: 'Charge Builds on Plates → Discharges Rapidly When Needed (Farads, µF)',
+          tip: 'Camera flashes use a capacitor to dump a huge burst of energy into the bulb in a split second!',
+          glossary: [
+            { term: 'Plates', def: 'Two facing metal sheets holding opposite charges.' },
+            { term: 'Dielectric', def: 'Thin insulating gap keeping the plates from touching.' },
+            { term: 'Farad (µF)', def: 'Unit measuring how much charge a capacitor stores.' },
+            { term: 'Discharge', def: 'Quick release of stored energy back into the circuit.' }
+          ],
+          apps: [
+            { em: '📷', t: 'Camera Flash', d: 'Releases a fast burst of bright light.', q: 'Electrolytic capacitor camera' },
+            { em: '📱', t: 'Touchscreens', d: 'Detect your finger’s tiny capacitance change!', q: 'Capacitive touchscreen' },
+            { em: '🎵', t: 'Power Filters', d: 'Smooth out ripples for clean hum-free audio.', q: 'Capacitor circuit board' },
+            { em: '⏱️', t: 'Timer Circuits', d: 'Control blinking LED rhythms and delays.', q: 'RC timer circuit' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Core Components', title: 'Diodes & LEDs', svg: SVGS.diodeLed,
+          caption: 'One-Way Valve Symbol: Current Flows Anode (+) → Cathode (−)',
+          def: 'A diode is a one-way valve for electricity—current flows freely one way and is blocked the other. An LED (Light-Emitting Diode) glows brightly when current flows forward.',
+          rule: 'Forward (Anode + → Cathode −): ON & Glows  |  Reverse: Blocked!',
+          tip: 'Look at an LED’s legs: the LONGER leg is always the positive Anode (+)!',
+          glossary: [
+            { term: 'Anode (+)', def: 'Positive input side (longer leg on a real LED).' },
+            { term: 'Cathode (−)', def: 'Negative exit side marked by the vertical bar.' },
+            { term: 'LED', def: 'Light-Emitting Diode—cool, efficient glowing chip.' },
+            { term: 'One-Way', def: 'Allows current forward while blocking backward flow.' }
+          ],
+          apps: [
+            { em: '🚦', t: 'Traffic Lights', d: 'Bright long-lasting LEDs save huge city energy.', q: 'LED traffic light' },
+            { em: '📺', t: 'TV & Monitors', d: 'Millions of tiny RGB LEDs form crisp pictures.', q: 'RGB LED matrix' },
+            { em: '🔋', t: 'Battery Guard', d: 'Diodes stop reverse current from damaging gadgets.', q: 'Silicon diode component' },
+            { em: '📡', t: 'IR Remotes', d: 'Invisible infrared LEDs beam commands to your TV.', q: 'Infrared LED remote' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Core Components', title: 'Series vs. Parallel Circuits', svg: SVGS.seriesParallel,
+          caption: 'One Shared Loop (Series) vs. Separate Branches (Parallel)',
+          def: 'In a series circuit, components line up on one single path—if one bulb breaks, both go dark. In a parallel circuit, each bulb gets its own branch and stays bright independently.',
+          rule: 'Series = 1 Path (Shared)  |  Parallel = Multiple Independent Branches',
+          tip: 'Your home’s outlets and lights are wired in PARALLEL so turning off one lamp never turns off the fridge!',
+          glossary: [
+            { term: 'Series', def: 'Components connected end-to-end on one single loop.' },
+            { term: 'Parallel', def: 'Components placed side-by-side on separate branches.' },
+            { term: 'Branch', def: 'Independent wire path giving each bulb full voltage.' },
+            { term: 'Redundancy', def: 'If one parallel bulb breaks, others stay ON.' }
+          ],
+          apps: [
+            { em: '🏠', t: 'Home Wiring', d: 'Parallel rooms keep lights & appliances independent.', q: 'Home electrical panel' },
+            { em: '🎄', t: 'Holiday Lights', d: 'Modern sets use parallel wiring to avoid dead strings.', q: 'Parallel string lights' },
+            { em: '🔋', t: 'Series Batteries', d: 'Stacking two 1.5V cells end-to-end makes 3V.', q: 'AA batteries in series' },
+            { em: '🚗', t: 'Car Headlights', d: 'Wired in parallel so one dead bulb won’t leave you dark.', q: 'Car headlights wiring' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Magnetism & Power', title: 'Electromagnets', svg: SVGS.electromagnet,
+          caption: 'Current Through a Copper Coil Turns an Iron Core into a Magnet',
+          def: 'When electricity flows through a wire coil, it creates a magnetic field! Wrapping the coil around an iron nail makes a strong electromagnet you can turn ON and OFF.',
+          rule: 'More Wire Turns + Higher Current = Stronger Magnetic Field',
+          tip: 'Unlike permanent fridge magnets, an electromagnet lets cranes pick up scrap cars and drop them on command!',
+          glossary: [
+            { term: 'Copper Coil', def: 'Looped insulated wire carrying electric current.' },
+            { term: 'Iron Core', def: 'Soft metal rod inside the coil that boosts magnetism.' },
+            { term: 'N / S Poles', def: 'North and South ends where magnetic field lines loop.' },
+            { term: 'Switchable', def: 'Turn power OFF and the magnetism disappears.' }
+          ],
+          apps: [
+            { em: '🏗️', t: 'Scrapyard Cranes', d: 'Lift heavy steel cars and drop them cleanly.', q: 'Scrapyard electromagnet crane' },
+            { em: '🔊', t: 'Speakers', d: 'Vibrating electromagnets push air to make music.', q: 'Loudspeaker magnet coil' },
+            { em: '🚪', t: 'Electric Locks', d: 'Buzz open doors automatically with a button.', q: 'Electromagnetic door lock' },
+            { em: '🚆', t: 'Maglev Trains', d: 'Float above tracks with magnetic force.', q: 'Maglev train track' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Magnetism & Power', title: 'DC vs. AC Power', svg: SVGS.dcAc,
+          caption: 'Steady Direct Current Line vs. Oscillating Alternating Wave',
+          def: 'DC (Direct Current) flows steadily in one direction, like from batteries. AC (Alternating Current) flips back and forth smoothly in a wave—ideal for long-distance power grids.',
+          rule: 'DC = One Direction (Batteries, USB)  |  AC = Flips 60×/sec (Wall Outlets)',
+          tip: 'Your laptop charger brick is an AC-to-DC converter that turns wall AC into safe battery DC!',
+          glossary: [
+            { term: 'DC', def: 'Direct Current flowing steadily from + to −.' },
+            { term: 'AC', def: 'Alternating Current reversing direction in a sine wave.' },
+            { term: '60 Hz', def: '60 full back-and-forth cycles every second (US grid).' },
+            { term: 'Inverter', def: 'Circuit that converts DC power into AC power.' }
+          ],
+          apps: [
+            { em: '🔋', t: 'Phone Batteries', d: 'Store and deliver clean, steady DC power.', q: 'Smartphone lithium battery' },
+            { em: '🏠', t: 'Wall Outlets', d: 'Deliver AC power from city substations.', q: 'AC wall power outlet' },
+            { em: '☀️', t: 'Solar Panels', d: 'Generate DC; inverters convert it to home AC.', q: 'Solar inverter system' },
+            { em: '💻', t: 'Charger Bricks', d: 'Step down & convert AC into safe DC.', q: 'Laptop power adapter' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Magnetism & Power', title: 'Switches & Relays', svg: SVGS.relay,
+          caption: 'Small Safe Control Coil Switching a High-Power Motor Circuit',
+          def: 'A relay is an electrically operated switch. A tiny, low-voltage signal powers a small coil inside, pulling a metal lever shut to safely turn on a much larger high-power circuit.',
+          rule: 'Small Control Circuit → Magnetic Pull → Switches Heavy Power Load',
+          tip: 'Every time your car starts, a relay lets your tiny ignition key safely switch hundreds of amps to the starter motor!',
+          glossary: [
+            { term: 'Small Signal', def: 'Low-voltage command from a button or microcontroller.' },
+            { term: 'Coil', def: 'Electromagnet inside the relay that pulls the switch.' },
+            { term: 'Big Load', def: 'High-power device like a motor, lamp, or heater.' },
+            { term: 'Isolation', def: 'Keeps control chips safely separated from high voltage.' }
+          ],
+          apps: [
+            { em: '🚗', t: 'Car Starters', d: 'Tiny key signal triggers high-amp starter motor.', q: 'Automotive relay switch' },
+            { em: '🌡️', t: 'Thermostats', d: 'Turn big home AC units on and off automatically.', q: 'Smart thermostat relay' },
+            { em: '🤖', t: 'Robot Arms', d: 'Let small boards drive heavy lifting motors.', q: 'Industrial robot relay' },
+            { em: '💡', t: 'Night Lamps', d: 'Light sensors switch street lamps via relays.', q: 'Relay module board' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Magnetism & Power', title: 'Transformers', svg: SVGS.transformer,
+          caption: 'Two Coils Sharing an Iron Core Step Voltage Up or Down',
+          def: 'Transformers change AC voltage up or down using magnetic induction between two coils. More turns on the secondary coil steps voltage UP; fewer turns steps voltage DOWN.',
+          rule: 'V(out) / V(in) = Secondary Turns ÷ Primary Turns',
+          tip: 'Power lines use step-up transformers to send electricity efficiently across states with tiny heat loss!',
+          glossary: [
+            { term: 'Primary', def: 'Input AC coil creating the changing magnetic field.' },
+            { term: 'Iron Core', def: 'Guides magnetic waves cleanly between the two coils.' },
+            { term: 'Secondary', def: 'Output coil producing the stepped-up or down voltage.' },
+            { term: 'Turns Ratio', def: 'Ratio of wire loops setting the new voltage.' }
+          ],
+          apps: [
+            { em: '⚡', t: 'Power Grid', d: 'Steps voltage up for miles of cable, down for homes.', q: 'Electrical substation transformer' },
+            { em: '📱', t: 'Phone Chargers', d: 'Step 120V wall AC safely down to 5V.', q: 'USB power transformer' },
+            { em: '🚪', t: 'Doorbell Units', d: 'Step house power down to safe 16V–24V.', q: 'Doorbell transformer' },
+            { em: '🎸', t: 'Audio Amps', d: 'Match signal levels inside music amplifiers.', q: 'Audio output transformer' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Modern Electronics', title: 'Transistors (Switch & Amplifier)', svg: SVGS.transistor,
+          caption: 'NPN Transistor: Tiny Base (B) Controls Larger Collector → Emitter Flow',
+          def: 'The transistor is the building block of modern computing. A tiny current at the Base turns a much larger Collector-to-Emitter current ON or OFF—acting as a fast electronic switch or amplifier.',
+          rule: 'Small Base Signal (B) → Controls Big Current (C → E)',
+          tip: 'Modern smartphone processors pack more than 10 BILLION microscopic transistors on one chip!',
+          glossary: [
+            { term: 'Base (B)', def: 'Tiny control input that switches the transistor ON.' },
+            { term: 'Collector (C)', def: 'Input terminal supplying the larger current.' },
+            { term: 'Emitter (E)', def: 'Output terminal where controlled current exits.' },
+            { term: 'Amplifier', def: 'Boosts weak audio/radio signals into strong output.' }
+          ],
+          apps: [
+            { em: '💻', t: 'CPU Chips', d: 'Billions of transistor switches process 1s & 0s.', q: 'Computer processor die' },
+            { em: '🎤', t: 'Audio Amps', d: 'Boost tiny microphone signals for loud speakers.', q: 'Transistor audio amplifier' },
+            { em: '🌙', t: 'Auto Night Lights', d: 'Turn LEDs on automatically when darkness falls.', q: 'NPN transistor circuit' },
+            { em: '📡', t: 'Radios', d: 'Amplify faint radio waves into crisp sound.', q: 'Transistor radio board' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Modern Electronics', title: 'Logic Gates (AND, OR, NOT)', svg: SVGS.logicGates,
+          caption: 'Binary Decisions: Combining 1s (ON) and 0s (OFF)',
+          def: 'Computers think using tiny transistor combinations called logic gates. AND outputs 1 only if both inputs are 1. OR outputs 1 if either input is 1. NOT flips 1 to 0 and 0 to 1.',
+          rule: 'AND: Both 1 → 1  |  OR: Any 1 → 1  |  NOT: Flips Input',
+          tip: 'Every video game, app, and calculator is built from millions of simple AND, OR, and NOT decisions!',
+          glossary: [
+            { term: 'AND Gate', def: 'Outputs 1 only when Input A AND Input B are both 1.' },
+            { term: 'OR Gate', def: 'Outputs 1 when Input A OR Input B (or both) is 1.' },
+            { term: 'NOT Gate', def: 'Inverter that flips 1 → 0 and 0 → 1.' },
+            { term: 'Binary', def: 'Two-state number language: 1 (HIGH/ON) and 0 (LOW/OFF).' }
+          ],
+          apps: [
+            { em: '🔐', t: 'Safe Locks', d: 'AND gate: requires key AND right PIN code.', q: 'Digital keypad lock' },
+            { em: '🔔', t: 'Door Alerts', d: 'OR gate: rings if front OR back door opens.', q: 'Home security sensor' },
+            { em: '🌙', t: 'Dark Switches', d: 'NOT gate: light turns ON when sunlight is OFF (0).', q: 'Automatic street light' },
+            { em: '🧮', t: 'Calculators', d: 'Combine gates to add, subtract, and multiply.', q: 'Logic gate circuit PCB' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Modern Electronics', title: 'Sensors & Microcontrollers', svg: SVGS.sensors,
+          caption: 'Sense (Input) → Think (MCU Code) → Act (Output)',
+          def: 'A microcontroller (MCU) is a tiny computer on one chip. It reads inputs from sensors (light, temperature, motion), runs your code, and triggers outputs like LEDs, buzzers, or motors.',
+          rule: 'Smart System Loop: Input Sensor → Microcontroller Brain → Output Action',
+          tip: 'Boards like Arduino and Raspberry Pi Pico make it easy for students to build real robots at home!',
+          glossary: [
+            { term: 'Sensor', def: 'Measures real-world light, heat, sound, or distance.' },
+            { term: 'MCU', def: 'Microcontroller—tiny programmable brain chip.' },
+            { term: 'Output', def: 'LED, speaker, or motor reacting to the code.' },
+            { term: 'Feedback', def: 'Continuous loop keeping smart devices accurate.' }
+          ],
+          apps: [
+            { em: '🤖', t: 'Line Robots', d: 'Infrared sensors steer motors along black tape.', q: 'Arduino line follower robot' },
+            { em: '🌡️', t: 'Thermostats', d: 'Temp sensor signals MCU to control cooling.', q: 'Digital smart thermostat' },
+            { em: '⌚', t: 'Smartwatches', d: 'Accelerometers count your daily steps.', q: 'Smartwatch sensor module' },
+            { em: '🌱', t: 'Auto Planters', d: 'Moisture probes water thirsty plants automatically.', q: 'Soil moisture sensor Arduino' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Modern Electronics', title: 'Integrated Circuits (Microchips)', svg: SVGS.microchip,
+          caption: 'Protected Black Chip Package with Metal Pins on a PCB',
+          def: 'An Integrated Circuit (IC) shrinks millions or billions of resistors, capacitors, and transistors onto one tiny flat silicon chip (die), sealed inside a protective black package with metal pins.',
+          rule: 'Tiny Silicon Die + Photolithography → Billions of Components in Millimeters',
+          tip: 'The copper lines etched onto green circuit boards (PCBs) act like tiny highways connecting chips together!',
+          glossary: [
+            { term: 'IC Die', def: 'Tiny silicon wafer holding microscopic circuits.' },
+            { term: 'Pins', def: 'Metal legs connecting the chip to external wires.' },
+            { term: 'PCB', def: 'Printed Circuit Board carrying copper connections.' },
+            { term: 'Nanometer', def: 'Billionth of a meter—scale of modern chip pathways.' }
+          ],
+          apps: [
+            { em: '📱', t: 'Smartphones', d: 'SoC chips blend CPU, graphics & memory on one die.', q: 'Smartphone motherboard PCB' },
+            { em: '🚗', t: 'Electric Cars', d: 'Dozens of ICs manage batteries, safety & steering.', q: 'Automotive ECU circuit board' },
+            { em: '🛰️', t: 'Space Probes', d: 'Radiation-hardened chips survive deep space.', q: 'Satellite circuit board NASA' },
+            { em: '🎮', t: 'Game Consoles', d: 'Custom GPUs render smooth 3D worlds in real time.', q: 'Printed circuit board closeup' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 QUIZ LAB QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Electricity', q: 'Which tiny negatively charged particle moves through wires to create electric current?', svg: SVGS.electricity, opts: ['Proton', 'Electron', 'Neutron', 'Atom core'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Conductors', q: 'Why are copper wires wrapped inside a rubber or plastic coating?', svg: SVGS.conductors, opts: ['To make them heavier', 'Rubber insulates and prevents shock', 'To stop copper from shining', 'To double voltage'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Circuits', q: 'What happens to a bulb when you open the switch in a simple circuit?', svg: SVGS.circuit, opts: ['It gets brighter', 'It turns OFF (open loop)', 'It explodes', 'It reverses color'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Ohm’s Law', q: 'Using V = I × R, if current is 2 A and resistance is 5 Ω, what is the voltage?', svg: SVGS.ohmsPipe, opts: ['2.5 V', '7 V', '10 V', '20 V'], ans: 2 },
+      { stage: 'stage1', tag: 'Stage 1 • Electrical vs Electronics', q: 'Which field focuses on controlling tiny signals using transistors and microchips?', svg: SVGS.microchip, opts: ['Electronics', 'Plumbing', 'Carpentry', 'Masonry'], ans: 0 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • Resistors', q: 'Why do engineers place a small resistor in series with an LED?', svg: SVGS.resistor, opts: ['To limit current & protect the LED', 'To turn it into a magnet', 'To store water', 'To make it heavier'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Capacitors', q: 'What is the primary job of a capacitor inside a camera flash circuit?', svg: SVGS.capacitor, opts: ['Store & quickly release charge', 'Block all light', 'Generate AC from scratch', 'Measure temperature'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Diodes & LEDs', q: 'How does current flow through a diode or LED?', svg: SVGS.diodeLed, opts: ['In one direction only', 'In circles forever', 'Never flows', 'Only backward'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Parallel Circuits', q: 'Why are homes wired in parallel instead of series?', svg: SVGS.seriesParallel, opts: ['Each lamp stays ON independently', 'To use thicker switches', 'So one dead bulb kills all rooms', 'To lower battery size'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • LED Legs', q: 'On a standard round LED, the longer metal leg is the:', svg: SVGS.diodeLed, opts: ['Positive Anode (+)', 'Negative Cathode (−)', 'Ground wire', 'Iron core'], ans: 0 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • Electromagnets', q: 'How can you make an electromagnet stronger?', svg: SVGS.electromagnet, opts: ['Remove the iron nail', 'Use fewer loops', 'Add more wire turns & current', 'Open the switch'], ans: 2 },
+      { stage: 'stage3', tag: 'Stage 3 • DC vs AC', q: 'Which type of current flows steadily in one direction from a battery?', svg: SVGS.dcAc, opts: ['DC (Direct Current)', 'AC (Alternating Current)', 'Static wave', 'Radio pulse'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • AC Grid', q: 'Standard US home wall outlets supply which type of electricity?', svg: SVGS.dcAc, opts: ['DC 1.5 V', 'AC oscillating at 60 Hz', 'Pure magnetic DC', 'Zero volts'], ans: 1 },
+      { stage: 'stage3', tag: 'Stage 3 • Relays', q: 'What does a relay allow a tiny low-voltage circuit to do safely?', svg: SVGS.relay, opts: ['Switch a high-power load ON/OFF', 'Store music', 'Make glass clear', 'Measure weight'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Transformers', q: 'What does a transformer change between its primary and secondary coils?', svg: SVGS.transformer, opts: ['AC voltage level', 'Color of wires', 'Battery chemistry', 'Sound pitch'], ans: 0 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Transistors', q: 'Which terminal on a bipolar transistor acts as the tiny control input?', svg: SVGS.transistor, opts: ['Base (B)', 'Collector (C)', 'Emitter (E)', 'Ground'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Logic Gates', q: 'Which logic gate outputs 1 ONLY when both inputs are 1?', svg: SVGS.logicGates, opts: ['OR gate', 'AND gate', 'NOT gate', 'Switch'], ans: 1 },
+      { stage: 'stage4', tag: 'Stage 4 • NOT Gate', q: 'If you feed a binary 1 into a NOT gate, what comes out?', svg: SVGS.logicGates, opts: ['0', '1', '2', '10'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Microcontrollers', q: 'What is the correct smart-device loop inside a microcontroller project?', svg: SVGS.sensors, opts: ['Output → Code → Sensor', 'Sensor → MCU Brain → Output', 'Battery → Box → Wire', 'Switch → LED → Off'], ans: 1 },
+      { stage: 'stage4', tag: 'Stage 4 • Microchips', q: 'What are millions/billions of transistors etched onto inside a black IC chip?', svg: SVGS.microchip, opts: ['Silicon die', 'Rubber pad', 'Wood chip', 'Glass jar'], ans: 0 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__eeUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#0ea5e9', '#f59e0b', '#10b981', '#6366f1', '#fde047', '#f43f5e'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      document.getElementById('stage1EeBanner').classList.toggle('hidden', currentStage !== 'stage1');
+
+      document.getElementById('conceptPills').innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.eeSelectConcept(${i})">${i + 1}. ${item.title.split('(')[0].split('&')[0].trim()}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptRule').textContent = c.rule;
+      document.getElementById('conceptTip').textContent = '👀 Look Around You: ' + c.tip;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      document.getElementById('conceptGlossary').innerHTML = (c.glossary || []).map(g =>
+        `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+      ).join('');
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.eeAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.eeStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.eeSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.eeSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.eeStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.eeReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.eeSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.eeAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.eeNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.eeSpeakCurrent = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.eeSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.eeToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.eePause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

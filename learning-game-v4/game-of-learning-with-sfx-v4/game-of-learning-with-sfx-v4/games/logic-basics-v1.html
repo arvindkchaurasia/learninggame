@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>logic-basics-v1 | Logic &amp; Critical Thinking Game</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-indigo: #1e1b4b;
+      --bg-mid: #164e63;
+      --bg-deep: #0f172a;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --rose: #e11d48;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top left, var(--bg-indigo) 0%, var(--bg-mid) 50%, var(--bg-deep) 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Twinkling Stars & Puzzle Dots Background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 16%, rgba(253, 224, 71, 0.72), transparent),
+        radial-gradient(2.5px 2.5px at 78% 12%, rgba(94, 234, 212, 0.65), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(165, 180, 252, 0.62), transparent),
+        radial-gradient(3px 3px at 88% 58%, rgba(251, 191, 36, 0.52), transparent),
+        radial-gradient(2px 2px at 24% 82%, rgba(45, 212, 191, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 62% 34%, rgba(255, 255, 255, 0.6), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
+    }
+
+    /* Confetti Celebration Overlay */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* Fluid App Wrapper */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(165, 180, 252, 0.28);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #6366f1, #14b8a6);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .age-tag {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= TOUCH-SAFE 3D BUTTONS ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 0 var(--amber-dark); }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 4px 0 var(--indigo-dark); }
+    .btn-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); color: #fff; box-shadow: 0 4px 0 var(--teal-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1.5px solid #a5b4fc;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #e0e7ff; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      border: 3px solid #a5b4fc;
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      color: #1e1b4b;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    .lg-intro-banner {
+      background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%);
+      border: 2px solid #6366f1;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.14);
+    }
+
+    .lg-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: #fbbf24;
+    }
+
+    .lg-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #4f46e5, #d97706);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .lg-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #d1fae5; color: #065f46; }
+    .diff-2 { background: #e0f2fe; color: #075985; }
+    .diff-3 { background: #e0e7ff; color: #3730a3; }
+    .diff-4 { background: #fae8ff; color: #86198f; }
+    .diff-5 { background: #fef3c7; color: #92400e; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #1e1b4b;
+      border-color: #f59e0b;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      border: 2px solid #c7d2fe;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid #a5b4fc;
+      border-radius: 18px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ================= GLOSSARY PANEL ================= */
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #3730a3;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .rule-box {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #ecfeff;
+      border: 1.5px solid #67e8f9;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #0e7490;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= 2x2 REAL-LIFE EXAMPLES ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 2px solid #c7d2fe;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #6366f1; background: #eef2ff; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= SVG ANIMATIONS ================= */
+    .anim-on .flow-dash {
+      stroke-dasharray: 8 7;
+      animation: flowDash 1.25s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -30; } }
+
+    .anim-on .glow-soft {
+      animation: glowSoft 2.1s ease-in-out infinite;
+    }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .anim-on .bob {
+      animation: bobY 2.4s ease-in-out infinite;
+    }
+    @keyframes bobY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .anim-on .tilt-scale {
+      transform-origin: 160px 92px;
+      animation: tiltBeam 3.2s ease-in-out infinite;
+    }
+    @keyframes tiltBeam {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #1e1b4b; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #c7d2fe;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.92;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">🧩 logic-basics-v1</span>
+        <span class="age-tag">Ages 8–12+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.lgToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.lgPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.lgStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Logic &amp; Critical Thinking Game!</h1>
+      <p>Train your brain like a detective, programmer, and scientist! Explore patterns, truth gates, Venn diagrams, deduction clues, and everyday problem-solving—each with an <strong>animated SVG sketch</strong> and a <strong>Glossary &amp; Terms Shown</strong> panel right below it.</p>
+
+      <div class="lg-intro-banner">
+        <strong class="banner-label">🧩 What is Logic?</strong>
+        <p><strong>Logic</strong> is the art of thinking clearly, spotting patterns, and figuring out what is true using clues and rules. Whether you are solving a puzzle, coding a game, or deciding if a claim is fair, logic helps you reach smart answers step by step!</p>
+      </div>
+
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.lgStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">🔍</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Patterns, Sorting &amp; Grouping, Clues &amp; Rules, and Fact vs. Opinion.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.lgStart('stage2')">
+          <span class="diff diff-2">Truth &amp; Gates</span>
+          <div class="icon">💡</div>
+          <h3>Stage 2: Logic Gates &amp; Truth</h3>
+          <p>True or False, the AND Rule, the OR Rule, and the NOT Rule.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.lgStart('stage3')">
+          <span class="diff diff-3">Reasoning</span>
+          <div class="icon">🧠</div>
+          <h3>Stage 3: Reasoning &amp; Deduction</h3>
+          <p>If–Then Statements, Cause &amp; Effect, Venn Diagrams, and Deduction.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.lgStart('stage4')">
+          <span class="diff diff-4">Everyday Logic</span>
+          <div class="icon">🗺️</div>
+          <h3>Stage 4: Puzzles &amp; Everyday</h3>
+          <p>Elimination, Step-by-Step Algorithms, Sequences, and Tricky Arguments.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.lgStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Logic Quiz Lab (20)</h3>
+          <p>Filter by stage or play All (20) with unlimited tries and gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Logic Game Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.lgStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.lgStart('stage2')">2: Gates &amp; Truth</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.lgStart('stage3')">3: Reasoning</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.lgStart('stage4')">4: Puzzles</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.lgStart('stage5')">5: Quiz Lab (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1LgBanner" class="lg-intro-banner on-dark hidden">
+          <strong class="banner-label">🧩 What is Logic?</strong>
+          <p><strong>Logic</strong> helps you think clearly by combining clues and rules to discover what is true.</p>
+        </div>
+
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Panel: Badge, Title, Animated SVG, Replay/Listen, Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">What is Logic?</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-indigo" onclick="window.lgReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-amber" onclick="window.lgSpeak()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Definition, Key Rule, 2x2 Real-Life Uses, Try This Tip -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="rule-box" id="conceptRule"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-Life Uses &amp; Examples</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.lgStep(-1)">⬅ Previous</button>
+          <span style="color:#fef3c7; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-emerald" onclick="window.lgStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Logic Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.lgSetQuizFilter('all')">All (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.lgSetQuizFilter('stage1')">Stage 1</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.lgSetQuizFilter('stage2')">Stage 2</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.lgSetQuizFilter('stage3')">Stage 3</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.lgSetQuizFilter('stage4')">Stage 4</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Logic Quiz Lab</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-amber" onclick="window.lgSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.lgNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready SVG diagrams with zero external image dependencies. Tap <strong>Search Real Photo ↗</strong> on any example card to browse Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a quick brain break! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-emerald" onclick="window.lgPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.lgPause(false); window.lgStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'logic-basics-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED INLINE SVG DIAGRAMS =================
+    const SVGS = {
+      logicIntro: `<svg viewBox="0 0 320 205" aria-label="Clues plus Rules equal Smart Answer">
+        <rect x="14" y="64" width="76" height="66" rx="14" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="52" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#312e81">CLUES</text>
+        <text x="52" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#4338ca">Facts</text>
+        <text x="104" y="104" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">+</text>
+        <rect x="118" y="64" width="76" height="66" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="3"/>
+        <text x="156" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#115e59">RULES</text>
+        <text x="156" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">Reasoning</text>
+        <line class="flow-dash" x1="194" y1="97" x2="220" y2="97" stroke="#f59e0b" stroke-width="4"/>
+        <rect class="glow-soft" x="224" y="58" width="84" height="78" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="266" y="94" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">SMART</text>
+        <text x="266" y="112" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">ANSWER</text>
+        <text x="160" y="30" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Thinking Clearly Step by Step</text>
+      </svg>`,
+
+      patterns: `<svg viewBox="0 0 320 205" aria-label="ABAB repeating pattern of shapes">
+        <g transform="translate(18, 66)">
+          <rect x="0" y="0" width="44" height="44" rx="10" fill="#4f46e5"/>
+          <circle cx="76" cy="22" r="22" fill="#f59e0b"/>
+          <rect x="108" y="0" width="44" height="44" rx="10" fill="#4f46e5"/>
+          <circle cx="184" cy="22" r="22" fill="#f59e0b"/>
+          <rect class="bob" x="218" y="0" width="48" height="44" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="3.5" stroke-dasharray="6 4"/>
+          <text x="242" y="29" text-anchor="middle" font-size="20" font-weight="900" fill="#065f46">?</text>
+        </g>
+        <g font-size="11" font-weight="800" fill="#334155">
+          <text x="40" y="138" text-anchor="middle">A</text><text x="94" y="138" text-anchor="middle">B</text>
+          <text x="148" y="138" text-anchor="middle">A</text><text x="202" y="138" text-anchor="middle">B</text>
+          <text x="260" y="138" text-anchor="middle" fill="#059669">Next: A</text>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Spot the Repeating Rule to Predict Next</text>
+      </svg>`,
+
+      sorting: `<svg viewBox="0 0 320 205" aria-label="Sorting shapes into two groups by rule">
+        <rect x="16" y="42" width="132" height="128" rx="16" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="82" y="66" text-anchor="middle" font-size="10.5" font-weight="900" fill="#312e81">ROUND SHAPES</text>
+        <circle class="bob" cx="56" cy="116" r="20" fill="#6366f1"/>
+        <circle cx="106" cy="116" r="16" fill="#0ea5e9"/>
+        <rect x="172" y="42" width="132" height="128" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="238" y="66" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">CORNER SHAPES</text>
+        <rect x="192" y="96" width="34" height="34" rx="4" fill="#f59e0b"/>
+        <polygon points="262,92 284,130 240,130" fill="#ea580c"/>
+        <text x="160" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Sort Items Using One Clear Rule</text>
+      </svg>`,
+
+      factOpinion: `<svg viewBox="0 0 320 205" aria-label="Balance scale comparing Fact vs Opinion">
+        <line x1="160" y1="48" x2="160" y2="164" stroke="#334155" stroke-width="6"/>
+        <polygon points="124,168 196,168 180,152 140,152" fill="#475569"/>
+        <g class="tilt-scale">
+          <line x1="48" y1="92" x2="272" y2="92" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+          <rect x="18" y="102" width="96" height="44" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+          <text x="66" y="122" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065f46">FACT</text>
+          <text x="66" y="136" text-anchor="middle" font-size="8.5" font-weight="700" fill="#047857">Can Be Proven</text>
+          <rect x="206" y="102" width="96" height="44" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+          <text x="254" y="122" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9f1239">OPINION</text>
+          <text x="254" y="136" text-anchor="middle" font-size="8.5" font-weight="700" fill="#be123c">Personal Feeling</text>
+        </g>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Test Claims: Evidence vs. Feeling</text>
+      </svg>`,
+
+      trueFalse: `<svg viewBox="0 0 320 205" aria-label="True check mark vs False X toggle">
+        <rect x="24" y="48" width="122" height="106" rx="18" fill="#d1fae5" stroke="#10b981" stroke-width="3.5"/>
+        <text x="85" y="102" text-anchor="middle" font-size="38" font-weight="900" fill="#059669">✓</text>
+        <text x="85" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">TRUE (1)</text>
+        <rect x="174" y="48" width="122" height="106" rx="18" fill="#ffe4e6" stroke="#e11d48" stroke-width="3.5"/>
+        <text x="235" y="102" text-anchor="middle" font-size="38" font-weight="900" fill="#e11d48">✕</text>
+        <text x="235" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#9f1239">FALSE (0)</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">A Checkable Statement Is Either TRUE or FALSE</text>
+      </svg>`,
+
+      andGate: `<svg viewBox="0 0 320 205" aria-label="AND logic gate with two series switches">
+        <line class="flow-dash" x1="20" y1="102" x2="256" y2="102" stroke="#10b981" stroke-width="5"/>
+        <rect x="64" y="84" width="46" height="36" rx="8" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+        <text x="87" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">A: ON</text>
+        <rect x="140" y="84" width="46" height="36" rx="8" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+        <text x="163" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">B: ON</text>
+        <circle class="glow-soft" cx="268" cy="102" r="28" fill="#fde047" stroke="#d97706" stroke-width="3.5"/>
+        <text x="268" y="108" text-anchor="middle" font-size="18">💡</text>
+        <text x="160" y="34" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">AND Rule: BOTH Switches Must Be ON</text>
+        <text x="160" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">TRUE AND TRUE = TRUE (Otherwise FALSE)</text>
+      </svg>`,
+
+      orGate: `<svg viewBox="0 0 320 205" aria-label="OR logic gate with two parallel switches">
+        <line class="flow-dash" x1="28" y1="74" x2="244" y2="74" stroke="#0ea5e9" stroke-width="4.5"/>
+        <line x1="28" y1="132" x2="244" y2="132" stroke="#cbd5e1" stroke-width="4.5"/>
+        <line class="flow-dash" x1="244" y1="74" x2="244" y2="132" stroke="#0ea5e9" stroke-width="4.5"/>
+        <rect x="92" y="56" width="66" height="36" rx="8" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/>
+        <text x="125" y="78" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">A: ON</text>
+        <rect x="92" y="114" width="66" height="36" rx="8" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+        <text x="125" y="136" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">B: OFF</text>
+        <circle class="glow-soft" cx="272" cy="102" r="26" fill="#fde047" stroke="#d97706" stroke-width="3.5"/>
+        <text x="272" y="108" text-anchor="middle" font-size="18">💡</text>
+        <text x="160" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#0369a1">OR Rule: AT LEAST ONE Switch ON</text>
+        <text x="160" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">TRUE OR FALSE = TRUE</text>
+      </svg>`,
+
+      notGate: `<svg viewBox="0 0 320 205" aria-label="NOT gate flipping TRUE to FALSE">
+        <rect x="20" y="72" width="76" height="60" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="3"/>
+        <text x="58" y="106" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">TRUE</text>
+        <polygon points="122,64 122,140 184,102" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3"/>
+        <circle cx="192" cy="102" r="9" fill="#fff" stroke="#4f46e5" stroke-width="4"/>
+        <text x="148" y="107" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">NOT</text>
+        <line class="flow-dash" x1="201" y1="102" x2="222" y2="102" stroke="#e11d48" stroke-width="4"/>
+        <rect x="224" y="72" width="76" height="60" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="3"/>
+        <text x="262" y="106" text-anchor="middle" font-size="12" font-weight="900" fill="#9f1239">FALSE</text>
+        <text x="160" y="34" text-anchor="middle" font-size="12" font-weight="900" fill="#312e81">NOT Gate Flips Every Answer Opposite</text>
+      </svg>`,
+
+      ifThen: `<svg viewBox="0 0 320 205" aria-label="If condition then action flow diagram">
+        <rect x="20" y="54" width="118" height="90" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="79" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#075985">IF (Condition)</text>
+        <text x="79" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">It is raining 🌧️</text>
+        <line class="flow-dash" x1="138" y1="99" x2="178" y2="99" stroke="#f59e0b" stroke-width="5"/>
+        <polygon points="182,99 168,90 168,108" fill="#f59e0b"/>
+        <rect class="glow-soft" x="184" y="54" width="116" height="90" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="242" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e">THEN (Result)</text>
+        <text x="242" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Bring umbrella ☂️</text>
+        <text x="160" y="178" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e1b4b">Rule Connects Trigger → Action</text>
+      </svg>`,
+
+      causeEffect: `<svg viewBox="0 0 320 205" aria-label="Cause leads to Effect domino arrow">
+        <rect x="24" y="62" width="110" height="76" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+        <text x="79" y="96" text-anchor="middle" font-size="12" font-weight="900" fill="#991b1b">CAUSE</text>
+        <text x="79" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">Why it happened</text>
+        <line class="flow-dash" x1="134" y1="100" x2="180" y2="100" stroke="#4f46e5" stroke-width="5"/>
+        <polygon points="184,100 170,91 170,109" fill="#4f46e5"/>
+        <rect x="186" y="62" width="110" height="76" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+        <text x="241" y="96" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">EFFECT</text>
+        <text x="241" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">What happened</text>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Cause Comes FIRST → Effect Follows</text>
+      </svg>`,
+
+      venn: `<svg viewBox="0 0 320 205" aria-label="Overlapping Venn Diagram circles">
+        <circle cx="122" cy="108" r="64" fill="rgba(79,70,229,0.24)" stroke="#4f46e5" stroke-width="3.5"/>
+        <circle cx="198" cy="108" r="64" fill="rgba(245,158,11,0.24)" stroke="#d97706" stroke-width="3.5"/>
+        <text x="90" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="#312e81">Only A</text>
+        <text x="230" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">Only B</text>
+        <text class="glow-soft" x="160" y="106" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">BOTH</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Overlap Shows Shared Traits (A AND B)</text>
+      </svg>`,
+
+      deduction: `<svg viewBox="0 0 320 205" aria-label="Funnel of clues narrowing to one answer">
+        <polygon points="44,34 276,34 196,128 124,128" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="160" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="#312e81">Clue 1 + Clue 2 + Clue 3</text>
+        <line class="flow-dash" x1="160" y1="82" x2="160" y2="124" stroke="#f59e0b" stroke-width="4"/>
+        <rect class="glow-soft" x="96" y="132" width="128" height="44" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+        <text x="160" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">1 Certain Answer!</text>
+      </svg>`,
+
+      elimination: `<svg viewBox="0 0 320 205" aria-label="Crossing out wrong options to find the winner">
+        <g font-size="12" font-weight="900">
+          <rect x="26" y="64" width="58" height="68" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+          <text x="55" y="103" text-anchor="middle" fill="#9f1239">A</text>
+          <line x1="32" y1="70" x2="78" y2="126" stroke="#e11d48" stroke-width="4"/>
+          <rect x="96" y="64" width="58" height="68" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+          <text x="125" y="103" text-anchor="middle" fill="#9f1239">B</text>
+          <line x1="102" y1="70" x2="148" y2="126" stroke="#e11d48" stroke-width="4"/>
+          <rect class="glow-soft" x="166" y="58" width="58" height="80" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="3.5"/>
+          <text x="195" y="104" text-anchor="middle" fill="#065f46">C ✓</text>
+          <rect x="236" y="64" width="58" height="68" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+          <text x="265" y="103" text-anchor="middle" fill="#9f1239">D</text>
+          <line x1="242" y1="70" x2="288" y2="126" stroke="#e11d48" stroke-width="4"/>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Cross Out Wrong Choices → Winner Remains</text>
+      </svg>`,
+
+      algorithm: `<svg viewBox="0 0 320 205" aria-label="Step-by-step ordered algorithm blocks">
+        <rect x="18" y="68" width="66" height="58" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="51" y="101" text-anchor="middle" font-size="10.5" font-weight="900" fill="#075985">Step 1</text>
+        <line class="flow-dash" x1="84" y1="97" x2="108" y2="97" stroke="#0f172a" stroke-width="3.5"/>
+        <rect x="110" y="68" width="66" height="58" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="143" y="101" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">Step 2</text>
+        <line class="flow-dash" x1="176" y1="97" x2="200" y2="97" stroke="#0f172a" stroke-width="3.5"/>
+        <rect class="glow-soft" x="202" y="68" width="98" height="58" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+        <text x="251" y="101" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065f46">Done! ✓</text>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Order Matters in a Recipe or Program</text>
+      </svg>`,
+
+      sequence: `<svg viewBox="0 0 320 205" aria-label="Number sequence with hidden +3 rule">
+        <g font-size="16" font-weight="900">
+          <rect x="16" y="72" width="52" height="52" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+          <text x="42" y="104" text-anchor="middle" fill="#312e81">3</text>
+          <rect x="86" y="72" width="52" height="52" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+          <text x="112" y="104" text-anchor="middle" fill="#312e81">6</text>
+          <rect x="156" y="72" width="52" height="52" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+          <text x="182" y="104" text-anchor="middle" fill="#312e81">9</text>
+          <rect class="bob" x="226" y="72" width="76" height="52" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+          <text x="264" y="104" text-anchor="middle" fill="#065f46">12</text>
+        </g>
+        <g font-size="10.5" font-weight="800" fill="#b45309">
+          <text x="77" y="58" text-anchor="middle">+3</text>
+          <text x="147" y="58" text-anchor="middle">+3</text>
+          <text x="217" y="58" text-anchor="middle">+3</text>
+        </g>
+        <text x="160" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Find the Hidden Step Rule Between Terms</text>
+      </svg>`,
+
+      fallacies: `<svg viewBox="0 0 320 205" aria-label="Magnifying glass checking a claim for clues">
+        <rect x="34" y="54" width="166" height="92" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="117" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">"Everyone says so!"</text>
+        <text x="117" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Check the Evidence!</text>
+        <circle class="bob" cx="222" cy="96" r="34" fill="rgba(14,165,233,0.2)" stroke="#0284c7" stroke-width="6"/>
+        <line x1="248" y1="120" x2="282" y2="154" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+        <text x="160" y="182" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e1b4b">Avoid Hasty Guesses — Ask for Proof!</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES (16 CONCEPTS) =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'What is Logic?', svg: SVGS.logicIntro,
+          caption: 'Clues + Rules Lead to a Smart Answer',
+          def: 'Logic is the art of thinking clearly, spotting patterns, and figuring out what is true using clues and rules—instead of just guessing.',
+          rule: 'Clues (Facts) + Rules (Reasoning) → Smart Answer',
+          tip: 'Try This! Next time you play a board game, explain out loud WHY your move makes sense.',
+          glossary: [
+            { term: 'CLUES', def: 'Helpful facts or hints you already know are true.' },
+            { term: 'RULES', def: 'Clear guidelines connecting clues to the answer.' },
+            { term: 'SMART ANSWER', def: 'A conclusion backed by reasons, not luck.' }
+          ],
+          apps: [
+            { em: '🕵️', t: 'Detective Mysteries', d: 'Piecing clues together to solve a case.', q: 'Magnifying glass detective clue' },
+            { em: '♟️', t: 'Board Games', d: 'Thinking ahead before moving your chess piece.', q: 'Chess board strategy' },
+            { em: '💻', t: 'Coding Apps', d: 'Computers follow exact logic rules to run games.', q: 'Computer coding screen' },
+            { em: '🔬', t: 'Science Labs', d: 'Testing ideas with facts instead of guesses.', q: 'Science experiment lab' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Spotting Patterns', svg: SVGS.patterns,
+          caption: 'ABAB Repeating Shape Pattern Predicting What Comes Next',
+          def: 'A pattern is anything that repeats or grows by a steady rule. Once you spot the rule, you can predict what comes next with confidence!',
+          rule: 'Find the Repeating Unit (A, B) → Extend the Next Term',
+          tip: 'Look Around You: Stripes on a shirt, days of the week, and music beats are all patterns!',
+          glossary: [
+            { term: 'A / B', def: 'Labels marking each repeating shape in the pattern.' },
+            { term: '?', def: 'The missing next item you predict using the rule.' },
+            { term: 'Pattern', def: 'A sequence that repeats or grows in a predictable way.' }
+          ],
+          apps: [
+            { em: '🎵', t: 'Music Beats', d: 'Drum rhythms repeat steady counts (1-2-3-4).', q: 'Sheet music notes rhythm' },
+            { em: '📅', t: 'Calendars', d: 'Days, weeks, and seasons cycle predictably.', q: 'Calendar days pattern' },
+            { em: '🏛️', t: 'Tile Designs', d: 'Floors use geometric repeating tiles.', q: 'Geometric mosaic tile pattern' },
+            { em: '🌿', t: 'Nature Spirals', d: 'Pinecones and sunflowers follow number patterns.', q: 'Sunflower spiral fibonacci' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Sorting & Grouping', svg: SVGS.sorting,
+          caption: 'Grouping Objects Into Categories by Shape Rule',
+          def: 'Sorting organizes messy items into clean categories using one clear rule—like color, size, shape, or whether something is living or non-living.',
+          rule: 'Pick One Clear Rule → Place Every Item in the Matching Group',
+          tip: 'Try This! Sort your desk supplies two different ways: first by color, then by size.',
+          glossary: [
+            { term: 'ROUND', def: 'Category containing curved shapes with zero corners.' },
+            { term: 'CORNER', def: 'Category containing polygons with sharp angles.' },
+            { term: 'Category', def: 'A group of items that share the same trait.' }
+          ],
+          apps: [
+            { em: '📚', t: 'Libraries', d: 'Books are sorted by topic so you find them fast.', q: 'Library bookshelves organized' },
+            { em: '♻️', t: 'Recycling Bins', d: 'Paper, plastic, and glass go into separate bins.', q: 'Recycling bins sorted' },
+            { em: '🛒', t: 'Grocery Aisles', d: 'Fruits, grains, and dairy are grouped together.', q: 'Supermarket produce aisle' },
+            { em: '🧺', t: 'Laundry', d: 'Sorting lights and darks keeps clothes bright.', q: 'Laundry sorting basket' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Fact vs. Opinion', svg: SVGS.factOpinion,
+          caption: 'Balance Scale: Provable Facts vs. Personal Opinions',
+          def: 'A fact is a statement you can prove true or false with evidence. An opinion expresses a personal feeling, taste, or favorite that can differ from person to person.',
+          rule: 'Can We Measure or Prove It? YES → Fact | Personal Taste → Opinion',
+          tip: 'Watch for opinion clue words like "best," "worst," "funniest," or "most delicious."',
+          glossary: [
+            { term: 'FACT', def: 'A statement checked and proven true with evidence.' },
+            { term: 'OPINION', def: 'A belief or preference that cannot be proven right.' },
+            { term: 'Evidence', def: 'Measurements or observations proving a claim.' }
+          ],
+          apps: [
+            { em: '📰', t: 'News Articles', d: 'Good readers separate reported facts from opinions.', q: 'Reading newspaper article' },
+            { em: '🌦️', t: 'Weather Reports', d: '"It is 72°F" is a fact; "too hot!" is an opinion.', q: 'Weather thermometer temperature' },
+            { em: '⭐', t: 'Movie Reviews', d: 'Ratings show opinions, not guaranteed truth.', q: 'Cinema movie theater' },
+            { em: '🧪', t: 'Science Data', d: 'Experiments rely on measurable facts.', q: 'Science notebook data' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Logic Gates & Truth', title: 'True or False', svg: SVGS.trueFalse,
+          caption: 'Every Checkable Statement Evaluates to TRUE (1) or FALSE (0)',
+          def: 'In logic and computer science, statements that can be checked are called Booleans. Every Boolean statement is strictly TRUE (1) or FALSE (0)—never both at once!',
+          rule: 'Boolean Value = TRUE (✓ / 1)  OR  FALSE (✕ / 0)',
+          tip: 'Questions like "What time is it?" aren’t True or False, because they aren’t statements.',
+          glossary: [
+            { term: 'TRUE (1)', def: 'The statement matches reality or the given rule.' },
+            { term: 'FALSE (0)', def: 'The statement does NOT match reality or the rule.' },
+            { term: 'Boolean', def: 'Two-value logic named after George Boole.' }
+          ],
+          apps: [
+            { em: '📝', t: 'Quiz Checks', d: 'Answers are graded right (True) or wrong (False).', q: 'Check mark quiz paper' },
+            { em: '💡', t: 'Light Switches', d: 'ON (1) and OFF (0) represent two simple states.', q: 'Wall light switch' },
+            { em: '🔍', t: 'Search Filters', d: 'Checks if a page matches your keyword (True/False).', q: 'Computer search bar' },
+            { em: '🎮', t: 'Game Doors', d: '"Has Key?" must be True to unlock the chest.', q: 'Padlock key treasure' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Logic Gates & Truth', title: 'The AND Rule', svg: SVGS.andGate,
+          caption: 'Both Switches A AND B Must Be ON to Light the Bulb',
+          def: 'The AND rule is strict: the final result is TRUE only when EVERY single condition is TRUE. If even one switch is OFF, the whole output stays FALSE.',
+          rule: 'IF (A is True) AND (B is True) → THEN Result is True',
+          tip: 'Think of a safe needing a key AND a secret PIN—missing either one keeps it locked!',
+          glossary: [
+            { term: 'A: ON', def: 'First switch condition is TRUE.' },
+            { term: 'B: ON', def: 'Second switch condition is TRUE.' },
+            { term: 'AND', def: 'Requires ALL connected conditions to be TRUE.' }
+          ],
+          apps: [
+            { em: '🔐', t: 'Vault Locks', d: 'Needs the right card AND the right password.', q: 'Bank vault security lock' },
+            { em: '🎢', t: 'Ride Safety', d: 'Tall enough AND lap bar locked to start.', q: 'Roller coaster safety bar' },
+            { em: '🍪', t: 'Baking', d: 'Needs flour AND heat to bake a cookie.', q: 'Baking cookies oven' },
+            { em: '🚦', t: 'Crosswalks', d: 'Clear road AND walk signal to cross safely.', q: 'Pedestrian crosswalk signal' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Logic Gates & Truth', title: 'The OR Rule', svg: SVGS.orGate,
+          caption: 'At Least One Branch ON Lights the Bulb',
+          def: 'The OR rule is generous: the final result is TRUE if AT LEAST ONE condition is TRUE. It is FALSE only when every single switch is OFF.',
+          rule: 'IF (A is True) OR (B is True) → THEN Result is True',
+          tip: 'Think of a doorbell that rings if you press the front button OR the back button!',
+          glossary: [
+            { term: 'A: ON', def: 'Upper parallel path is closed and passing current.' },
+            { term: 'B: OFF', def: 'Lower path is open, yet bulb STILL shines!' },
+            { term: 'OR', def: 'True whenever one or more inputs are TRUE.' }
+          ],
+          apps: [
+            { em: '🔔', t: 'Door Alarms', d: 'Chimes if front door OR back door opens.', q: 'Home alarm sensor' },
+            { em: '☔', t: 'Rain Gear', d: 'Stay dry with a raincoat OR an umbrella.', q: 'Umbrella rain coat' },
+            { em: '🎟️', t: 'Park Entry', d: 'Enter with a day ticket OR a season pass.', q: 'Ticket barcode scanner' },
+            { em: '🚌', t: 'Getting to School', d: 'Ride the bus OR walk with family.', q: 'Yellow school bus' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Logic Gates & Truth', title: 'The NOT Rule', svg: SVGS.notGate,
+          caption: 'NOT Gate Flips TRUE (1) Into FALSE (0) and Back',
+          def: 'The NOT rule is a flipper (inverter). It takes whatever truth value goes in and outputs the exact opposite!',
+          rule: 'NOT (TRUE) → FALSE   |   NOT (FALSE) → TRUE',
+          tip: 'Automatic night lights use a NOT rule: when daylight is NOT on, turn the lamp ON!',
+          glossary: [
+            { term: 'NOT', def: 'Logic inverter that flips the input value.' },
+            { term: 'TRUE → FALSE', def: 'Input TRUE exits as FALSE after the gate.' },
+            { term: 'Bubble ○', def: 'Small circle on a gate symbol meaning "flip!"' }
+          ],
+          apps: [
+            { em: '🌙', t: 'Night Lights', d: 'Light turns ON when it is NOT sunny.', q: 'Automatic night light' },
+            { em: '🔇', t: 'Mute Button', d: 'Toggles sound ON to NOT ON (muted).', q: 'Mute speaker icon' },
+            { em: '🚗', t: 'Reverse Lock', d: 'Do NOT shift while driving fast forward.', q: 'Car gear shift' },
+            { em: '🎮', t: 'Pause Toggle', d: 'If NOT paused, keep running the game.', q: 'Video game pause button' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Reasoning & Deduction', title: 'If–Then Statements', svg: SVGS.ifThen,
+          caption: 'A Condition Triggers a Matching Result',
+          def: 'An If–Then statement sets a clear rule: whenever the "IF" condition happens, the "THEN" result follows automatically.',
+          rule: 'IF (Condition is True) → THEN (Follow This Result)',
+          tip: 'Video games are packed with If–Then rules: IF player touches coin, THEN score +1!',
+          glossary: [
+            { term: 'IF', def: 'The trigger or condition we check first.' },
+            { term: 'THEN', def: 'The action or outcome that happens when IF is true.' },
+            { term: 'Condition', def: 'A test like "Is it raining?"' }
+          ],
+          apps: [
+            { em: '☂️', t: 'Daily Packing', d: 'IF it rains, THEN pack an umbrella.', q: 'Rain umbrella street' },
+            { em: '🌡️', t: 'Thermostats', d: 'IF room is too hot, THEN turn on AC.', q: 'Digital home thermostat' },
+            { em: '🕹️', t: 'Video Games', d: 'IF health hits 0, THEN game over.', q: 'Retro arcade controller' },
+            { em: '🚦', t: 'Traffic Laws', d: 'IF light is red, THEN cars stop.', q: 'Red traffic light' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Reasoning & Deduction', title: 'Cause & Effect', svg: SVGS.causeEffect,
+          caption: 'Cause Comes First and Triggers the Effect',
+          def: 'A cause is WHY something happens; an effect is WHAT happens because of it. Strong thinkers check that the cause actually came before the effect!',
+          rule: 'CAUSE (Why It Happened) → EFFECT (What Changed)',
+          tip: 'Watch out: two things happening at the same time doesn’t always mean one caused the other!',
+          glossary: [
+            { term: 'CAUSE', def: 'The event or action that makes something happen.' },
+            { term: 'EFFECT', def: 'The result produced directly by the cause.' },
+            { term: 'Arrow →', def: 'Shows direction from cause forward to effect.' }
+          ],
+          apps: [
+            { em: '🌱', t: 'Plant Growth', d: 'Cause: Watering soil → Effect: Healthy sprout.', q: 'Watering young plant' },
+            { em: '🧊', t: 'Melting Ice', d: 'Cause: Warm sunlight → Effect: Ice turns liquid.', q: 'Melting ice cube' },
+            { em: '🔋', t: 'Charging', d: 'Cause: Plug in cord → Effect: Battery fills.', q: 'Charging phone cable' },
+            { em: '🌬️', t: 'Wind Power', d: 'Cause: Blowing wind → Effect: Blades spin.', q: 'Wind turbine blades' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Reasoning & Deduction', title: 'Venn Diagrams', svg: SVGS.venn,
+          caption: 'Overlapping Circles Show What Two Groups Share',
+          def: 'A Venn diagram uses overlapping circles to compare two groups. Items only in Group A go left, only in Group B go right, and shared items go right in the middle!',
+          rule: 'Left = Only A  |  Middle Overlap = A AND B  |  Right = Only B',
+          tip: 'Try This! Compare "Pets with Fur" and "Animals That Swim"—where would an otter go?',
+          glossary: [
+            { term: 'Only A', def: 'Items belonging exclusively to the left circle.' },
+            { term: 'Only B', def: 'Items belonging exclusively to the right circle.' },
+            { term: 'BOTH', def: 'The overlapping lens holding shared items.' }
+          ],
+          apps: [
+            { em: '📊', t: 'Math Sets', d: 'Comparing even numbers and multiples of 3.', q: 'Venn diagram math' },
+            { em: '🐾', t: 'Animal Sorting', d: 'Land animals vs. water animals (frogs in middle!).', q: 'Frog lily pad water' },
+            { em: '🍎', t: 'Food Comparisons', d: 'Comparing red foods and crunchy foods.', q: 'Fresh red apple' },
+            { em: '📚', t: 'Book Reports', d: 'Comparing two characters in a story.', q: 'Open book notebook' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Reasoning & Deduction', title: 'Deduction', svg: SVGS.deduction,
+          caption: 'Narrowing Multiple Clues Down to One Certain Answer',
+          def: 'Deduction starts with clues and rules you know are true, then narrows the possibilities down step by step until only ONE certain answer can fit.',
+          rule: 'True Clue 1 + True Clue 2 + True Clue 3 → 100% Certain Conclusion',
+          tip: 'If ALL dogs bark, and Max is a dog, deduction proves Max barks!',
+          glossary: [
+            { term: 'Funnel', def: 'Visualizes ruling out possibilities as clues stack up.' },
+            { term: 'Conclusion', def: 'The single answer forced by all true clues.' },
+            { term: 'Deductive', def: 'Reasoning from general rules to one specific case.' }
+          ],
+          apps: [
+            { em: '🧩', t: 'Sudoku', d: 'Each missing digit is deduced from row & box rules.', q: 'Sudoku puzzle grid' },
+            { em: '🕵️', t: 'Logic Grids', d: 'Combining hints to match owners, pets, and houses.', q: 'Detective logic puzzle' },
+            { em: '🩺', t: 'Doctors', d: 'Checking symptoms to deduce the right treatment.', q: 'Stethoscope doctor diagnosis' },
+            { em: '🔧', t: 'Troubleshooting', d: 'Checking plugs and power to pinpoint a fault.', q: 'Technician fixing circuit' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Puzzles & Everyday Logic', title: 'Process of Elimination', svg: SVGS.elimination,
+          caption: 'Crossing Out Wrong Options Reveals the Correct Choice',
+          def: 'When you aren’t sure of the answer right away, cross out the choices that MUST be wrong. Whatever choice survives is far more likely—or guaranteed—to be right!',
+          rule: 'Remove Impossible Options → Focus Only on What Remains',
+          tip: 'This is one of the fastest strategies for multiple-choice quizzes and escape-room puzzles.',
+          glossary: [
+            { term: 'A / B / D ✕', def: 'Options ruled out because they break a clue.' },
+            { term: 'C ✓', def: 'The sole remaining option that satisfies every clue.' },
+            { term: 'Eliminate', def: 'To cross out impossible answers deliberately.' }
+          ],
+          apps: [
+            { em: '📝', t: 'Test Taking', d: 'Crossing out silly answers raises your odds fast.', q: 'Multiple choice pencil test' },
+            { em: '🎲', t: 'Clue / Guess Who', d: 'Flipping down characters that fail your question.', q: 'Board game pieces' },
+            { em: '🔍', t: 'Bug Hunting', d: 'Testing halves of code to narrow down a glitch.', q: 'Software debugging code' },
+            { em: '🗝️', t: 'Finding Lost Keys', d: 'Ruling out rooms you already checked.', q: 'House keys wooden table' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Puzzles & Everyday Logic', title: 'Step-by-Step Algorithms', svg: SVGS.algorithm,
+          caption: 'Ordered Instructions That Always Produce the Right Result',
+          def: 'An algorithm is a clear, ordered list of steps to solve a problem—just like a cooking recipe, LEGO manual, or computer program. The order matters!',
+          rule: 'Step 1 → Step 2 → Step 3 → Reliable Result Every Time',
+          tip: 'Try This! You can’t frost a cake before baking it—steps must follow the right order.',
+          glossary: [
+            { term: 'Step 1', def: 'The very first action required to begin.' },
+            { term: 'Step 2', def: 'Next action that builds directly on Step 1.' },
+            { term: 'Algorithm', def: 'Repeatable step-by-step recipe for solving a task.' }
+          ],
+          apps: [
+            { em: '🍳', t: 'Recipes', d: 'Measure, mix, then bake in order for tasty results.', q: 'Kitchen recipe book' },
+            { em: '🧱', t: 'LEGO Manuals', d: 'Picture steps build complex sets smoothly.', q: 'Building blocks toy' },
+            { em: '🗺️', t: 'GPS Directions', d: 'Finds the shortest turn-by-turn route home.', q: 'GPS map navigation' },
+            { em: '🤖', t: 'Robots', d: 'Follow exact coded loops to pick up objects.', q: 'Educational robot kit' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Puzzles & Everyday Logic', title: 'Number & Logic Sequences', svg: SVGS.sequence,
+          caption: 'Finding the Hidden +3 Rule Linking Each Term',
+          def: 'A sequence is an ordered list of numbers or symbols connected by a hidden rule—like adding 3, doubling, or alternating steps. Check the gap between neighbors!',
+          rule: 'Gap Check: 6−3 = +3 · 9−6 = +3 → Next = 9 + 3 = 12',
+          tip: 'If adding doesn’t fit the whole sequence, try multiplying (like ×2) or alternating rules!',
+          glossary: [
+            { term: '3, 6, 9', def: 'Known terms at the start of the sequence.' },
+            { term: '+3', def: 'The hidden rule connecting each neighbor pair.' },
+            { term: '12', def: 'Predicted next term found by applying +3.' }
+          ],
+          apps: [
+            { em: '🔢', t: 'Math Puzzles', d: 'Brain teasers testing addition & doubling rules.', q: 'Math numbers puzzle' },
+            { em: '📈', t: 'Savings Goals', d: 'Saving $5 each week creates a +5 sequence.', q: 'Piggy bank coins' },
+            { em: '🎵', t: 'Tempo Counts', d: 'Steady beat intervals in songs.', q: 'Metronome music tempo' },
+            { em: '📊', t: 'Sports Stats', d: 'Spotting scoring trends across games.', q: 'Scoreboard sports numbers' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Puzzles & Everyday Logic', title: 'Spotting Tricky Arguments', svg: SVGS.fallacies,
+          caption: 'Check the Evidence Before Trusting a Hasty Claim',
+          def: 'A logical fallacy is a sneaky mistake in reasoning—like saying "Everyone bought it, so it must be best!" or blaming one tiny event for everything without real proof.',
+          rule: 'Ask: "Does the Reason ACTUALLY Prove the Claim?"',
+          tip: 'Staying curious and asking politely for evidence makes you a super strong critical thinker!',
+          glossary: [
+            { term: 'Claim', def: 'The statement someone wants you to believe.' },
+            { term: 'Evidence', def: 'Real facts that actually support the claim.' },
+            { term: 'Fallacy', def: 'A flawed or hasty jump in reasoning.' }
+          ],
+          apps: [
+            { em: '📺', t: 'Ads & Commercials', d: 'Spotting hype like "most popular" vs. real quality.', q: 'Television advertising billboard' },
+            { em: '🗣️', t: 'School Debates', d: 'Using strong reasons instead of loud voices.', q: 'Classroom debate discussion' },
+            { em: '🌐', t: 'Online Myths', d: 'Double-checking wild headlines before sharing.', q: 'Fact checking magnifying glass' },
+            { em: '⚖️', t: 'Fair Rules', d: 'Making sure conclusions treat everyone equally.', q: 'Justice balance scales' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 LOGIC QUIZ QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Foundations', q: 'In logic, what two things work together to give you a smart answer?', svg: SVGS.logicIntro, opts: ['Clues + Rules', 'Wild guesses + Luck', 'Loud voices + Wishes', 'Random colors'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Patterns', q: 'In the repeating pattern Square, Circle, Square, Circle, ___ — what comes next?', svg: SVGS.patterns, opts: ['Triangle', 'Square', 'Star', 'Diamond'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Sorting', q: 'If you sort shapes into "Round" vs. "Corners", which group gets a Triangle?', svg: SVGS.sorting, opts: ['Round Shapes', 'Corner Shapes', 'Neither', 'Both'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Fact vs Opinion', q: 'Which of these statements is a provable FACT?', svg: SVGS.factOpinion, opts: ['Pizza is the best food', 'Water freezes at 0°C', 'Blue is prettiest', 'Dogs are funnier than cats'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Fact vs Opinion', q: 'Which word is often a clue that a sentence is an OPINION?', svg: SVGS.factOpinion, opts: ['Measured', 'Best', 'Kilogram', 'Tuesday'], ans: 1 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • True/False', q: 'In Boolean logic, what number usually stands for TRUE?', svg: SVGS.trueFalse, opts: ['0', '1', '5', '10'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • AND Rule', q: 'If Switch A is ON and Switch B is OFF, what does an AND gate output?', svg: SVGS.andGate, opts: ['ON (True)', 'OFF (False)', 'Both', 'Unknown'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • OR Rule', q: 'If Switch A is ON and Switch B is OFF, what does an OR gate output?', svg: SVGS.orGate, opts: ['ON (True)', 'OFF (False)', 'Neither', 'Error'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • NOT Rule', q: 'If you send FALSE into a NOT gate, what comes out?', svg: SVGS.notGate, opts: ['FALSE', 'TRUE', '0', 'Blank'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • OR Rule', q: 'When is an OR gate’s output FALSE?', svg: SVGS.orGate, opts: ['When both switches are ON', 'When only A is ON', 'When BOTH switches are OFF', 'Always'], ans: 2 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • If–Then', q: 'Rule: "IF it rains, THEN bring an umbrella." It is sunny today. Must you bring an umbrella?', svg: SVGS.ifThen, opts: ['Rule doesn’t trigger (sunny)', 'Yes, rule requires it', 'Only in winter', 'Umbrellas break'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Cause & Effect', q: 'You forget to water a potted plant for weeks, and its leaves droop. What is the CAUSE?', svg: SVGS.causeEffect, opts: ['Drooping leaves', 'Forgetting to water', 'Green paint', 'The flowerpot'], ans: 1 },
+      { stage: 'stage3', tag: 'Stage 3 • Venn Diagrams', q: 'In a Venn diagram of "Pets" and "Can Swim", where does a pet goldfish go?', svg: SVGS.venn, opts: ['Only Pets', 'Only Can Swim', 'Middle Overlap (BOTH)', 'Outside both'], ans: 2 },
+      { stage: 'stage3', tag: 'Stage 3 • Deduction', q: 'All squares have 4 equal sides. Shape X is a square. What MUST be true?', svg: SVGS.deduction, opts: ['Shape X is round', 'Shape X has 4 equal sides', 'Shape X has 3 sides', 'Nothing'], ans: 1 },
+      { stage: 'stage3', tag: 'Stage 3 • Venn Diagrams', q: 'What does the overlapping middle section of a Venn diagram represent?', svg: SVGS.venn, opts: ['Items in NEITHER group', 'Items shared by BOTH groups', 'Mistakes only', 'Blank space'], ans: 1 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Elimination', q: 'Options are A, B, C, D. Clues prove A, B, and D are impossible. What is the answer?', svg: SVGS.elimination, opts: ['A', 'B', 'C', 'D'], ans: 2 },
+      { stage: 'stage4', tag: 'Stage 4 • Algorithms', q: 'What is a clear, ordered list of steps like a recipe or program called?', svg: SVGS.algorithm, opts: ['Opinion', 'Algorithm', 'Fallacy', 'Rumor'], ans: 1 },
+      { stage: 'stage4', tag: 'Stage 4 • Sequences', q: 'What is the next number in the sequence 3, 6, 9, 12, ___?', svg: SVGS.sequence, opts: ['13', '14', '15', '18'], ans: 2 },
+      { stage: 'stage4', tag: 'Stage 4 • Sequences', q: 'What is the next number in the doubling sequence 2, 4, 8, 16, ___?', svg: SVGS.sequence, opts: ['18', '20', '24', '32'], ans: 3 },
+      { stage: 'stage4', tag: 'Stage 4 • Fallacies', q: 'Why is "Everyone bought it, so it must be the best!" a tricky argument?', svg: SVGS.fallacies, opts: ['Popularity alone isn’t proof', 'It has too many facts', 'It uses a Venn diagram', 'It is a number rule'], ans: 0 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__lgUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#6366f1', '#14b8a6', '#f59e0b', '#10b981', '#fde047', '#e11d48'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      document.getElementById('stage1LgBanner').classList.toggle('hidden', currentStage !== 'stage1');
+
+      document.getElementById('conceptPills').innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.lgSelectConcept(${i})">${i + 1}. ${item.title.split(':')[0].split('&')[0].trim()}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptRule').textContent = c.rule;
+      document.getElementById('conceptTip').textContent = '💡 ' + c.tip;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      document.getElementById('conceptGlossary').innerHTML = (c.glossary || []).map(g =>
+        `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+      ).join('');
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.lgAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.lgStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.lgSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.lgSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.lgStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.lgReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.lgSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.lgAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.lgNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.lgSpeak = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.lgSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.lgToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.lgPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved gold coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

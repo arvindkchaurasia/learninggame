@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>biology-basics-v2 | Interactive Biology Game</title>
+  <style>
+    /* Design Tokens & Reset */
+    :root {
+      --bg1: #042f2e;
+      --bg2: #0f172a;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --emerald: #10b981;
+      --sky: #0ea5e9;
+      --gold: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #8b5cf6;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #0f766e 0%, var(--bg1) 42%, var(--bg2) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Twinkling / Floating Organic Background Accents */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 18%, rgba(110, 231, 183, 0.55), transparent),
+        radial-gradient(3px 3px at 78% 12%, rgba(56, 189, 248, 0.5), transparent),
+        radial-gradient(2px 2px at 45% 72%, rgba(253, 224, 71, 0.45), transparent),
+        radial-gradient(3px 3px at 88% 62%, rgba(45, 212, 191, 0.5), transparent),
+        radial-gradient(2.5px 2.5px at 24% 85%, rgba(167, 243, 208, 0.45), transparent),
+        radial-gradient(2px 2px at 62% 38%, rgba(255, 255, 255, 0.45), transparent);
+      animation: floatGlow 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      from { opacity: 0.45; transform: translateY(0px); }
+      to { opacity: 0.95; transform: translateY(-6px); }
+    }
+
+    /* Confetti Overlay Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Main Fluid Container */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .age-tag {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Native Buttons (Touch-Safe) */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 #047857; }
+    .btn-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 4px 0 #0369a1; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 0 #b45309; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 4px 0 #4c1d95; }
+    .btn-rose { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; box-shadow: 0 4px 0 #9f1239; }
+
+    /* Welcome Screen */
+    .welcome {
+      background: var(--card);
+      border-radius: 30px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.7rem, 4vw, 2.8rem);
+      color: #065f46;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 720px;
+      margin: 0 auto 22px;
+      line-height: 1.5;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: #f0fdf4;
+      border: 3px solid #a7f3d0;
+      border-radius: 22px;
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #10b981;
+      background: #dcfce7;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(16, 185, 129, 0.2);
+    }
+
+    button.stage-card:active { transform: scale(0.98); border-color: #059669; }
+    .stage-card .icon { font-size: 2.1rem; margin-bottom: 8px; }
+    .stage-card h3 { color: #064e3b; margin-bottom: 6px; font-size: 1.15rem; }
+    .stage-card p { font-size: 0.92rem; margin: 0; color: #334155; line-height: 1.4; }
+
+    /* Stage Tabs */
+    .stage-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border: 2px solid transparent;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #065f46;
+      border-color: #34d399;
+    }
+
+    /* Module Quick-Jump Pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #34d399;
+      color: #022c22;
+      border-color: #34d399;
+    }
+
+    /* Side-by-Side Module Layout */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 780px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visual-box {
+      background: linear-gradient(145deg, #ecfdf5, #e0f2fe);
+      border: 3px dashed #6ee7b7;
+      border-radius: 20px;
+      min-height: 215px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-box svg {
+      width: 100%;
+      max-width: 255px;
+      height: auto;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.48rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .def-text {
+      font-size: 1rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 6px 0 12px;
+    }
+
+    .fact-box {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #0c4a6e;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Real-Life Open-Domain Photo Gallery */
+    .gallery-section {
+      margin-top: 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .gallery-group-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #065f46;
+      background: #d1fae5;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin: 12px 0 10px;
+    }
+
+    .gallery-group-title.invert {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-grid.two-col {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    button.photo-card {
+      width: 100%;
+      font-family: inherit;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button.photo-card:hover {
+      border-color: #10b981;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.18);
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-frame.tall {
+      height: 225px;
+      background: #f1f5f9;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-frame.contain img {
+      object-fit: contain;
+      padding: 6px;
+      background: #f8fafc;
+    }
+
+    .photo-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(6, 78, 59, 0.88);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .photo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #ecfdf5, #e0f2fe);
+      color: #065f46;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .photo-fallback .fb-em { font-size: 2.8rem; }
+
+    .photo-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .photo-body strong { font-size: 0.95rem; color: #0f172a; }
+    .photo-body span { font-size: 0.8rem; color: #475569; line-height: 1.35; }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .ex-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ex-card .em { font-size: 1.4rem; }
+    .ex-card strong { font-size: 0.92rem; color: #0f172a; }
+    .ex-card span { font-size: 0.8rem; color: #475569; line-height: 1.3; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Stage 2: Branch Quiz Picker */
+    .branch-select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    button.branch-card {
+      width: 100%;
+      font-family: inherit;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 18px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.branch-card:hover {
+      border-color: #10b981;
+      background: #f0fdf4;
+      transform: translateY(-3px);
+    }
+
+    button.branch-card .em { font-size: 2rem; }
+    button.branch-card h3 { color: #064e3b; font-size: 1.15rem; }
+    button.branch-card p { color: #475569; font-size: 0.86rem; line-height: 1.35; }
+    button.branch-card .qcount {
+      align-self: flex-start;
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* Quiz Card */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #064e3b;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #10b981; background: #ecfdf5; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 28px;
+    }
+
+    /* Inline SVG Animations */
+    .draw { stroke-dasharray: 420; stroke-dashoffset: 420; animation: dash 1.8s ease forwards; }
+    @keyframes dash { to { stroke-dashoffset: 0; } }
+    .pulse { transform-origin: center; animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+    .heartbeat { transform-origin: 120px 95px; animation: beat 1.1s ease-in-out infinite; }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.14); } 35% { transform: scale(0.98); } 52% { transform: scale(1.1); } }
+    .float-slow { animation: floatY 3s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    .spin-slow { transform-origin: 120px 95px; animation: spin 10s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Pause Modal & Image Lightbox Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 26px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal.lightbox {
+      max-width: 680px;
+      padding: 18px;
+    }
+
+    .lightbox-img-wrap {
+      width: 100%;
+      max-height: 60vh;
+      background: #f1f5f9;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0 12px;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal h2 { color: #064e3b; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; line-height: 1.45; }
+
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #ccfbf1;
+      text-align: center;
+      margin-top: 16px;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>🧬</span>
+        <span class="badge">biology-basics-v2</span>
+        <span class="age-tag">Ages 10–12</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.bbToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.bbPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.bbStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Welcome to Biology Basics v2!</h1>
+      <p>Now upgraded with <strong>real-life open-domain photographs</strong>, side-by-side <strong>Male &amp; Female human biology diagrams</strong>, <strong>Vertebrates vs. Invertebrates</strong> comparisons, <strong>36 branch quiz questions</strong>, and a <strong>15-question Mixed Match</strong> challenge!</p>
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.bbStart('learn')">
+          <div class="icon">🔬</div>
+          <h3>Stage 1: Basics &amp; Modules</h3>
+          <p>Explore Intro + 6 branch modules with animated diagrams and real-life Wikimedia Commons photos.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.bbStart('branchQuizMenu')">
+          <div class="icon">🧪</div>
+          <h3>Stage 2: Branch Quizzes</h3>
+          <p>6 questions per branch (36 total!) with unlimited tries, gentle hints, confetti &amp; gold coins.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.bbStart('mixed')">
+          <div class="icon">🏆</div>
+          <h3>Stage 3: Mixed Match (15)</h3>
+          <p>15 real-life scenario questions—pick the correct branch of biology to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Game Stages">
+        <button type="button" class="tab" data-tab="learn" onclick="window.bbStart('learn')">Stage 1: Modules</button>
+        <button type="button" class="tab" data-tab="branchQuizMenu" onclick="window.bbStart('branchQuizMenu')">Stage 2: Branch Quizzes (36)</button>
+        <button type="button" class="tab" data-tab="mixed" onclick="window.bbStart('mixed')">Stage 3: Mixed Match (15)</button>
+      </nav>
+
+      <!-- STAGE 1: Intro + 6 Branch Modules -->
+      <div id="viewLearn">
+        <div class="pills" id="modulePills"></div>
+
+        <div class="grid-main">
+          <!-- Left Card: Animated SVG + Controls -->
+          <div class="panel">
+            <span class="level-tag" id="modTag">Introduction</span>
+            <h2 class="concept-title" id="modTitle">What is Biology?</h2>
+            <div class="visual-box" id="modSvg"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-emerald" onclick="window.bbReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-sky" onclick="window.bbSpeakModule()">🔊 Listen</button>
+            </div>
+          </div>
+
+          <!-- Right Card: Definition, Key Fact, 2x2 Examples, Tip -->
+          <div class="panel">
+            <p class="def-text" id="modDef"></p>
+            <div class="fact-box" id="modFact"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a;">Key Concepts &amp; Examples</h4>
+            <div class="examples-grid" id="modExamples"></div>
+            <div class="tip-bar" id="modTip"></div>
+            <div id="modQuizCta" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- Real-Life Open-Domain Photo Gallery -->
+        <div class="gallery-section" id="modGallery"></div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.bbStepModule(-1)">⬅ Previous</button>
+          <span style="color:#ecfdf5; font-weight:700;" id="modProgress">1 / 7</span>
+          <button type="button" class="btn btn-emerald" onclick="window.bbStepModule(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- STAGE 2: Individual Branch Quiz Picker -->
+      <div id="viewBranchQuizMenu" class="hidden">
+        <div style="text-align:center; color:#ecfdf5; margin-bottom:14px;">
+          <h2 style="font-size:1.55rem; margin-bottom:4px;">Pick a Branch Quiz</h2>
+          <p style="font-size:0.95rem; opacity:0.9;">6 questions per branch (36 total). Unlimited tries, zero penalties, and +1 gold coin for every right answer!</p>
+        </div>
+        <div class="branch-select-grid" id="branchSelectGrid"></div>
+      </div>
+
+      <!-- STAGE 2 (Active Quiz) & STAGE 3 (Mixed Match Quiz) -->
+      <div id="viewQuiz" class="hidden">
+        <div class="quiz-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="level-tag" id="quizTag">Quiz</span>
+            <button type="button" class="btn btn-ghost hidden" id="btnBackBranches" style="color:#065f46; background:#d1fae5; padding:6px 12px; font-size:0.82rem;" onclick="window.bbStart('branchQuizMenu')">⬅ All Branch Quizzes</button>
+          </div>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="visual-box" id="quizSvg" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-sky" onclick="window.bbSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.bbNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      Real-life educational photos load from <strong>Wikimedia Commons</strong> (public domain / open license) with graceful offline SVG fallbacks so every card works with or without internet.
+    </footer>
+  </div>
+
+  <!-- Pause / Continue Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are safely saved.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-emerald" onclick="window.bbPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-ghost" style="color:#0f172a; background:#e2e8f0;" onclick="window.bbPause(false); window.bbStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarged Photo Lightbox Modal -->
+  <div class="modal-bg" id="lightboxModal" onclick="if(event.target === this) window.bbCloseLightbox();">
+    <div class="modal lightbox">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="level-tag" id="lbTag">Real-Life Photo</span>
+        <button type="button" class="btn btn-rose" style="padding:6px 12px; font-size:0.82rem;" onclick="window.bbCloseLightbox()">✕ Close</button>
+      </div>
+      <div class="lightbox-img-wrap" id="lbImgWrap"></div>
+      <h2 id="lbTitle" style="font-size:1.3rem;"></h2>
+      <p id="lbCaption" style="margin-bottom:6px;"></p>
+    </div>
+  </div>
+
+  <script>
+    // Safe persistent storage key for biology-basics-v2
+    const STORAGE_KEY = 'biology-basics-v2-coins';
+    let coins = 0;
+    let muted = false;
+    let mode = 'menu';
+    let currentModIdx = 0;
+    let activeQuizList = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let quizKind = 'branch'; // 'branch' | 'mixed'
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // Photo fallback handler (exposed globally for inline onerror)
+    window.bbPhotoError = function (imgEl, emoji, label) {
+      try {
+        const frame = imgEl.parentElement;
+        if (!frame) return;
+        imgEl.style.display = 'none';
+        const fb = document.createElement('div');
+        fb.className = 'photo-fallback';
+        fb.innerHTML = `<div class="fb-em">${emoji}</div><div>${label}</div><small style="opacity:0.75;font-weight:600;">Offline illustration fallback</small>`;
+        frame.appendChild(fb);
+      } catch (e) {}
+    };
+
+    // 7 Modules: Intro + 6 Branches with Wikimedia Commons Public-Domain / Open-License Photos
+    const modules = [
+      {
+        id: 'intro',
+        pill: '0. Intro',
+        tag: 'Biology Basics',
+        title: 'What is Biology?',
+        def: 'Biology comes from the Greek words "bios" (life) and "logos" (study). It is the science that studies all living things—from giant whales to tiny invisible cells.',
+        fact: 'Key Fact: All living things are made of cells, grow, use energy, respond to their environment, and reproduce.',
+        tip: 'Living vs. Non-Living: A puppy grows, eats, and moves (living). A rock does not grow or need energy (non-living).',
+        examples: [
+          { em: '🐾', name: 'Zoology', desc: 'Study of animals—vertebrates & invertebrates.' },
+          { em: '🌿', name: 'Botany', desc: 'Study of plants, trees, flowers, and algae.' },
+          { em: '🫀', name: 'Human Biology', desc: 'Study of how male & female bodies work.' },
+          { em: '🦠', name: 'Microbiology', desc: 'Study of microscopic bacteria, yeast & cells.' }
+        ],
+        photos: [
+          {
+            title: 'Real Microscope Lab',
+            caption: 'Scientists use optical microscopes to zoom in on living cells.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Optical_microscope_nikon_alphaphot_%2B.jpg/640px-Optical_microscope_nikon_alphaphot_%2B.jpg',
+            emoji: '🔬'
+          },
+          {
+            title: 'Living Planet Earth',
+            caption: 'Earth is the only known planet teeming with diverse ecosystems.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg',
+            emoji: '🌎'
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <circle class="pulse" cx="120" cy="95" r="58" fill="rgba(16,185,129,0.18)" stroke="#059669" stroke-width="5"/>
+          <circle cx="120" cy="95" r="18" fill="#0ea5e9" stroke="#0369a1" stroke-width="4"/>
+          <circle class="float-slow" cx="88" cy="70" r="8" fill="#f59e0b"/>
+          <circle class="float-slow" cx="152" cy="118" r="9" fill="#8b5cf6"/>
+          <text x="86" y="176" font-size="14" font-weight="800" fill="#065f46">The Living Cell</text>
+        </svg>`
+      },
+      {
+        id: 'zoology',
+        pill: '1. Zoology',
+        tag: 'Module 1 • Zoology',
+        title: 'Zoology: Animals',
+        def: 'Zoology explores every animal on Earth—how they move, eat, breathe, communicate, and survive in different habitats.',
+        fact: 'Key Fact: Vertebrates have a backbone (spine). Invertebrates do NOT have a backbone—and make up over 95% of all animal species!',
+        tip: 'Tap any real-life photo below to enlarge it and compare vertebrates vs. invertebrates.',
+        examples: [
+          { em: '🦁', name: 'Mammals (Vertebrate)', desc: 'Warm-blooded, have fur/hair, feed milk to babies.' },
+          { em: '🦅', name: 'Birds (Vertebrate)', desc: 'Have feathers, beaks, and lay hard-shelled eggs.' },
+          { em: '🦋', name: 'Insects (Invertebrate)', desc: 'Six legs, three body parts, no backbone.' },
+          { em: '🐙', name: 'Mollusks (Invertebrate)', desc: 'Soft-bodied animals like octopuses & squids.' }
+        ],
+        photoGroups: [
+          {
+            heading: '🦴 Vertebrates (Animals WITH a Backbone)',
+            isInvert: false,
+            items: [
+              {
+                title: 'African Lion (Mammal)',
+                caption: 'Warm-blooded vertebrate with a strong spine and fur.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Lion_waiting_in_Namibia.jpg/640px-Lion_waiting_in_Namibia.jpg',
+                emoji: '🦁'
+              },
+              {
+                title: 'Bald Eagle (Bird)',
+                caption: 'Feathered vertebrate with hollow bones built for flight.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/About_to_Launch_%2826075320352%29.jpg/640px-About_to_Launch_%2826075320352%29.jpg',
+                emoji: '🦅'
+              },
+              {
+                title: 'Sea Turtle (Reptile)',
+                caption: 'Cold-blooded vertebrate whose backbone is fused to its shell.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Green_turtle_swimming_over_coral_reefs_in_Kona.jpg/640px-Green_turtle_swimming_over_coral_reefs_in_Kona.jpg',
+                emoji: '🐢'
+              }
+            ]
+          },
+          {
+            heading: '🐚 Invertebrates (Animals WITHOUT a Backbone)',
+            isInvert: true,
+            items: [
+              {
+                title: 'Monarch Butterfly (Insect)',
+                caption: 'Invertebrate with 6 legs, wings, and a light exoskeleton.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg/640px-Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg',
+                emoji: '🦋'
+              },
+              {
+                title: 'Common Octopus (Mollusk)',
+                caption: 'Super-smart invertebrate with 8 arms and no bones at all.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Octopus2.jpg/640px-Octopus2.jpg',
+                emoji: '🐙'
+              },
+              {
+                title: 'Moon Jellyfish (Cnidarian)',
+                caption: 'Soft, translucent invertebrate drifting in ocean currents.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Aurelia_aurita_%28Moon_Jelly%29.jpg/640px-Aurelia_aurita_%28Moon_Jelly%29.jpg',
+                emoji: '🪼'
+              }
+            ]
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <ellipse class="float-slow" cx="120" cy="100" rx="52" ry="38" fill="#fde68a" stroke="#d97706" stroke-width="4"/>
+          <circle class="float-slow" cx="88" cy="72" r="15" fill="#fde68a" stroke="#d97706" stroke-width="4"/>
+          <circle class="float-slow" cx="152" cy="72" r="15" fill="#fde68a" stroke="#d97706" stroke-width="4"/>
+          <circle class="float-slow" cx="105" cy="96" r="5" fill="#0f172a"/>
+          <circle class="float-slow" cx="135" cy="96" r="5" fill="#0f172a"/>
+          <path class="float-slow" d="M110 112 Q120 122 130 112" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+          <text x="58" y="168" font-size="14" font-weight="800" fill="#b45309">Animal Kingdom</text>
+        </svg>`
+      },
+      {
+        id: 'botany',
+        pill: '2. Botany',
+        tag: 'Module 2 • Botany',
+        title: 'Botany: Study of Plants',
+        def: 'Botany is the study of plants—from tiny mosses to giant redwood trees. Plants make their own food using sunlight in a process called photosynthesis.',
+        fact: 'Key Fact: Sunlight + Water + Carbon Dioxide → Glucose (Sugar) + Oxygen!',
+        tip: 'Green leaves contain chlorophyll, a pigment that captures sunlight like tiny solar panels.',
+        examples: [
+          { em: '🌱', name: 'Roots', desc: 'Hold the plant steady and absorb water from soil.' },
+          { em: '🌿', name: 'Stems', desc: 'Carry water up and hold leaves toward the sun.' },
+          { em: '🍃', name: 'Leaves', desc: 'Make food using sunlight and release oxygen.' },
+          { em: '🌻', name: 'Flowers', desc: 'Attract pollinators and help plants make seeds.' }
+        ],
+        photos: [
+          {
+            title: 'Sunflower (Flowering Plant)',
+            caption: 'Produces bright petals to attract bees and seeds for new plants.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sunflower_sky_backdrop.jpg/640px-Sunflower_sky_backdrop.jpg',
+            emoji: '🌻'
+          },
+          {
+            title: 'Fern Frond (Non-Flowering)',
+            caption: 'Ferns grow using spores instead of flowers or seeds.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Athyrium_filix-femina.jpg/640px-Athyrium_filix-femina.jpg',
+            emoji: '🌿'
+          },
+          {
+            title: 'Pine Cone (Conifer)',
+            caption: 'Evergreen trees protect their seeds inside woody pine cones.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Pinus_sylvestris_cone.jpg/640px-Pinus_sylvestris_cone.jpg',
+            emoji: '🌲'
+          },
+          {
+            title: 'Maple Leaf (Photosynthesis)',
+            caption: 'Broad green leaves capture sunlight and release fresh oxygen.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Acer_saccharum_leaf.jpg/640px-Acer_saccharum_leaf.jpg',
+            emoji: '🍁'
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <circle class="pulse" cx="56" cy="48" r="24" fill="#fbbf24" stroke="#f59e0b" stroke-width="4"/>
+          <line class="draw" x1="80" y1="68" x2="122" y2="96" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6 4"/>
+          <line x1="138" y1="158" x2="138" y2="85" stroke="#059669" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="114" cy="108" rx="22" ry="12" transform="rotate(-24 114 108)" fill="#34d399" stroke="#059669" stroke-width="3"/>
+          <ellipse cx="162" cy="96" rx="22" ry="12" transform="rotate(24 162 96)" fill="#10b981" stroke="#059669" stroke-width="3"/>
+          <text x="155" y="54" font-size="13" font-weight="800" fill="#0284c7">O₂ ↑</text>
+          <text x="58" y="180" font-size="13" font-weight="800" fill="#065f46">Photosynthesis</text>
+        </svg>`
+      },
+      {
+        id: 'human',
+        pill: '3. Human Bio',
+        tag: 'Module 3 • Human Biology',
+        title: 'Human Biology: Our Body',
+        def: 'Human biology studies how the organs and systems inside our bodies work together to keep us moving, thinking, breathing, and healthy.',
+        fact: 'Key Fact: Both male and female bodies share the exact same major organ systems—heart, lungs, brain, bones, and muscles!',
+        tip: 'The public-domain Pioneer Plaque (sent into space on NASA’s spacecraft!) shows tasteful scientific silhouettes of a male and female human.',
+        examples: [
+          { em: '🫀', name: 'Circulatory System', desc: 'Heart and blood vessels pump oxygen everywhere.' },
+          { em: '🫁', name: 'Respiratory System', desc: 'Lungs breathe in oxygen and release CO₂.' },
+          { em: '🦴', name: 'Skeletal System', desc: '206 bones protect organs and give us shape.' },
+          { em: '🧠', name: 'Nervous System', desc: 'Brain and nerves send fast electrical messages.' }
+        ],
+        photoGroups: [
+          {
+            heading: '🧑‍🤝‍🧑 Male & Female Human Figures (Scientific Diagrams)',
+            isInvert: false,
+            twoCol: true,
+            items: [
+              {
+                title: 'Male & Female Silhouettes (NASA Pioneer)',
+                caption: 'Public-domain scientific drawing showing male and female human proportions sent into space by NASA.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Pioneer_plaque_humans.svg/640px-Pioneer_plaque_humans.svg.png',
+                emoji: '🧑‍🤝‍🧑',
+                tall: true,
+                contain: true
+              },
+              {
+                title: 'Human Body Front & Back (Organ Systems)',
+                caption: 'Tasteful educational anatomy diagram showing body structure and major muscle groups.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Human_body_silhouette.svg/480px-Human_body_silhouette.svg.png',
+                emoji: '🧍',
+                tall: true,
+                contain: true
+              }
+            ]
+          },
+          {
+            heading: '🫀 Major Organ Systems Inside Every Person',
+            isInvert: true,
+            items: [
+              {
+                title: 'Human Heart Diagram',
+                caption: 'Pumps blood about 100,000 times every single day.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Diagram_of_the_human_heart_%28cropped%29.svg/640px-Diagram_of_the_human_heart_%28cropped%29.svg.png',
+                emoji: '🫀',
+                contain: true
+              },
+              {
+                title: 'Human Skeleton Diagram',
+                caption: '206 strong bones protect your brain, heart, and lungs.',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Human_skeleton_front_en.svg/480px-Human_skeleton_front_en.svg.png',
+                emoji: '🦴',
+                contain: true
+              }
+            ]
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <path class="heartbeat" d="M120 142 C120 142 66 108 66 72 C66 52 82 40 99 40 C109 40 116 46 120 53 C124 46 131 40 141 40 C158 40 174 52 174 72 C174 108 120 142 120 142 Z" fill="#fb7185" stroke="#be123c" stroke-width="5"/>
+          <polyline class="draw" points="30,100 72,100 84,76 96,124 110,100 130,100 144,82 156,118 168,100 210,100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="58" y="172" font-size="14" font-weight="800" fill="#be123c">Beating Heart</text>
+        </svg>`
+      },
+      {
+        id: 'micro',
+        pill: '4. Microbes',
+        tag: 'Module 4 • Microbiology',
+        title: 'Microbiology: Tiny Life',
+        def: 'Microbiology studies microscopic living things—like bacteria, yeast, viruses, and fungi—that are too small to see without a microscope.',
+        fact: 'Key Fact: Many microbes are HELPFUL! Friendly bacteria live in your gut and help turn milk into yogurt.',
+        tip: 'Washing your hands with soap removes harmful germs while keeping you healthy and strong.',
+        examples: [
+          { em: '🔬', name: 'Microscope', desc: 'Special tool that magnifies tiny invisible cells.' },
+          { em: '🥛', name: 'Bacteria', desc: 'Single-celled microbes; many help digest food.' },
+          { em: '🍞', name: 'Yeast (Fungus)', desc: 'Tiny fungus that makes bread dough rise.' },
+          { em: '💊', name: 'Penicillin', desc: 'A life-saving medicine discovered from mold.' }
+        ],
+        photos: [
+          {
+            title: 'E. coli Bacteria (Magnified)',
+            caption: 'Scanning electron microscope photo showing rod-shaped bacteria.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/EscherichiaColi_NIAID.jpg/640px-EscherichiaColi_NIAID.jpg',
+            emoji: '🦠'
+          },
+          {
+            title: 'Red Blood Cells (Magnified)',
+            caption: 'Microscopic disc-shaped cells that carry oxygen in our blood.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Red_White_Blood_cells.jpg/640px-Red_White_Blood_cells.jpg',
+            emoji: '🩸'
+          },
+          {
+            title: 'Yeast Cells Under Microscope',
+            caption: 'Single-celled fungi used for baking fluffy bread.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/S_cerevisiae_under_DIC_microscopy.jpg/640px-S_cerevisiae_under_DIC_microscopy.jpg',
+            emoji: '🍞'
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <circle cx="120" cy="92" r="64" fill="#e0f2fe" stroke="#0284c7" stroke-width="7"/>
+          <ellipse class="float-slow" cx="100" cy="78" rx="18" ry="10" fill="#34d399" stroke="#059669" stroke-width="3"/>
+          <circle class="pulse" cx="144" cy="98" r="14" fill="#a78bfa" stroke="#6d28d9" stroke-width="3"/>
+          <circle class="float-slow" cx="108" cy="122" r="9" fill="#fbbf24" stroke="#d97706" stroke-width="3"/>
+          <text x="52" y="178" font-size="14" font-weight="800" fill="#0369a1">Under the Microscope</text>
+        </svg>`
+      },
+      {
+        id: 'ecology',
+        pill: '5. Ecology',
+        tag: 'Module 5 • Ecology',
+        title: 'Ecology: Nature & Webs',
+        def: 'Ecology studies how living things interact with each other and their non-living environment (air, water, sunlight, and soil).',
+        fact: 'Key Fact: Energy flows in a food chain: Producers (plants) → Consumers (animals) → Decomposers (fungi & worms).',
+        tip: 'Protecting habitats like forests, coral reefs, and wetlands keeps whole ecosystems balanced.',
+        examples: [
+          { em: '🌳', name: 'Producers', desc: 'Plants that capture sunlight to make energy.' },
+          { em: '🦌', name: 'Consumers', desc: 'Animals that eat plants or other animals.' },
+          { em: '🍄', name: 'Decomposers', desc: 'Mushrooms & worms that recycle dead leaves.' },
+          { em: '🌎', name: 'Conservation', desc: 'Saving water, trees, and endangered wildlife.' }
+        ],
+        photos: [
+          {
+            title: 'Coral Reef Ecosystem',
+            caption: 'Home to thousands of interacting fish, corals, and invertebrates.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Coral_Outcrop_Flynn_Reef.jpg/640px-Coral_Outcrop_Flynn_Reef.jpg',
+            emoji: '🐠'
+          },
+          {
+            title: 'Temperate Forest Habitat',
+            caption: 'Trees produce oxygen and shelter birds, insects, and mammals.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Altja_j%C3%B5gi_Lahemaal.jpg/640px-Altja_j%C3%B5gi_Lahemaal.jpg',
+            emoji: '🌲'
+          },
+          {
+            title: 'Forest Mushroom (Decomposer)',
+            caption: 'Fungi break down dead wood and return nutrients to soil.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Amanita_muscaria_3_vliegenzwammen_op_rij.jpg/640px-Amanita_muscaria_3_vliegenzwammen_op_rij.jpg',
+            emoji: '🍄'
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <g class="spin-slow">
+            <circle cx="120" cy="40" r="22" fill="#bbf7d0" stroke="#059669" stroke-width="4"/>
+            <circle cx="174" cy="128" r="22" fill="#fed7aa" stroke="#ea580c" stroke-width="4"/>
+            <circle cx="66" cy="128" r="22" fill="#ddd6fe" stroke="#7c3aed" stroke-width="4"/>
+          </g>
+          <text x="108" y="46" font-size="18">🌿</text>
+          <text x="162" y="134" font-size="18">🦊</text>
+          <text x="54" y="134" font-size="18">🍄</text>
+          <text x="64" y="178" font-size="14" font-weight="800" fill="#065f46">Ecosystem Cycle</text>
+        </svg>`
+      },
+      {
+        id: 'genetics',
+        pill: '6. Genetics',
+        tag: 'Module 6 • Genetics',
+        title: 'Genetics: DNA & Traits',
+        def: 'Genetics is the study of DNA and heredity—how traits like eye color, hair texture, and height are passed from parents to their offspring.',
+        fact: 'Key Fact: DNA is shaped like a twisted ladder called a "double helix" and holds instructions for building you!',
+        tip: 'Segments of DNA are called genes. Every person has a unique mix of genes from both parents.',
+        examples: [
+          { em: '🧬', name: 'DNA Double Helix', desc: 'The twisted ladder instruction code in every cell.' },
+          { em: '👁️', name: 'Eye Color', desc: 'An inherited trait passed through family genes.' },
+          { em: '🐕', name: 'Dog Breeds', desc: 'Puppies inherit coat colors and ears from parents.' },
+          { em: '🌷', name: 'Plant Traits', desc: 'Petal colors pass from parent plants to seeds.' }
+        ],
+        photos: [
+          {
+            title: 'DNA Double Helix Model',
+            caption: 'Open-license 3D scientific model of the twisted DNA ladder.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/DNA_Structure%2BKey%2BLabelled.pn_NoBB.png/640px-DNA_Structure%2BKey%2BLabelled.pn_NoBB.png',
+            emoji: '🧬',
+            contain: true
+          },
+          {
+            title: 'Human Eye Color Trait',
+            caption: 'Different combinations of genes create blue, green, hazel, or brown eyes.',
+            url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Human_eye_with_blood_vessels.jpg/640px-Human_eye_with_blood_vessels.jpg',
+            emoji: '👁️'
+          }
+        ],
+        svg: `<svg viewBox="0 0 240 190">
+          <path class="draw" d="M60 35 C120 35 120 95 180 95 C120 95 120 155 60 155" fill="none" stroke="#8b5cf6" stroke-width="6"/>
+          <path class="draw" d="M180 35 C120 35 120 95 60 95 C120 95 120 155 180 155" fill="none" stroke="#0ea5e9" stroke-width="6"/>
+          <line x1="88" y1="56" x2="152" y2="56" stroke="#f59e0b" stroke-width="4"/>
+          <line x1="88" y1="134" x2="152" y2="134" stroke="#10b981" stroke-width="4"/>
+          <text x="64" y="178" font-size="14" font-weight="800" fill="#5b21b6">DNA Double Helix</text>
+        </svg>`
+      }
+    ];
+
+    // Stage 2: EXPANDED Branch Quizzes (6 Questions per Branch = 36 Total!)
+    const branchQuizzes = {
+      zoology: [
+        { q: 'Which group of animals has a backbone (spine)?', svg: modules[1].svg, opts: ['Vertebrates', 'Invertebrates', 'Fungi', 'Plants'], ans: 0 },
+        { q: 'Which of these animals is an invertebrate (NO backbone)?', svg: modules[1].svg, opts: ['African Lion', 'Bald Eagle', 'Octopus', 'Sea Turtle'], ans: 2 },
+        { q: 'Approximately what percentage of all animal species on Earth are invertebrates?', svg: modules[1].svg, opts: ['About 10%', 'About 35%', 'Over 95%', 'Zero'], ans: 2 },
+        { q: 'Which vertebrate class has feathers, beaks, and lays hard-shelled eggs?', svg: modules[1].svg, opts: ['Mammals', 'Birds', 'Reptiles', 'Insects'], ans: 1 },
+        { q: 'A sea turtle is cold-blooded and has a backbone fused to its shell. What group is it in?', svg: modules[1].svg, opts: ['Reptiles', 'Amphibians', 'Mollusks', 'Insects'], ans: 0 },
+        { q: 'A monarch butterfly has 6 legs, 3 body parts, and no backbone. Which group is it?', svg: modules[1].svg, opts: ['Mammals', 'Fish', 'Insects', 'Birds'], ans: 2 }
+      ],
+      botany: [
+        { q: 'Which process do green plants use to make food from sunlight?', svg: modules[2].svg, opts: ['Digestion', 'Photosynthesis', 'Evaporation', 'Hibernation'], ans: 1 },
+        { q: 'Which part of a plant anchors it and absorbs water from the soil?', svg: modules[2].svg, opts: ['Flowers', 'Leaves', 'Roots', 'Petals'], ans: 2 },
+        { q: 'What important gas do plants release into the air during photosynthesis?', svg: modules[2].svg, opts: ['Oxygen', 'Smoke', 'Helium', 'Neon'], ans: 0 },
+        { q: 'What green pigment in leaves captures sunlight like tiny solar panels?', svg: modules[2].svg, opts: ['Calcium', 'Chlorophyll', 'DNA', 'Keratin'], ans: 1 },
+        { q: 'How do non-flowering ferns reproduce?', svg: modules[2].svg, opts: ['With pine cones', 'With bright petals', 'With spores', 'With acorns'], ans: 2 },
+        { q: 'Where do evergreen conifer trees (like pine trees) protect their seeds?', svg: modules[2].svg, opts: ['Inside woody pine cones', 'Under water', 'Inside flower bulbs', 'In mushrooms'], ans: 0 }
+      ],
+      human: [
+        { q: 'Which organ pumps blood throughout your entire body every day?', svg: modules[3].svg, opts: ['Stomach', 'Lungs', 'Heart', 'Elbow'], ans: 2 },
+        { q: 'Which system protects your brain, heart, and lungs with 206 bones?', svg: modules[3].svg, opts: ['Skeletal System', 'Digestive System', 'Respiratory System', 'Circulatory System'], ans: 0 },
+        { q: 'What gas do your lungs breathe IN to keep your cells energized?', svg: modules[3].svg, opts: ['Carbon Dioxide', 'Oxygen', 'Neon', 'Steam'], ans: 1 },
+        { q: 'Which statement is true about male and female human bodies?', svg: modules[3].svg, opts: ['Only males have a heart', 'Only females have bones', 'Both share all major organ systems', 'They have different gases for breathing'], ans: 2 },
+        { q: 'Which system sends fast electrical messages using your brain and nerves?', svg: modules[3].svg, opts: ['Nervous System', 'Skeletal System', 'Digestive System', 'Respiratory System'], ans: 0 },
+        { q: 'Which red cells in our blood carry oxygen all around the body?', svg: modules[3].svg, opts: ['Skin cells', 'Red blood cells', 'Bone cells', 'Leaf cells'], ans: 1 }
+      ],
+      micro: [
+        { q: 'Which tool is needed to see bacteria, yeast, and blood cells?', svg: modules[4].svg, opts: ['Telescope', 'Ruler', 'Microscope', 'Compass'], ans: 2 },
+        { q: 'Which helpful microbe makes bread dough rise and become fluffy?', svg: modules[4].svg, opts: ['Yeast', 'Ant', 'Moss', 'Earthworm'], ans: 0 },
+        { q: 'Penicillin, a famous life-saving medicine, was discovered from what?', svg: modules[4].svg, opts: ['Sand', 'Mold (a fungus)', 'Tree bark', 'Saltwater'], ans: 1 },
+        { q: 'Are ALL bacteria harmful to humans?', svg: modules[4].svg, opts: ['Yes, every single one', 'No, many are helpful (like in yogurt!)', 'Bacteria only live on Mars', 'Only green ones exist'], ans: 1 },
+        { q: 'What is the best simple habit to remove harmful germs from your hands?', svg: modules[4].svg, opts: ['Washing with soap & water', 'Waving in the air', 'Looking at a clock', 'Running fast'], ans: 0 },
+        { q: 'Which microbe is used to turn milk into yogurt and cheese?', svg: modules[4].svg, opts: ['Friendly bacteria', 'Eagles', 'Ferns', 'Coral'], ans: 0 }
+      ],
+      ecology: [
+        { q: 'In a food chain, what are green plants called?', svg: modules[5].svg, opts: ['Producers', 'Consumers', 'Decomposers', 'Predators'], ans: 0 },
+        { q: 'What do decomposers like mushrooms and worms do?', svg: modules[5].svg, opts: ['Chase prey', 'Recycle dead leaves & nutrients', 'Fly south', 'Block sunlight'], ans: 1 },
+        { q: 'What does conservation mean in ecology?', svg: modules[5].svg, opts: ['Cutting down forests', 'Protecting habitats & wildlife', 'Using more plastic', 'Polluting rivers'], ans: 1 },
+        { q: 'Which of these is a NON-living part of an ecosystem?', svg: modules[5].svg, opts: ['Pine tree', 'Deer', 'Sunlight & water', 'Mushroom'], ans: 2 },
+        { q: 'Animals that eat plants or other animals for energy are called what?', svg: modules[5].svg, opts: ['Producers', 'Consumers', 'Decomposers', 'Rocks'], ans: 1 },
+        { q: 'Why are coral reefs called the "rainforests of the sea"?', svg: modules[5].svg, opts: ['They have tall oak trees', 'They shelter thousands of interacting sea species', 'They are dry deserts', 'They have no fish'], ans: 1 }
+      ],
+      genetics: [
+        { q: 'What shape is a DNA molecule?', svg: modules[6].svg, opts: ['Flat square', 'Double helix (twisted ladder)', 'Triangle', 'Straight line'], ans: 1 },
+        { q: 'What are segments of DNA that carry instructions for traits called?', svg: modules[6].svg, opts: ['Genes', 'Muscles', 'Leaves', 'Fossils'], ans: 0 },
+        { q: 'Which of these is an INHERITED trait passed from parents?', svg: modules[6].svg, opts: ['Eye color', 'Favorite song', 'Learning to ride a bike', 'Getting a haircut'], ans: 0 },
+        { q: 'Where do you get your unique mix of genes from?', svg: modules[6].svg, opts: ['From your backpack', 'From both parents', 'From eating apples', 'From the weather'], ans: 1 },
+        { q: 'Why do puppies from the same litter often share coat colors with their parents?', svg: modules[6].svg, opts: ['Heredity & inherited genes', 'Photosynthesis', 'Evaporation', 'Gravity'], ans: 0 },
+        { q: 'What does DNA act like inside every living cell?', svg: modules[6].svg, opts: ['An instruction manual', 'A heavy stone', 'A raincoat', 'A battery charger'], ans: 0 }
+      ]
+    };
+
+    // Stage 3: EXPANDED Mixed Category Match (15 Questions!)
+    const mixedQuizzes = [
+      { tag: 'Mixed Match', q: 'A scientist studies why lion prides hunt together on the savanna. Which branch of biology is this?', svg: modules[1].svg, opts: ['Zoology', 'Botany', 'Microbiology', 'Genetics'], ans: 0 },
+      { tag: 'Mixed Match', q: 'A researcher tests how much sunlight a sunflower needs to grow taller. Which branch is this?', svg: modules[2].svg, opts: ['Human Biology', 'Botany', 'Zoology', 'Genetics'], ans: 1 },
+      { tag: 'Mixed Match', q: 'Doctors measure how fast your heart beats after running up a hill. Which branch is this?', svg: modules[3].svg, opts: ['Ecology', 'Botany', 'Human Biology', 'Microbiology'], ans: 2 },
+      { tag: 'Mixed Match', q: 'A lab uses a microscope to inspect friendly bacteria that turn milk into yogurt. Which branch is this?', svg: modules[4].svg, opts: ['Microbiology', 'Zoology', 'Ecology', 'Botany'], ans: 0 },
+      { tag: 'Mixed Match', q: 'Park rangers track how wolves, deer, and pine trees depend on each other in a forest. Which branch is this?', svg: modules[5].svg, opts: ['Genetics', 'Ecology', 'Human Biology', 'Microbiology'], ans: 1 },
+      { tag: 'Mixed Match', q: 'Why do puppies inherit their coat color and ear shape from their parents? Which branch explains this?', svg: modules[6].svg, opts: ['Botany', 'Ecology', 'Genetics', 'Human Biology'], ans: 2 },
+      { tag: 'Mixed Match', q: 'A marine biologist classifies octopuses and jellyfish as invertebrates. Which branch is this?', svg: modules[1].svg, opts: ['Zoology', 'Botany', 'Genetics', 'Microbiology'], ans: 0 },
+      { tag: 'Mixed Match', q: 'A student compares how ferns make spores while pine trees make cones. Which branch is this?', svg: modules[2].svg, opts: ['Human Biology', 'Ecology', 'Botany', 'Microbiology'], ans: 2 },
+      { tag: 'Mixed Match', q: 'Studying how 206 bones support both male and female human bodies belongs to which branch?', svg: modules[3].svg, opts: ['Human Biology', 'Botany', 'Zoology', 'Ecology'], ans: 0 },
+      { tag: 'Mixed Match', q: 'Bakers rely on yeast (a tiny single-celled fungus) to make bread rise. Which branch studies yeast?', svg: modules[4].svg, opts: ['Zoology', 'Microbiology', 'Human Biology', 'Genetics'], ans: 1 },
+      { tag: 'Mixed Match', q: 'Protecting coral reefs from pollution so fish keep their homes is part of which branch?', svg: modules[5].svg, opts: ['Ecology', 'Genetics', 'Microbiology', 'Human Biology'], ans: 0 },
+      { tag: 'Mixed Match', q: 'Mapping the twisted DNA double helix ladder inside a cell belongs to which branch?', svg: modules[6].svg, opts: ['Botany', 'Zoology', 'Genetics', 'Ecology'], ans: 2 },
+      { tag: 'Mixed Match', q: 'Observing how a bald eagle uses hollow bones and feathers to soar is part of which branch?', svg: modules[1].svg, opts: ['Microbiology', 'Zoology', 'Botany', 'Genetics'], ans: 1 },
+      { tag: 'Mixed Match', q: 'Checking how red blood cells carry oxygen from the lungs to muscles belongs to which branch?', svg: modules[3].svg, opts: ['Human Biology', 'Botany', 'Ecology', 'Genetics'], ans: 0 },
+      { tag: 'Mixed Match', q: 'Testing how mushrooms break down fallen logs to enrich forest soil belongs to which branch?', svg: modules[5].svg, opts: ['Ecology', 'Zoology', 'Human Biology', 'Genetics'], ans: 0 }
+    ];
+
+    // Safe Web Audio API Chimes
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // Safe Web Speech API Narration
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__bbUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    // Confetti Burst Animation
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#10b981', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#fde047'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2,
+          y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    function buildPhotoCardHtml(p) {
+      const safeTitle = p.title.replace(/'/g, "\\'");
+      const safeCaption = p.caption.replace(/'/g, "\\'");
+      const safeUrl = p.url.replace(/'/g, "\\'");
+      const frameClass = 'photo-frame' + (p.tall ? ' tall' : '') + (p.contain ? ' contain' : '');
+      return `<button type="button" class="photo-card" onclick="window.bbOpenLightbox('${safeUrl}', '${safeTitle}', '${safeCaption}', '${p.emoji}')">
+        <div class="${frameClass}">
+          <span class="photo-tag">Real-Life Photo</span>
+          <img src="${p.url}" alt="${p.title}" loading="lazy" onerror="window.bbPhotoError(this, '${p.emoji}', '${safeTitle}')" />
+        </div>
+        <div class="photo-body">
+          <strong>${p.emoji} ${p.title}</strong>
+          <span>${p.caption}</span>
+        </div>
+      </button>`;
+    }
+
+    function renderGallery(m) {
+      const box = document.getElementById('modGallery');
+      let html = `<div class="gallery-header">
+        <div>
+          <span class="level-tag">Open-Domain Photo Gallery</span>
+          <h3 style="margin-top:6px; color:#0f172a; font-size:1.22rem;">Real-Life Photos &amp; Diagrams (Tap any photo to enlarge)</h3>
+        </div>
+      </div>`;
+
+      if (m.photoGroups && m.photoGroups.length > 0) {
+        m.photoGroups.forEach(group => {
+          html += `<div class="gallery-group-title ${group.isInvert ? 'invert' : ''}">${group.heading}</div>`;
+          html += `<div class="photo-grid ${group.twoCol ? 'two-col' : ''}">` +
+            group.items.map(buildPhotoCardHtml).join('') + `</div>`;
+        });
+      } else if (m.photos && m.photos.length > 0) {
+        html += `<div class="photo-grid">` + m.photos.map(buildPhotoCardHtml).join('') + `</div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function renderModulePills() {
+      const box = document.getElementById('modulePills');
+      box.innerHTML = '';
+      modules.forEach((m, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill' + (i === currentModIdx ? ' active' : '');
+        b.textContent = m.pill;
+        b.onclick = () => { currentModIdx = i; renderModule(); beep(520, 0.08); };
+        box.appendChild(b);
+      });
+    }
+
+    function renderModule() {
+      const m = modules[currentModIdx];
+      document.getElementById('modTag').textContent = m.tag;
+      document.getElementById('modTitle').textContent = m.title;
+      document.getElementById('modSvg').innerHTML = m.svg;
+      document.getElementById('modDef').textContent = m.def;
+      document.getElementById('modFact').textContent = m.fact;
+      document.getElementById('modTip').textContent = '💡 ' + m.tip;
+      document.getElementById('modProgress').textContent = (currentModIdx + 1) + ' / ' + modules.length;
+      document.getElementById('modExamples').innerHTML = m.examples.map(e =>
+        `<div class="ex-card"><div class="em">${e.em}</div><strong>${e.name}</strong><span>${e.desc}</span></div>`
+      ).join('');
+
+      renderGallery(m);
+
+      const cta = document.getElementById('modQuizCta');
+      if (m.id !== 'intro' && branchQuizzes[m.id]) {
+        const shortName = m.title.split(':')[0];
+        cta.innerHTML = `<button type="button" class="btn btn-gold" style="width:100%;" onclick="window.bbOpenBranchQuiz('${m.id}')">🧪 Take ${shortName} Quiz (6 Questions)</button>`;
+      } else {
+        cta.innerHTML = '';
+      }
+      renderModulePills();
+    }
+
+    function renderBranchQuizMenu() {
+      const grid = document.getElementById('branchSelectGrid');
+      const branchMeta = [
+        { id: 'zoology', em: '🦁', name: 'Zoology Quiz', desc: 'Vertebrates, invertebrates, mammals, birds & reptiles.' },
+        { id: 'botany', em: '🌿', name: 'Botany Quiz', desc: 'Photosynthesis, chlorophyll, roots, ferns & conifers.' },
+        { id: 'human', em: '🫀', name: 'Human Biology Quiz', desc: 'Male & female body systems, heart, bones & blood.' },
+        { id: 'micro', em: '🦠', name: 'Microbiology Quiz', desc: 'Microscopes, helpful bacteria, yeast & penicillin.' },
+        { id: 'ecology', em: '🌎', name: 'Ecology Quiz', desc: 'Producers, consumers, decomposers & coral reefs.' },
+        { id: 'genetics', em: '🧬', name: 'Genetics Quiz', desc: 'DNA double helix, genes, heredity & traits.' }
+      ];
+      grid.innerHTML = branchMeta.map(b =>
+        `<button type="button" class="branch-card" onclick="window.bbOpenBranchQuiz('${b.id}')">
+          <div class="em">${b.em}</div>
+          <h3>${b.name}</h3>
+          <p>${b.desc}</p>
+          <span class="qcount">6 Questions</span>
+        </button>`
+      ).join('');
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const item = activeQuizList[quizIdx];
+      document.getElementById('quizTag').textContent = (item.tag || 'Quiz') + ` (${quizIdx + 1}/${activeQuizList.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvg').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+      document.getElementById('btnBackBranches').classList.toggle('hidden', quizKind !== 'branch');
+
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (quizAnswered) return;
+          if (i === item.ans) {
+            quizAnswered = true;
+            btn.classList.add('correct');
+            document.getElementById('quizFeedback').textContent = '🎉 Spot on! +1 Gold Coin!';
+            document.getElementById('quizFeedback').style.color = '#059669';
+            addCoin();
+            document.getElementById('btnNextQuiz').classList.remove('hidden');
+          } else {
+            btn.classList.add('wrong');
+            document.getElementById('quizFeedback').textContent = 'Almost! No penalty—try another choice.';
+            document.getElementById('quizFeedback').style.color = '#e11d48';
+            beep(260, 0.14, 'sawtooth');
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    // Globally exposed handlers for reliable mobile/tablet/desktop interaction
+    window.bbStart = function (newMode) {
+      mode = newMode;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (mode === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === mode));
+      document.getElementById('viewLearn').classList.toggle('hidden', mode !== 'learn');
+      document.getElementById('viewBranchQuizMenu').classList.toggle('hidden', mode !== 'branchQuizMenu');
+      document.getElementById('viewQuiz').classList.toggle('hidden', mode !== 'mixed');
+
+      if (mode === 'learn') {
+        renderModule();
+      } else if (mode === 'branchQuizMenu') {
+        renderBranchQuizMenu();
+      } else if (mode === 'mixed') {
+        quizKind = 'mixed';
+        activeQuizList = mixedQuizzes;
+        quizIdx = 0;
+        renderQuizQuestion();
+      }
+      beep(520, 0.08);
+    };
+
+    window.bbOpenBranchQuiz = function (branchId) {
+      const list = branchQuizzes[branchId];
+      if (!list) return;
+      const mod = modules.find(m => m.id === branchId);
+      const label = mod ? mod.title.split(':')[0] + ' Quiz' : 'Branch Quiz';
+      quizKind = 'branch';
+      activeQuizList = list.map(q => ({ ...q, tag: label }));
+      quizIdx = 0;
+      document.getElementById('viewWelcome').classList.add('hidden');
+      document.getElementById('viewGame').classList.remove('hidden');
+      document.getElementById('btnPause').classList.remove('hidden');
+      document.getElementById('btnMenu').classList.remove('hidden');
+      document.getElementById('viewLearn').classList.add('hidden');
+      document.getElementById('viewBranchQuizMenu').classList.add('hidden');
+      document.getElementById('viewQuiz').classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'branchQuizMenu'));
+      renderQuizQuestion();
+      beep(580, 0.08);
+    };
+
+    window.bbOpenLightbox = function (url, title, caption, emoji) {
+      document.getElementById('lbTitle').textContent = `${emoji} ${title}`;
+      document.getElementById('lbCaption').textContent = caption;
+      const wrap = document.getElementById('lbImgWrap');
+      wrap.innerHTML = `<img src="${url}" alt="${title}" onerror="window.bbPhotoError(this, '${emoji}', '${title.replace(/'/g, "\\'")}')" />`;
+      document.getElementById('lightboxModal').classList.add('open');
+      beep(540, 0.07);
+    };
+
+    window.bbCloseLightbox = function () {
+      document.getElementById('lightboxModal').classList.remove('open');
+    };
+
+    window.bbStepModule = function (dir) {
+      currentModIdx = (currentModIdx + dir + modules.length) % modules.length;
+      renderModule();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.bbReplay = function () {
+      const box = document.getElementById('modSvg');
+      const html = box.innerHTML;
+      box.innerHTML = '';
+      requestAnimationFrame(() => { box.innerHTML = html; });
+      beep(640, 0.08);
+    };
+
+    window.bbSpeakModule = function () {
+      const m = modules[currentModIdx];
+      speak(`${m.title}. ${m.def} ${m.fact}`);
+    };
+
+    window.bbSpeakQuiz = function () {
+      const item = activeQuizList[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.bbNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuizList.length;
+      renderQuizQuestion();
+      beep(540, 0.08);
+    };
+
+    window.bbToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.bbPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved gold coin display on load
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

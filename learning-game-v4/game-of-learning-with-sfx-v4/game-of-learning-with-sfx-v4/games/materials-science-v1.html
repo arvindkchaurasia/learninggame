@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>materials-science-v1 | Interactive Materials Science Lab</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-deep: #0b1120;
+      --bg-slate: #1e293b;
+      --bg-titanium: #334155;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --copper: #d97706;
+      --copper-light: #f59e0b;
+      --copper-dark: #92400e;
+      --titanium: #64748b;
+      --steel: #0284c7;
+      --steel-dark: #0369a1;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --rose: #e11d48;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at top left, #475569 0%, var(--bg-slate) 44%, var(--bg-deep) 100%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Blueprint Stars / Metallic Sparkles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 16%, rgba(251, 191, 36, 0.65), transparent),
+        radial-gradient(2.5px 2.5px at 78% 12%, rgba(56, 189, 248, 0.55), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(226, 232, 240, 0.55), transparent),
+        radial-gradient(3px 3px at 88% 56%, rgba(245, 158, 11, 0.5), transparent),
+        radial-gradient(2px 2px at 24% 82%, rgba(148, 163, 184, 0.6), transparent),
+        radial-gradient(1.5px 1.5px at 62% 34%, rgba(255, 255, 255, 0.55), transparent);
+      animation: twinkle 6.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(51, 65, 85, 0.72));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(203, 213, 225, 0.28);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .age-tag {
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= TOUCH-SAFE 3D BUTTONS ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-copper { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 0 var(--copper-dark); }
+    .btn-steel { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 4px 0 var(--steel-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 4px 0 var(--indigo-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #e0f2fe; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      border: 3px solid #cbd5e1;
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    /* ================= DEFINITION BANNER ================= */
+    .ms-intro-banner {
+      background: linear-gradient(135deg, #f1f5f9 0%, #fef3c7 100%);
+      border: 2px solid #d97706;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.14);
+    }
+
+    .ms-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: #f59e0b;
+    }
+
+    .ms-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #334155, #d97706);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .ms-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #d97706;
+      background: #fffbeb;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #e2e8f0; color: #1e293b; }
+    .diff-2 { background: #fef3c7; color: #92400e; }
+    .diff-3 { background: #e0f2fe; color: #075985; }
+    .diff-4 { background: #e0e7ff; color: #3730a3; }
+    .diff-5 { background: #d1fae5; color: #065f46; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+      border: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 2px solid #94a3b8;
+      border-radius: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ================= GLOSSARY PANEL ================= */
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #92400e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .formula-box {
+      background: #fef3c7;
+      border-left: 5px solid #d97706;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #0c4a6e;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= 4 REAL-WORLD EXAMPLE CARDS ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #d97706; background: #fffbeb; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= EDUCATIONAL SVG ANIMATIONS ================= */
+    .anim-on .flow-dash {
+      stroke-dasharray: 8 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+
+    .anim-on .glow-soft { animation: glowSoft 2.3s ease-in-out infinite; }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .anim-on .flex-beam {
+      transform-origin: 160px 104px;
+      animation: beamFlex 2.4s ease-in-out infinite;
+    }
+    @keyframes beamFlex {
+      0%, 100% { transform: scaleY(1) translateY(0px); }
+      50% { transform: scaleY(1.12) translateY(4px); }
+    }
+
+    .anim-on .electron-zip {
+      stroke-dasharray: 6 10;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    .anim-on .levitate {
+      animation: hoverY 2.4s ease-in-out infinite;
+    }
+    @keyframes hoverY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .anim-on .spin-slow {
+      transform-origin: 160px 104px;
+      animation: spinSlow 12s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-on .drop-bead {
+      animation: beadRoll 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes beadRoll {
+      from { transform: translateX(-28px); }
+      to { transform: translateX(28px); }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #0f172a; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.92;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>⚙️</span>
+        <span class="badge">materials-science-v1</span>
+        <span class="age-tag">Ages 10–14+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.msToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.msPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.msStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Interactive Materials Science Lab!</h1>
+      <p>Discover what makes steel strong, glass transparent, carbon fiber ultra-light, and silicon microchips smart! Every concept pairs an <strong>animated SVG textbook plate</strong> with a <strong>Glossary &amp; Terms Shown</strong> panel, key rules, real-world photo links, and voice narration.</p>
+
+      <div class="ms-intro-banner">
+        <strong class="banner-label">🧱 What is Materials Science?</strong>
+        <p><strong>Materials Science</strong> is the study of the <strong>Structure, Properties, Processing, and Performance</strong> of solid matter (the <em>Materials Tetrahedron</em>)—helping engineers design everything from bridges and smartphone screens to artificial heart valves and spacecraft heat shields.</p>
+      </div>
+
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.msStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">🧱</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Materials Tetrahedron, Metals &amp; Alloys, Ceramics &amp; Glass, and Polymers &amp; Plastics.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.msStart('stage2')">
+          <span class="diff diff-2">Simple–Int.</span>
+          <div class="icon">🧪</div>
+          <h3>Stage 2: Properties</h3>
+          <p>Strength &amp; Hardness, Elasticity vs. Plasticity, Conductivity, and Corrosion.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.msStart('stage3')">
+          <span class="diff diff-3">Int.–Complex</span>
+          <div class="icon">🧵</div>
+          <h3>Stage 3: Composites</h3>
+          <p>Composites, Crystals &amp; Grains, Biomaterials, and Sustainable Recycling.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.msStart('stage4')">
+          <span class="diff diff-4">Complex</span>
+          <div class="icon">🚀</div>
+          <h3>Stage 4: Future Tech</h3>
+          <p>Semiconductors, Superconductors, Smart Alloys, and Aerospace Shields.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.msStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Quiz Lab (20)</h3>
+          <p>Filter by stage or play All Mixed Challenges to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Materials Science Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.msStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.msStart('stage2')">2: Properties</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.msStart('stage3')">3: Composites</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.msStart('stage4')">4: Future Tech</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.msStart('stage5')">5: Quiz Lab (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1MsBanner" class="ms-intro-banner on-dark hidden">
+          <strong class="banner-label">🧱 What is Materials Science?</strong>
+          <p><strong>Materials Science</strong> studies how the atomic <strong>Structure</strong>, <strong>Properties</strong>, <strong>Processing</strong>, and real-world <strong>Performance</strong> of matter connect together.</p>
+        </div>
+
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Card: Animated SVG Plate + Controls + Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">The Materials Tetrahedron</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-copper" onclick="window.msReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-steel" onclick="window.msSpeakCurrent()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Definition, Key Principle, 4 Real-World Cards, Look Around You Tip -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptRule"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-World Examples</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.msStep(-1)">⬅ Previous</button>
+          <span style="color:#fef3c7; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-copper" onclick="window.msStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Materials Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.msSetQuizFilter('all')">All Mixed (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.msSetQuizFilter('stage1')">Stage 1 (5)</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.msSetQuizFilter('stage2')">Stage 2 (5)</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.msSetQuizFilter('stage3')">Stage 3 (5)</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.msSetQuizFilter('stage4')">Stage 4 (5)</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Materials Quiz</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-steel" onclick="window.msSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.msNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready scientific SVG plates with zero external image dependencies. Tap <strong>Search Real Photo ↗</strong> on any example card to browse Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-copper" onclick="window.msPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.msPause(false); window.msStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'materials-science-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED SCIENTIFIC SVG PLATES =================
+    const SVGS = {
+      tetrahedron: `<svg viewBox="0 0 320 205" aria-label="The Materials Science Tetrahedron">
+        <polygon points="160,26 62,164 258,164" fill="rgba(245,158,11,0.12)" stroke="#334155" stroke-width="3"/>
+        <line class="flow-dash" x1="160" y1="26" x2="160" y2="112" stroke="#d97706" stroke-width="2.5"/>
+        <line class="flow-dash" x1="62" y1="164" x2="160" y2="112" stroke="#0284c7" stroke-width="2.5"/>
+        <line class="flow-dash" x1="258" y1="164" x2="160" y2="112" stroke="#10b981" stroke-width="2.5"/>
+        <circle cx="160" cy="26" r="18" fill="#d97706"/><text x="160" y="30" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">STRUCT</text>
+        <circle cx="62" cy="164" r="20" fill="#0284c7"/><text x="62" y="168" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">PROPS</text>
+        <circle cx="258" cy="164" r="20" fill="#10b981"/><text x="258" y="168" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">PROC</text>
+        <circle class="glow-soft" cx="160" cy="112" r="24" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+        <text x="160" y="116" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fef3c7">PERFORM</text>
+      </svg>`,
+
+      metalLattice: `<svg viewBox="0 0 320 205" aria-label="Metal crystal lattice with free electrons">
+        <g stroke="#64748b" stroke-width="2">
+          <line x1="70" y1="54" x2="250" y2="54"/><line x1="70" y1="104" x2="250" y2="104"/><line x1="70" y1="154" x2="250" y2="154"/>
+          <line x1="70" y1="54" x2="70" y2="154"/><line x1="130" y1="54" x2="130" y2="154"/><line x1="190" y1="54" x2="190" y2="154"/><line x1="250" y1="54" x2="250" y2="154"/>
+        </g>
+        <g fill="#475569" stroke="#cbd5e1" stroke-width="2">
+          <circle cx="70" cy="54" r="14"/><circle cx="130" cy="54" r="14"/><circle cx="190" cy="54" r="14"/><circle cx="250" cy="54" r="14"/>
+          <circle cx="70" cy="104" r="14"/><circle cx="130" cy="104" r="14"/><circle cx="190" cy="104" r="14"/><circle cx="250" cy="104" r="14"/>
+          <circle cx="70" cy="154" r="14"/><circle cx="130" cy="154" r="14"/><circle cx="190" cy="154" r="14"/><circle cx="250" cy="154" r="14"/>
+        </g>
+        <path class="electron-zip" d="M40 78 Q160 66 280 82 M40 130 Q160 144 280 126" fill="none" stroke="#f59e0b" stroke-width="3.5"/>
+        <text x="160" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">Metal Ions (+) in a "Sea of Electrons (−)"</text>
+        <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Alloy Example: Iron + Carbon = Steel</text>
+      </svg>`,
+
+      ceramics: `<svg viewBox="0 0 320 205" aria-label="Crystalline ceramic vs amorphous glass">
+        <rect x="14" y="26" width="138" height="156" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <rect x="168" y="26" width="138" height="156" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="83" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">CRYSTALLINE CERAMIC</text>
+        <text x="237" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">AMORPHOUS GLASS</text>
+        <g fill="#d97706">
+          <circle cx="52" cy="84" r="8"/><circle cx="83" cy="84" r="8"/><circle cx="114" cy="84" r="8"/>
+          <circle cx="52" cy="114" r="8"/><circle cx="83" cy="114" r="8"/><circle cx="114" cy="114" r="8"/>
+          <circle cx="52" cy="144" r="8"/><circle cx="83" cy="144" r="8"/><circle cx="114" cy="144" r="8"/>
+        </g>
+        <g fill="#0284c7">
+          <circle cx="200" cy="82" r="8"/><circle cx="242" cy="76" r="8"/><circle cx="274" cy="96" r="8"/>
+          <circle cx="218" cy="112" r="8"/><circle cx="256" cy="126" r="8"/><circle cx="198" cy="142" r="8"/>
+          <circle cx="236" cy="150" r="8"/><circle cx="278" cy="142" r="8"/>
+        </g>
+        <text x="83" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Ordered Rigid Lattice</text>
+        <text x="237" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Random Transparent Network</text>
+      </svg>`,
+
+      polymer: `<svg viewBox="0 0 320 205" aria-label="Thermoplastic vs thermoset polymer chains">
+        <text x="160" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">Long Monomer Chains (Polymers)</text>
+        <path class="flow-dash" d="M36 74 Q88 50 140 74 T244 74 T290 70" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+        <path class="flow-dash" d="M36 112 Q88 88 140 112 T244 112 T290 108" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+        <g stroke="#d97706" stroke-width="4">
+          <line x1="94" y1="138" x2="94" y2="168"/><line x1="164" y1="138" x2="164" y2="168"/><line x1="234" y1="138" x2="234" y2="168"/>
+        </g>
+        <line x1="36" y1="138" x2="284" y2="138" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+        <line x1="36" y1="168" x2="284" y2="168" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+        <text x="160" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Thermoplastic (Slides &amp; Melts → Recyclable)</text>
+        <text x="160" y="192" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Thermoset (Cross-Linked → Heat-Fixed)</text>
+      </svg>`,
+
+      stressCurve: `<svg viewBox="0 0 320 205" aria-label="Stress vs strain graph and Mohs scale">
+        <line x1="44" y1="166" x2="294" y2="166" stroke="#1e293b" stroke-width="3"/>
+        <line x1="44" y1="166" x2="44" y2="30" stroke="#1e293b" stroke-width="3"/>
+        <path class="glow-soft" d="M44 166 L112 72 Q178 46 254 88" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="112" cy="72" r="7" fill="#0284c7"/>
+        <circle cx="254" cy="88" r="7" fill="#e11d48"/>
+        <text x="168" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">Strain (Stretch %)</text>
+        <text x="20" y="96" transform="rotate(-90 20 96)" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">Stress</text>
+        <text x="118" y="56" font-size="9.5" font-weight="800" fill="#0369a1">Yield Point</text>
+        <text x="218" y="110" font-size="9.5" font-weight="800" fill="#be123c">Fracture</text>
+      </svg>`,
+
+      elasticity: `<svg viewBox="0 0 320 205" aria-label="Bending beam showing elastic vs plastic">
+        <rect x="28" y="138" width="24" height="36" fill="#475569"/>
+        <rect x="268" y="138" width="24" height="36" fill="#475569"/>
+        <g class="flex-beam">
+          <path d="M28 118 Q160 156 292 118" fill="none" stroke="#0284c7" stroke-width="14" stroke-linecap="round"/>
+        </g>
+        <line x1="160" y1="36" x2="160" y2="104" stroke="#d97706" stroke-width="6"/>
+        <polygon points="160,114 148,96 172,96" fill="#d97706"/>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Applied Load (Force)</text>
+        <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Elastic = Springs Back · Plastic = Stays Bent</text>
+      </svg>`,
+
+      conductivity: `<svg viewBox="0 0 320 205" aria-label="Conductor, semiconductor, insulator comparison">
+        <rect x="16" y="42" width="88" height="122" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <rect x="116" y="42" width="88" height="122" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <rect x="216" y="42" width="88" height="122" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/>
+        <line class="electron-zip" x1="28" y1="104" x2="92" y2="104" stroke="#d97706" stroke-width="5"/>
+        <line class="flow-dash" x1="128" y1="104" x2="192" y2="104" stroke="#0284c7" stroke-width="3.5"/>
+        <line x1="234" y1="88" x2="286" y2="120" stroke="#e11d48" stroke-width="4"/>
+        <line x1="286" y1="88" x2="234" y2="120" stroke="#e11d48" stroke-width="4"/>
+        <text x="60" y="66" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">CONDUCTOR</text>
+        <text x="160" y="66" text-anchor="middle" font-size="9" font-weight="800" fill="#075985">SEMICONDUCTOR</text>
+        <text x="260" y="66" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">INSULATOR</text>
+        <text x="60" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="#78350f">Copper (Cu)</text>
+        <text x="160" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">Silicon (Si)</text>
+        <text x="260" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Rubber / Glass</text>
+      </svg>`,
+
+      corrosion: `<svg viewBox="0 0 320 205" aria-label="Iron rusting vs galvanized protection">
+        <rect x="28" y="88" width="114" height="58" rx="8" fill="#64748b" stroke="#334155" stroke-width="2"/>
+        <rect x="28" y="82" width="114" height="14" rx="4" fill="#b45309"/>
+        <text x="85" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">O₂ + H₂O → Rust</text>
+        <text x="85" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">Unprotected Iron</text>
+        <rect x="178" y="88" width="114" height="58" rx="8" fill="#64748b" stroke="#334155" stroke-width="2"/>
+        <rect class="glow-soft" x="178" y="78" width="114" height="12" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="235" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">Zinc Shield (Zn)</text>
+        <text x="235" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#065f46">Galvanized Steel</text>
+      </svg>`,
+
+      composite: `<svg viewBox="0 0 320 205" aria-label="Carbon fiber woven composite layers">
+        <rect x="44" y="34" width="232" height="136" rx="14" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+        <g fill="#475569">
+          <rect x="64" y="54" width="44" height="26" rx="4"/><rect x="138" y="54" width="44" height="26" rx="4"/><rect x="212" y="54" width="44" height="26" rx="4"/>
+          <rect x="100" y="88" width="44" height="26" rx="4"/><rect x="174" y="88" width="44" height="26" rx="4"/>
+          <rect x="64" y="122" width="44" height="26" rx="4"/><rect x="138" y="122" width="44" height="26" rx="4"/><rect x="212" y="122" width="44" height="26" rx="4"/>
+        </g>
+        <rect class="glow-soft" x="44" y="34" width="232" height="136" rx="14" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="10 6"/>
+        <text x="160" y="192" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">Woven Carbon Fibers + Epoxy Resin Matrix</text>
+      </svg>`,
+
+      grains: `<svg viewBox="0 0 320 205" aria-label="Metal grains and grain boundaries">
+        <rect x="40" y="28" width="240" height="146" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+        <polygon points="40,28 148,28 124,96 40,86" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="148,28 280,28 280,102 192,110 124,96" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="40,86 124,96 150,174 40,174" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="124,96 192,110 280,102 280,174 150,174" fill="#f59e0b" opacity="0.55" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="160" y="194" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">Smaller Grains = Harder &amp; Stronger Metal</text>
+      </svg>`,
+
+      bio: `<svg viewBox="0 0 320 205" aria-label="Lotus leaf hydrophobic effect">
+        <path d="M36 142 Q160 126 284 142" fill="none" stroke="#059669" stroke-width="10" stroke-linecap="round"/>
+        <g fill="#059669">
+          <rect x="64" y="124" width="12" height="14" rx="4"/><rect x="108" y="120" width="12" height="14" rx="4"/>
+          <rect x="152" y="118" width="12" height="14" rx="4"/><rect x="196" y="120" width="12" height="14" rx="4"/>
+          <rect x="240" y="124" width="12" height="14" rx="4"/>
+        </g>
+        <g class="drop-bead">
+          <circle cx="160" cy="88" r="28" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+          <circle cx="150" cy="78" r="7" fill="#bae6fd"/>
+        </g>
+        <text x="160" y="182" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">Nano-Bumps Repel Water (Lotus Effect)</text>
+      </svg>`,
+
+      recycle: `<svg viewBox="0 0 320 205" aria-label="Circular aluminum recycling lifecycle">
+        <g class="spin-slow">
+          <circle cx="160" cy="102" r="68" fill="none" stroke="#10b981" stroke-width="5" stroke-dasharray="14 10"/>
+        </g>
+        <rect x="116" y="14" width="88" height="32" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <text x="160" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">1. Collect</text>
+        <rect x="216" y="88" width="90" height="32" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="261" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">2. Melt (5% E)</text>
+        <rect x="116" y="160" width="88" height="32" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="160" y="180" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">3. Remold</text>
+        <rect x="14" y="88" width="90" height="32" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+        <text x="59" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">4. Reuse</text>
+      </svg>`,
+
+      semiconductor: `<svg viewBox="0 0 320 205" aria-label="Silicon microchip layered wafer">
+        <rect x="40" y="132" width="240" height="32" rx="6" fill="#475569"/>
+        <rect x="40" y="96" width="240" height="36" rx="6" fill="#0284c7"/>
+        <rect x="74" y="64" width="64" height="32" rx="4" fill="#f59e0b"/>
+        <rect x="182" y="64" width="64" height="32" rx="4" fill="#10b981"/>
+        <rect class="glow-soft" x="122" y="38" width="76" height="22" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+        <g font-size="10" font-weight="800" fill="#fff">
+          <text x="160" y="152" text-anchor="middle">Silicon Substrate (Si)</text>
+          <text x="160" y="118" text-anchor="middle">P-Type / N-Type Doped Layer</text>
+          <text x="106" y="84" text-anchor="middle">Source</text>
+          <text x="214" y="84" text-anchor="middle">Drain</text>
+        </g>
+        <text x="160" y="53" text-anchor="middle" font-size="9.5" font-weight="900" fill="#78350f">Gate (Switch)</text>
+      </svg>`,
+
+      superconductor: `<svg viewBox="0 0 320 205" aria-label="Levitating magnet above superconductor">
+        <rect x="64" y="134" width="192" height="34" rx="8" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+        <text x="160" y="156" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">SUPERCONDUCTOR (R = 0 Ω)</text>
+        <g class="levitate">
+          <rect x="114" y="56" width="46" height="36" rx="6" fill="#ef4444"/>
+          <rect x="160" y="56" width="46" height="36" rx="6" fill="#3b82f6"/>
+          <text x="137" y="79" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">N</text>
+          <text x="183" y="79" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">S</text>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">Magnetic Levitation (Meissner Effect)</text>
+      </svg>`,
+
+      smart: `<svg viewBox="0 0 320 205" aria-label="Shape-memory Nitinol alloy recovery">
+        <path d="M40 132 Q86 82 132 132" fill="none" stroke="#64748b" stroke-width="10" stroke-linecap="round"/>
+        <text x="86" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">Bent (Cool)</text>
+        <line class="flow-dash" x1="144" y1="112" x2="184" y2="112" stroke="#d97706" stroke-width="4"/>
+        <text x="164" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">🔥 Heat</text>
+        <line x1="196" y1="118" x2="284" y2="118" stroke="#10b981" stroke-width="10" stroke-linecap="round"/>
+        <text x="240" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#065f46">Original Shape!</text>
+      </svg>`,
+
+      aerospace: `<svg viewBox="0 0 320 205" aria-label="Spacecraft heat shield enduring atmospheric reentry">
+        <path d="M180 42 Q266 102 180 162 L180 42 Z" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+        <path class="glow-soft" d="M174 36 Q282 102 174 168" fill="none" stroke="#f97316" stroke-width="12" stroke-linecap="round"/>
+        <line class="flow-dash" x1="28" y1="74" x2="146" y2="74" stroke="#f59e0b" stroke-width="4"/>
+        <line class="flow-dash" x1="28" y1="104" x2="152" y2="104" stroke="#ef4444" stroke-width="4"/>
+        <line class="flow-dash" x1="28" y1="134" x2="146" y2="134" stroke="#f59e0b" stroke-width="4"/>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">Carbon-Carbon Heat Shield (1,600 °C+)</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES (16 CONCEPTS) =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'What is Materials Science?', svg: SVGS.tetrahedron,
+          caption: 'The Materials Science Tetrahedron: 4 Connected Pillars',
+          def: 'Materials science studies how the microscopic structure of matter shapes its properties, how processing changes it, and how it performs in real machines and structures.',
+          rule: 'Tetrahedron: Structure ↔ Properties ↔ Processing ↔ Performance',
+          tip: 'Look around you: a glass window, aluminum soda can, and rubber shoe sole each solve a different engineering job!',
+          glossary: [
+            { term: 'STRUCT', def: 'How atoms and crystals are arranged inside a material.' },
+            { term: 'PROPS', def: 'Traits like strength, conductivity, hardness, or color.' },
+            { term: 'PROC', def: 'How it is shaped—melting, forging, casting, or 3D printing.' },
+            { term: 'PERFORM', def: 'How well it works in a real bridge, phone, or rocket.' }
+          ],
+          apps: [
+            { em: '🌉', t: 'Suspension Bridges', d: 'Steel cables combine high tensile strength & flexibility.', q: 'Steel suspension bridge' },
+            { em: '📱', t: 'Smartphones', d: 'Pack glass, silicon, lithium & rare alloys in one hand.', q: 'Smartphone internal components' },
+            { em: '👟', t: 'Running Shoes', d: 'Foam polymers absorb shock while rubber grips pavement.', q: 'Running shoe foam sole' },
+            { em: '🛰️', t: 'Spacecraft', d: 'Engineered alloys survive vacuum and extreme temperatures.', q: 'Spacecraft thermal shield' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Metals & Alloys', svg: SVGS.metalLattice,
+          caption: 'Positive Metal Ions Surrounded by Free-Moving Electrons',
+          def: 'Metals have atoms packed in neat crystal lattices with free-moving electrons. Alloys mix two or more elements (like iron + carbon for steel) to make them stronger.',
+          rule: 'Free Electrons = High Electrical & Thermal Conductivity + Metallic Shine',
+          tip: 'Pure gold is soft and bends easily, so jewelers mix it with copper or silver to make stronger gold alloys!',
+          glossary: [
+            { term: 'Lattice', def: 'Neat repeating 3D grid of metal atoms.' },
+            { term: 'Sea of e−', def: 'Free electrons flowing easily to carry heat & electricity.' },
+            { term: 'Alloy', def: 'A metal mixed with other elements (e.g., Bronze, Steel).' },
+            { term: 'Ductile', def: 'Can be stretched into thin wires without snapping.' }
+          ],
+          apps: [
+            { em: '🏗️', t: 'Structural Steel', d: 'Iron + carbon alloy forming skyscrapers & rails.', q: 'Steel I-beam construction' },
+            { em: '🔌', t: 'Copper Wiring', d: 'Carries electricity safely through homes & schools.', q: 'Copper electrical wire' },
+            { em: '🔔', t: 'Bronze Bells', d: 'Copper + tin alloy used since ancient civilizations.', q: 'Bronze metal alloy' },
+            { em: '✈️', t: 'Aluminum Frames', d: 'Lightweight, strong metal for aircraft wings.', q: 'Aluminum aircraft fuselage' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Ceramics & Glass', svg: SVGS.ceramics,
+          caption: 'Ordered Crystalline Ceramic vs. Random Amorphous Glass',
+          def: 'Ceramics and glass are hard, heat-resistant, and good insulators—but brittle when dropped. Ceramics have ordered crystal grids, while glass has a random (amorphous) structure.',
+          rule: 'Crystalline = Repeating Order | Amorphous (Glass) = Frozen Liquid Disorder',
+          tip: 'Ceramic coffee mugs stay sturdy in hot ovens because they handle very high temperatures without melting!',
+          glossary: [
+            { term: 'Crystalline', def: 'Atoms locked in a neat repeating geometric grid.' },
+            { term: 'Amorphous', def: 'Atoms frozen in random positions (no crystal pattern).' },
+            { term: 'Brittle', def: 'Hard to scratch, but shatters suddenly under sharp impact.' },
+            { term: 'Insulator', def: 'Blocks electricity and slows heat transfer.' }
+          ],
+          apps: [
+            { em: '🪟', t: 'Window Glass', d: 'Amorphous silica lets visible light pass cleanly.', q: 'Clear architectural glass' },
+            { em: '🏺', t: 'Pottery & Porcelain', d: 'Fired clay ceramics resist heat & moisture.', q: 'Ceramic pottery kiln' },
+            { em: '🚀', t: 'Thermal Tiles', d: 'Shuttle tiles protect astronauts during hot reentry.', q: 'Space shuttle ceramic tile' },
+            { em: '🦷', t: 'Dental Crowns', d: 'Strong, tooth-colored ceramic replacements.', q: 'Porcelain dental crown' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Polymers & Plastics', svg: SVGS.polymer,
+          caption: 'Thermoplastic Sliding Chains vs. Cross-Linked Thermosets',
+          def: 'Polymers are giant molecules built from repeating small units (monomers). Thermoplastics soften when heated and can be recycled; thermosets are cross-linked and stay firm.',
+          rule: 'Many Monomers Linked → Long Flexible Polymer Chain',
+          tip: 'Not all polymers are synthetic—rubber, wool, wood cellulose, and even your own DNA are natural polymers!',
+          glossary: [
+            { term: 'Monomer', def: 'A single small molecule link that repeats in a chain.' },
+            { term: 'Polymer', def: 'Long chain of hundreds or thousands of linked monomers.' },
+            { term: 'Thermoplastic', def: 'Softens on heating so it can be reshaped & recycled.' },
+            { term: 'Cross-Link', def: 'Chemical bridges locking thermoset chains permanently.' }
+          ],
+          apps: [
+            { em: '🧴', t: 'PET Bottles', d: 'Recyclable thermoplastic molded into clear containers.', q: 'PET plastic bottle' },
+            { em: '🏀', t: 'Rubber Tires', d: 'Cross-linked elastic polymer grips wet roads.', q: 'Rubber car tire tread' },
+            { em: '🧗', t: 'Nylon Ropes', d: 'Strong synthetic fibers built for climbing safety.', q: 'Nylon climbing rope' },
+            { em: '🌳', t: 'Wood Cellulose', d: 'Natural polymer giving trees tall rigid trunks.', q: 'Wood cellulose fiber' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Properties', title: 'Strength, Hardness & Toughness', svg: SVGS.stressCurve,
+          caption: 'Stress–Strain Curve Showing Yield Point & Fracture',
+          def: 'Strength resists breaking under a pull. Hardness resists scratching (Mohs scale 1–10). Toughness measures how much energy a material absorbs before shattering.',
+          rule: 'Mohs Scale: Talc (1 = Softest) → Quartz (7) → Diamond (10 = Hardest)',
+          tip: 'Glass is very hard (tough to scratch), yet NOT very tough because a dropped glass shatters easily!',
+          glossary: [
+            { term: 'Stress', def: 'Force applied per unit area pushing or pulling a material.' },
+            { term: 'Strain', def: 'How much the material stretches or compresses (%).' },
+            { term: 'Yield Point', def: 'Limit where bending switches from temporary to permanent.' },
+            { term: 'Fracture', def: 'Point where the material snaps or cracks completely.' }
+          ],
+          apps: [
+            { em: '💎', t: 'Diamond Drill Bits', d: 'Mohs 10 hardness cuts right through solid rock.', q: 'Diamond industrial drill bit' },
+            { em: '🛡️', t: 'Safety Glass', d: 'Laminated layers boost toughness against shattering.', q: 'Tempered safety glass' },
+            { em: '🏗️', t: 'Crane Cables', d: 'High tensile strength lifts massive steel beams.', q: 'Steel wire rope cable' },
+            { em: '🪖', t: 'Bike Helmets', d: 'Tough foam crushes slowly to protect your head.', q: 'Bicycle safety helmet' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Properties', title: 'Elasticity vs. Plasticity', svg: SVGS.elasticity,
+          caption: 'Beam Bending Under Load: Temporary Flex vs. Permanent Bend',
+          def: 'Elastic deformation is temporary—like a rubber band snapping back. Plastic deformation is permanent—like bending a paperclip until it stays curved.',
+          rule: 'Below Yield Point → Elastic | Above Yield Point → Plastic (Permanent)',
+          tip: 'Engineers design bridges and airplane wings to stay strictly inside the elastic zone during everyday use!',
+          glossary: [
+            { term: 'Applied Load', def: 'External force pushing downward on the beam.' },
+            { term: 'Elastic', def: 'Material returns completely to its original shape.' },
+            { term: 'Plastic', def: 'Permanent shape change after the load is removed.' },
+            { term: 'Springback', def: 'Stored elastic energy popping the beam back straight.' }
+          ],
+          apps: [
+            { em: '🛏️', t: 'Coil Springs', d: 'Steel springs flex elastically millions of times.', q: 'Steel coil spring' },
+            { em: '📎', t: 'Paperclips', d: 'Bent past yield point to stay permanently shaped.', q: 'Metal paperclip' },
+            { em: '🤸', t: 'Trampolines', d: 'Stretch elastically to launch jumpers upward.', q: 'Trampoline elastic mat' },
+            { em: '🪙', t: 'Stamped Coins', d: 'High pressure plastically presses faces onto metal.', q: 'Metal coin minting' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Properties', title: 'Thermal & Electrical Conductivity', svg: SVGS.conductivity,
+          caption: 'Comparing Electron Flow in Conductors, Semiconductors & Insulators',
+          def: 'Conductors let heat and electricity flow easily (copper, aluminum). Insulators block flow (rubber, glass). Semiconductors sit right in between—so we can switch them on and off!',
+          rule: 'Conductors (Flow Fast) · Semiconductors (Switchable) · Insulators (Block Flow)',
+          tip: 'Look at a phone charger cable: copper inside conducts electricity, while polymer plastic outside insulates your fingers!',
+          glossary: [
+            { term: 'Conductor', def: 'Free electrons allow rapid heat & electric flow (Cu, Al).' },
+            { term: 'Semiconductor', def: 'Conductivity can be tuned on/off electronically (Si).' },
+            { term: 'Insulator', def: 'Tightly bound electrons block current flow (Rubber).' },
+            { term: 'Copper (Cu)', def: 'Favorite metal for wires due to low resistance.' }
+          ],
+          apps: [
+            { em: '🍳', t: 'Copper Pans', d: 'High thermal conductivity heats food evenly.', q: 'Copper cooking pan' },
+            { em: '🧤', t: 'Silicone Oven Mitts', d: 'Thermal insulator protects hands from burns.', q: 'Silicone oven mitt' },
+            { em: '💻', t: 'Silicon Wafers', d: 'Control billions of tiny electronic switches.', q: 'Silicon semiconductor wafer' },
+            { em: '⚡', t: 'Power Lines', d: 'Aluminum cables with ceramic pole insulators.', q: 'Ceramic power line insulator' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Properties', title: 'Corrosion & Protection', svg: SVGS.corrosion,
+          caption: 'Unprotected Rusting Iron vs. Zinc-Galvanized Steel Shield',
+          def: 'Corrosion is a chemical reaction (oxidation) that slowly weakens metals when exposed to oxygen and moisture. Coatings, zinc galvanizing, and stainless steel prevent rust.',
+          rule: 'Iron (Fe) + Oxygen (O₂) + Water (H₂O) → Flaky Red Rust (Fe₂O₃)',
+          tip: 'Stainless steel mixes chromium into iron so an invisible self-protecting oxide layer seals out rust!',
+          glossary: [
+            { term: 'Oxidation', def: 'Chemical reaction where oxygen combines with metal.' },
+            { term: 'Rust', def: 'Weak, flaky iron oxide that eats away iron structures.' },
+            { term: 'Zinc Shield', def: 'Thin zinc layer that sacrifices itself to protect steel.' },
+            { term: 'Galvanized', def: 'Steel coated in zinc for long outdoor weather life.' }
+          ],
+          apps: [
+            { em: '🚰', t: 'Galvanized Pipes', d: 'Zinc coating prevents outdoor rust for decades.', q: 'Galvanized steel fence' },
+            { em: '🍴', t: 'Stainless Steel', d: 'Chromium alloy keeps forks shiny and rust-free.', q: 'Stainless steel cutlery' },
+            { em: '🚢', t: 'Ship Hulls', d: 'Protective marine paints block salty ocean water.', q: 'Ship hull anti corrosion paint' },
+            { em: '🗽', t: 'Copper Patina', d: 'Green oxide layer protects the Statue of Liberty.', q: 'Statue of Liberty green patina' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Composites', title: 'Composite Materials', svg: SVGS.composite,
+          caption: 'Woven Carbon Fibers Embedded Inside a Polymer Resin Matrix',
+          def: 'Composites combine two or more different materials to create a "super-material" stronger or lighter than either part alone—pairing stiff fibers with a tough binder matrix.',
+          rule: 'Composite = Strong Reinforcement (Fibers) + Protective Matrix (Resin)',
+          tip: 'Even concrete with steel rebar inside is a composite: concrete resists crushing, and steel resists pulling!',
+          glossary: [
+            { term: 'Fiber', def: 'Thin, super-strong strands carrying the main load.' },
+            { term: 'Matrix', def: 'Resin or cement holding fibers together & protecting them.' },
+            { term: 'Carbon Fiber', def: 'Ultra-light, ultra-stiff woven carbon strands.' },
+            { term: 'Rebar', def: 'Steel rods embedded inside concrete for strength.' }
+          ],
+          apps: [
+            { em: '🚲', t: 'Racing Bikes', d: 'Carbon fiber frames weigh half as much as steel.', q: 'Carbon fiber bicycle frame' },
+            { em: '🚤', t: 'Fiberglass Boats', d: 'Glass fibers in resin resist water & impact.', q: 'Fiberglass boat hull' },
+            { em: '🏢', t: 'Reinforced Concrete', d: 'Steel rebar + concrete builds earthquake-safe towers.', q: 'Reinforced concrete rebar' },
+            { em: '🎾', t: 'Tennis Rackets', d: 'Light stiff composite swings faster & hits harder.', q: 'Carbon fiber tennis racket' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Composites', title: 'Crystals, Grains & Heat Treatment', svg: SVGS.grains,
+          caption: 'Microscopic Crystal Grains Separated by Grain Boundaries',
+          def: 'Real metals are made of millions of tiny crystal "grains." Rapid cooling (quenching) creates smaller, harder grains; gentle reheating (tempering/annealing) restores toughness.',
+          rule: 'Smaller Grains = More Grain Boundaries = Harder, Stronger Metal',
+          tip: 'Blacksmiths have used quenching and tempering for centuries to make strong yet unbreakable sword blades!',
+          glossary: [
+            { term: 'Grain', def: 'Tiny crystal region where atoms align in one direction.' },
+            { term: 'Boundary', def: 'Border where two grains meet—blocks cracks & bending.' },
+            { term: 'Quenching', def: 'Plunging hot metal in water/oil to freeze small grains.' },
+            { term: 'Annealing', def: 'Slow heating & cooling to soften metal for shaping.' }
+          ],
+          apps: [
+            { em: '⚔️', t: 'Tempered Blades', d: 'Balanced hardness & toughness holds a sharp edge.', q: 'Blacksmith quenching steel' },
+            { em: '🚗', t: 'Car Axles', d: 'Heat-treated steel resists twisting under heavy loads.', q: 'Automotive steel axle' },
+            { em: '🎸', t: 'Metal Alloys', d: 'Controlled grain size improves durability & tone.', q: 'Metal grain microstructure' },
+            { em: '🪙', t: 'Rolled Aluminum', d: 'Cold rolling flattens grains to strengthen sheets.', q: 'Aluminum sheet rolling mill' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Composites', title: 'Biomaterials & Nature-Inspired Design', svg: SVGS.bio,
+          caption: 'Lotus Leaf Nano-Bumps Repelling Water Droplets (Biomimicry)',
+          def: 'Biomimicry borrows clever designs from nature—like water-repelling lotus leaves, gecko grip pads, and ultra-strong spider silk. Biomaterials also safely replace parts inside the human body.',
+          rule: 'Nature’s Nano-Structures Inspire Self-Cleaning & Medical Materials',
+          tip: 'Velcro was invented after a Swiss engineer looked closely at tiny hooks on plant burrs stuck to his dog’s fur!',
+          glossary: [
+            { term: 'Hydrophobic', def: 'Water-fearing surface that makes water bead & roll off.' },
+            { term: 'Nano-Bumps', def: 'Microscopic wax pillars trapping air beneath water.' },
+            { term: 'Biomimicry', def: 'Engineering designs inspired by living plants & animals.' },
+            { term: 'Biocompatible', def: 'Safe inside the human body without causing rejection.' }
+          ],
+          apps: [
+            { em: '🌿', t: 'Lotus Coatings', d: 'Self-cleaning paint inspired by hydrophobic leaves.', q: 'Lotus leaf water droplet' },
+            { em: '🦴', t: 'Titanium Implants', d: 'Biocompatible joints bond safely with human bone.', q: 'Titanium hip implant' },
+            { em: '🕸️', t: 'Spider Silk', d: 'Stronger per weight than steel and remarkably stretchy.', q: 'Spider silk web macro' },
+            { em: '👟', t: 'Hook & Loop', d: 'Velcro design copied straight from sticky plant burrs.', q: 'Velcro hooks microscope' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Composites', title: 'Recycling & Sustainable Materials', svg: SVGS.recycle,
+          caption: 'Circular Aluminum Lifecycle: Remelting Saves 95% Energy',
+          def: 'Sustainable materials design plans a full circular lifecycle. Recycling an aluminum can uses only 5% of the energy needed to mine new aluminum from bauxite ore!',
+          rule: 'Linear (Take → Make → Trash) vs. Circular (Collect → Melt → Reuse)',
+          tip: 'Aluminum and steel can be recycled endlessly without losing their strength or metallic quality!',
+          glossary: [
+            { term: 'Circular', def: 'Loop where old products become raw material for new ones.' },
+            { term: '5% Energy', def: 'Recycled aluminum saves ~95% vs. mining new ore.' },
+            { term: 'Bioplastic', def: 'Plant-based polymer made from cornstarch or sugarcane.' },
+            { term: 'Lifecycle', def: 'Total environmental impact from mining to disposal.' }
+          ],
+          apps: [
+            { em: '🥫', t: 'Aluminum Cans', d: 'Back on store shelves in as little as 60 days!', q: 'Aluminum can recycling' },
+            { em: '🌽', t: 'Bioplastics (PLA)', d: 'Renewable cornstarch polymers for compostable cups.', q: 'PLA bioplastic cup' },
+            { em: '♻️', t: 'Recycled Glass', d: 'Crushed cullet melts cleanly into new jars & bottles.', q: 'Recycled glass cullet' },
+            { em: '👕', t: 'rPET Fabrics', d: 'Old plastic bottles spun into soft fleece jackets.', q: 'Recycled polyester yarn' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Future Tech', title: 'Semiconductors & Microchips', svg: SVGS.semiconductor,
+          caption: 'Layered Silicon Transistor: Gate Switches Current On/Off',
+          def: 'Pure silicon is doped with tiny impurities (P-type and N-type) to build microscopic transistors. Modern smartphone chips pack billions of these switches onto a fingernail-sized wafer!',
+          rule: 'Doping Silicon = Controlling Electron Flow → Binary 1s & 0s Logic',
+          tip: 'Solar panels use the exact same P-N silicon junction in reverse—turning sunlight photons into electricity!',
+          glossary: [
+            { term: 'Substrate', def: 'Ultra-pure silicon crystal base wafer.' },
+            { term: 'Doping', def: 'Adding tiny atoms (boron/phosphorus) to tune conductivity.' },
+            { term: 'Gate', def: 'Tiny electric switch turning current from Source to Drain.' },
+            { term: 'Transistor', def: 'Microscopic electronic valve powering all computers.' }
+          ],
+          apps: [
+            { em: '💻', t: 'CPU Microchips', d: 'Billions of transistors process apps & games.', q: 'Microchip silicon wafer' },
+            { em: '☀️', t: 'Solar Cells', d: 'Convert sunlight directly into clean electric power.', q: 'Photovoltaic solar cell' },
+            { em: '💡', t: 'LEDs', d: 'Semiconductor junctions emit bright, efficient light.', q: 'LED semiconductor diode' },
+            { em: '📷', t: 'Image Sensors', d: 'CMOS chips capture sharp digital photos.', q: 'CMOS camera sensor' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Future Tech', title: 'Superconductors & Nanomaterials', svg: SVGS.superconductor,
+          caption: 'Meissner Effect: Magnet Floating Over a Superconductor (R = 0 Ω)',
+          def: 'When cooled extremely cold, superconductors carry electricity with ZERO resistance and repel magnetic fields. Nanomaterials like graphene are just ONE atom thick yet 200× stronger than steel!',
+          rule: 'Superconductor: Resistance (R) = 0 Ω  |  Graphene: 1-Atom-Thick Carbon',
+          tip: 'Carbon nanotubes are rolled-up sheets of graphene used in next-gen batteries and aerospace composites.',
+          glossary: [
+            { term: 'R = 0 Ω', def: 'Zero electrical resistance—current flows without heat loss.' },
+            { term: 'Meissner', def: 'Expelling magnetic fields so magnets float in mid-air.' },
+            { term: 'Graphene', def: 'Single flat honeycomb sheet of carbon atoms.' },
+            { term: 'Nanoscale', def: 'Structures 1 to 100 nanometers wide (1/1000 of a hair!).' }
+          ],
+          apps: [
+            { em: '🚆', t: 'Maglev Trains', d: 'Superconducting magnets levitate ultra-fast trains.', q: 'SCMaglev train' },
+            { em: '🏥', t: 'MRI Magnets', d: 'Zero-resistance coils power hospital imaging.', q: 'MRI superconducting magnet' },
+            { em: '🧪', t: 'Graphene', d: 'Conductive, flexible, ultra-strong carbon sheet.', q: 'Graphene honeycomb structure' },
+            { em: '🔋', t: 'Nano-Batteries', d: 'Faster charging & higher energy storage.', q: 'Carbon nanotube battery' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Future Tech', title: 'Smart & Shape-Memory Materials', svg: SVGS.smart,
+          caption: 'Nitinol Alloy: Bent When Cool → Snaps Straight When Warmed',
+          def: 'Smart materials respond automatically to heat, pressure, light, or electricity. Shape-memory alloys (Nitinol) "remember" their original form, while piezoelectric crystals generate voltage when squeezed.',
+          rule: 'External Trigger (Heat / Force / Light) → Instant Reversible Change',
+          tip: 'Self-healing polymers contain tiny micro-capsules of glue that burst and repair small scratches automatically!',
+          glossary: [
+            { term: 'Nitinol', def: 'Nickel-Titanium alloy that remembers its trained shape.' },
+            { term: 'Heat Trigger', def: 'Gentle warmth flips crystal structure back to straight.' },
+            { term: 'Piezoelectric', def: 'Crystals producing electric voltage when squeezed.' },
+            { term: 'Self-Healing', def: 'Polymers that automatically seal small surface cracks.' }
+          ],
+          apps: [
+            { em: '👓', t: 'Bendable Frames', d: 'Nitinol eyeglass frames spring right back straight.', q: 'Nitinol shape memory alloy' },
+            { em: '🦷', t: 'Dental Braces', d: 'Body heat activates gentle wire pressure on teeth.', q: 'Orthodontic nitinol wire' },
+            { em: '🎤', t: 'Piezo Buzzers', d: 'Convert electric signals into sound vibrations.', q: 'Piezoelectric crystal sensor' },
+            { em: '🩹', t: 'Self-Healing Paint', d: 'Seals tiny car scratches when warmed by sunlight.', q: 'Self healing polymer' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Future Tech', title: 'Aerospace & Extreme Materials', svg: SVGS.aerospace,
+          caption: 'Carbon-Carbon Heat Shield Blocking 1,600 °C+ Reentry Plasma',
+          def: 'Spacecraft and jet engines face extreme heat, freezing vacuum, and radiation. Titanium alloys stay light and strong, while carbon-carbon shields safely absorb glowing reentry heat.',
+          rule: 'Extreme Design: High Melting Point + Low Weight + Radiation Resistance',
+          tip: 'The Parker Solar Probe flies right through the Sun’s outer atmosphere behind a 4.5-inch-thick carbon foam shield!',
+          glossary: [
+            { term: 'Carbon-Carbon', def: 'Carbon fibers in a carbon matrix surviving 1,600 °C+.' },
+            { term: 'Plasma', def: 'Superheated glowing air pushing against reentry shields.' },
+            { term: 'Titanium (Ti)', def: 'High strength-to-weight metal resisting corrosion.' },
+            { term: 'Aerogel', def: 'Ultra-light porous solid blocking extreme heat & cold.' }
+          ],
+          apps: [
+            { em: '🚀', t: 'Heat Shields', d: 'Protect capsules returning safely from orbit.', q: 'Apollo reentry heat shield' },
+            { em: '✈️', t: 'Jet Turbine Blades', d: 'Single-crystal superalloys spin in fiery exhaust.', q: 'Jet engine turbine blade' },
+            { em: '☀️', t: 'Solar Probe', d: 'Carbon foam shield keeps instruments room temp.', q: 'Parker solar probe heat shield' },
+            { em: '🧊', t: 'Silica Aerogel', d: '99% air insulator protecting Mars rovers.', q: 'Silica aerogel NASA' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 PROGRESSIVE QUIZ QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Tetrahedron', q: 'Which 4 pillars make up the Materials Science Tetrahedron?', svg: SVGS.tetrahedron, opts: ['Structure, Properties, Processing, Performance', 'Solid, Liquid, Gas, Plasma', 'Red, Green, Blue, Yellow', 'Mass, Time, Speed, Length'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Metals', q: 'Why do metals conduct electricity and heat so well?', svg: SVGS.metalLattice, opts: ['They are always liquid', 'Free-moving sea of electrons', 'They have no atoms', 'They are transparent'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Alloys', q: 'Steel is an alloy made primarily by mixing iron with which element?', svg: SVGS.metalLattice, opts: ['Carbon', 'Helium', 'Rubber', 'Glass'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Glass', q: 'How is the atomic structure of glass different from a crystalline ceramic?', svg: SVGS.ceramics, opts: ['Glass is amorphous (random order)', 'Glass has no atoms', 'Glass is a metal', 'Glass is always magnetic'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Polymers', q: 'Which type of polymer softens when heated so it can be reshaped and recycled?', svg: SVGS.polymer, opts: ['Thermoplastic', 'Thermoset', 'Ceramic', 'Bronze'], ans: 0 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • Hardness', q: 'Which mineral sits at the very top (10 = Hardest) of the Mohs hardness scale?', svg: SVGS.stressCurve, opts: ['Talc', 'Quartz', 'Diamond', 'Copper'], ans: 2 },
+      { stage: 'stage2', tag: 'Stage 2 • Elasticity', q: 'If a bent beam snaps completely back to its original shape after removing the load, it is:', svg: SVGS.elasticity, opts: ['Elastic deformation', 'Plastic deformation', 'Corrosion', 'Melting'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Conductivity', q: 'Which material is the best everyday INSULATOR to wrap around copper wiring?', svg: SVGS.conductivity, opts: ['Rubber / Plastic', 'Silver', 'Aluminum', 'Gold'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Corrosion', q: 'Coating steel with a thin protective layer of zinc to stop rust is called:', svg: SVGS.corrosion, opts: ['Galvanizing', 'Quenching', 'Doping', 'Melting'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Stainless', q: 'Which element is mixed into iron to create rust-resistant stainless steel?', svg: SVGS.corrosion, opts: ['Chromium', 'Water', 'Salt', 'Neon'], ans: 0 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • Composites', q: 'What are the two main parts inside a composite material like carbon fiber?', svg: SVGS.composite, opts: ['Strong fibers + binder matrix', 'Two gases', 'Pure water + salt', 'Only copper'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Grains', q: 'How does making crystal grains SMALLER affect a metal?', svg: SVGS.grains, opts: ['Makes it harder & stronger', 'Makes it transparent', 'Turns it into a gas', 'Stops conductivity'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Biomimicry', q: 'What makes a lotus leaf naturally self-cleaning and water-repellent (hydrophobic)?', svg: SVGS.bio, opts: ['Microscopic nano-bumps', 'Thick iron plates', 'Internal batteries', 'Frozen glass'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Recycling', q: 'About how much energy is saved by recycling an aluminum can instead of mining new ore?', svg: SVGS.recycle, opts: ['5%', '25%', '50%', '95%'], ans: 3 },
+      { stage: 'stage3', tag: 'Stage 3 • Concrete', q: 'Why do engineers put steel rebar inside concrete?', svg: SVGS.composite, opts: ['To resist pulling/bending forces', 'To make concrete lighter', 'To turn it green', 'To conduct lightning'], ans: 0 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Semiconductors', q: 'Which element is doped with impurities to build billions of tiny microchip transistors?', svg: SVGS.semiconductor, opts: ['Silicon (Si)', 'Wood', 'Talc', 'Rubber'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Superconductors', q: 'What happens to electrical resistance inside a superconductor cooled below its critical temperature?', svg: SVGS.superconductor, opts: ['It doubles', 'It drops to zero (0 Ω)', 'It turns into rust', 'It blocks magnets forever'], ans: 1 },
+      { stage: 'stage4', tag: 'Stage 4 • Nanomaterials', q: 'Graphene is a super-strong nanomaterial formed from a 1-atom-thick sheet of:', svg: SVGS.superconductor, opts: ['Carbon', 'Iron', 'Gold', 'Sand'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Smart Alloys', q: 'Which shape-memory alloy (Nickel-Titanium) snaps back to its original shape when warmed?', svg: SVGS.smart, opts: ['Nitinol', 'Bronze', 'Clay', 'Glass'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Aerospace', q: 'Which material protects spacecraft from 1,600 °C+ plasma during atmospheric reentry?', svg: SVGS.aerospace, opts: ['Paper', 'Carbon-Carbon heat shield', 'Plastic wrap', 'Soft rubber'], ans: 1 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__msUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#f59e0b', '#0ea5e9', '#10b981', '#94a3b8', '#fde047', '#e11d48'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      document.getElementById('stage1MsBanner').classList.toggle('hidden', currentStage !== 'stage1');
+
+      document.getElementById('conceptPills').innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.msSelectConcept(${i})">${i + 1}. ${item.title.split(':')[0].split('&')[0].trim()}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptRule').textContent = c.rule;
+      document.getElementById('conceptTip').textContent = '👀 Look Around You: ' + c.tip;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      document.getElementById('conceptGlossary').innerHTML = (c.glossary || []).map(g =>
+        `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+      ).join('');
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.msAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.msStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.msSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.msSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.msStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.msReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.msSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.msAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.msNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.msSpeakCurrent = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.msSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.msToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.msPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>learn-math-v1 | Math Sparkle Play!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Playful rounded Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      font-family: var(--font-display);
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      background: linear-gradient(135deg, #d8f3ff 0%, #ede0ff 38%, #fff6cc 72%, #ffe0ec 100%);
+      background-attachment: fixed;
+    }
+
+    /* Twinkling background sparkles */
+    .sparkle-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bg-star {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.65;
+      animation: twinkleFloat var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkleFloat {
+      0%, 100% { transform: translateY(0px) scale(0.85) rotate(0deg); opacity: 0.45; }
+      50% { transform: translateY(-16px) scale(1.2) rotate(18deg); opacity: 0.95; }
+    }
+
+    /* Candy-colored 3D bubbly buttons */
+    .bubble-btn {
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      border: 3px solid rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+    }
+    .bubble-btn::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 12%;
+      right: 12%;
+      height: 36%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+    .bubble-btn:hover { transform: translateY(-3px) scale(1.03); }
+    .bubble-btn:active { transform: translateY(3px) scale(0.96); }
+
+    .btn-coral { background: linear-gradient(180deg, #ff7eb3 0%, #ff5c8a 100%); box-shadow: 0 7px 0 #d9386a, 0 12px 24px rgba(255,92,138,0.35); color: #fff; }
+    .btn-coral:active { box-shadow: 0 2px 0 #d9386a; }
+    .btn-gold { background: linear-gradient(180deg, #ffe066 0%, #ffb703 100%); box-shadow: 0 7px 0 #d48900, 0 12px 24px rgba(255,183,3,0.35); color: #5c3a00; }
+    .btn-gold:active { box-shadow: 0 2px 0 #d48900; }
+    .btn-mint { background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%); box-shadow: 0 7px 0 #047857, 0 12px 24px rgba(16,185,129,0.32); color: #fff; }
+    .btn-mint:active { box-shadow: 0 2px 0 #047857; }
+    .btn-sky { background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%); box-shadow: 0 7px 0 #0369a1, 0 12px 24px rgba(14,165,233,0.32); color: #fff; }
+    .btn-sky:active { box-shadow: 0 2px 0 #0369a1; }
+    .btn-berry { background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%); box-shadow: 0 7px 0 #6b21a8, 0 12px 24px rgba(147,51,234,0.32); color: #fff; }
+    .btn-berry:active { box-shadow: 0 2px 0 #6b21a8; }
+    .btn-white { background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%); box-shadow: 0 5px 0 #cbd5e1, 0 10px 20px rgba(100,116,139,0.18); color: #334155; border-color: #fff; }
+    .btn-white:active { box-shadow: 0 2px 0 #cbd5e1; }
+
+    /* Bubbly glass cards */
+    .bubble-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 4px solid #ffffff;
+      box-shadow: 0 12px 32px rgba(124, 92, 200, 0.14), inset 0 4px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .example-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+    .example-card:hover { transform: translateY(-4px) scale(1.03); }
+    .example-card:active { transform: scale(0.95); }
+
+    .word-highlight {
+      display: inline-block;
+      padding: 0.05rem 0.45rem;
+      border-radius: 0.6rem;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 2.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Subtraction crossed-out visual */
+    .take-away {
+      position: relative;
+      display: inline-block;
+      opacity: 0.45;
+      filter: grayscale(40%);
+    }
+    .take-away::after {
+      content: '✖';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ef4444;
+      font-size: 0.95em;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+    }
+
+    @keyframes speakerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.32) rotate(-6deg); }
+    }
+    .speaker-active { display: inline-block; animation: speakerPulse 0.5s ease-in-out infinite; }
+
+    #sound-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      z-index: 80;
+    }
+    #sound-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-bounce-soft { animation: bounceSoft 2.4s ease-in-out infinite; }
+
+    @keyframes tapPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08) rotate(-1.5deg); }
+      70% { transform: scale(0.97) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-tap-pop { animation: tapPop 0.42s ease; }
+
+    @keyframes wobbleGentle {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-5px) rotate(-2deg); }
+      80% { transform: translateX(5px) rotate(2deg); }
+    }
+    .animate-wobble { animation: wobbleGentle 0.55s ease-in-out; }
+
+    @keyframes coinSpin {
+      0% { transform: scale(1) rotateY(0deg); }
+      50% { transform: scale(1.35) rotateY(180deg); }
+      100% { transform: scale(1) rotateY(360deg); }
+    }
+    .animate-coin-spin { animation: coinSpin 0.65s ease-in-out; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .flying-coin {
+      position: fixed;
+      font-size: 2.8rem;
+      z-index: 70;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(245, 158, 11, 0.5));
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Background Sparkles -->
+  <div class="sparkle-bg" id="sparkle-bg" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="sound-toast" role="status" aria-live="polite">
+    <div class="bubble-card rounded-full px-5 py-2.5 text-sm sm:text-base font-extrabold text-purple-800 flex items-center gap-2 shadow-xl">
+      <span id="sound-toast-icon">🔊</span>
+      <span id="sound-toast-text">Sound ready!</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 min-h-screen flex flex-col max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4">
+
+    <!-- ================= TOP CONTROL BAR ================= -->
+    <header id="top-bar" class="hidden w-full mb-3 sm:mb-4">
+      <div class="bubble-card rounded-3xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="exit-btn" type="button" class="bubble-btn btn-coral px-3 sm:px-4 h-10 sm:h-11 rounded-full font-bold text-sm sm:text-base flex items-center gap-1" aria-label="Exit to Menu">
+            🏠 <span class="hidden sm:inline">Menu</span>
+          </button>
+
+          <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-500 via-purple-500 to-pink-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full shadow-md">
+            ✨ learn-math-v1
+          </span>
+
+          <nav class="flex items-center gap-1 bg-purple-50 p-1 rounded-full border-2 border-white shadow-inner">
+            <button type="button" data-stage="1" class="stage-tab bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2">
+              1: Learn
+            </button>
+            <button type="button" data-stage="2" class="stage-tab bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2">
+              2: Random
+            </button>
+            <button type="button" data-stage="3" class="stage-tab bubble-btn text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2">
+              3: Quiz
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="coin-badge" class="flex items-center gap-1.5 bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-amber-400 px-3 sm:px-4 py-1.5 rounded-full shadow-md">
+            <span id="coin-icon" class="text-xl sm:text-2xl inline-block leading-none">🪙</span>
+            <span id="coin-count" class="text-lg sm:text-xl font-extrabold text-amber-900 leading-none">0</span>
+          </div>
+
+          <button id="mute-btn" type="button" class="bubble-btn btn-white w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-lg sm:text-xl" title="Toggle Sound" aria-label="Toggle Sound">
+            🔊
+          </button>
+
+          <button id="pause-btn" type="button" class="bubble-btn btn-gold px-3 sm:px-4 h-10 sm:h-11 rounded-full font-bold text-sm sm:text-base flex items-center gap-1" title="Pause Game" aria-label="Pause Game">
+            ⏸️ <span class="hidden sm:inline">Pause</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= WELCOME SCREEN ================= -->
+    <main id="home-screen" class="flex-1 flex flex-col items-center justify-center py-4 sm:py-8">
+      <div class="bubble-card rounded-[2.5rem] p-6 sm:p-10 w-full max-w-3xl text-center animate-pop-in">
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-300 via-yellow-200 to-pink-200 border-2 border-white px-4 py-1.5 rounded-full shadow-sm mb-4">
+          <span class="text-base sm:text-lg">🌟</span>
+          <span class="font-bold text-purple-800 text-sm sm:text-base">learn-math-v1</span>
+          <span class="text-base sm:text-lg">🌟</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 mb-3 drop-shadow-sm">
+          Math Sparkle Play!
+        </h1>
+        <p class="text-base sm:text-xl font-semibold text-slate-600 mb-5 max-w-xl mx-auto">
+          Explore <strong>Counting, Adding, Shapes, Patterns</strong> and more with colorful pictures, friendly voices, and shiny gold coins!
+        </p>
+
+        <!-- Saved Coins Pill -->
+        <div class="inline-flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-5 py-2 rounded-full shadow-inner mb-5">
+          <span class="text-2xl animate-bounce-soft">🪙</span>
+          <span class="text-lg sm:text-xl font-extrabold text-amber-900">
+            Your Gold Coins: <span id="home-coin-count">0</span>
+          </span>
+        </div>
+
+        <!-- Compact Audio Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-white/75 border-2 border-purple-200 rounded-3xl px-4 py-2.5 mb-7 shadow-sm max-w-2xl mx-auto">
+          <span id="voice-status-pill" class="text-xs font-extrabold text-purple-700 bg-purple-100 px-2.5 py-1 rounded-full">Voice: Checking...</span>
+          <select id="voice-select" class="text-xs font-bold text-slate-700 bg-white border border-purple-200 rounded-full px-2.5 py-1 max-w-[180px] focus:outline-none" aria-label="Select Voice">
+            <option value="">Default (en-US)</option>
+          </select>
+          <button id="test-voice-btn" type="button" class="bubble-btn btn-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-sky-700 flex items-center gap-1">
+            <span>Test Voice</span> <span id="test-voice-icon" class="inline-block">🗣️</span>
+          </button>
+          <button id="test-chime-btn" type="button" class="bubble-btn btn-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-purple-700 flex items-center gap-1">
+            <span>Test Chime</span> <span id="test-chime-icon" class="inline-block">🔊</span>
+          </button>
+        </div>
+
+        <!-- 3 Big Stage Launch Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-5">
+          <button type="button" data-start-stage="1" class="bubble-btn btn-sky rounded-3xl p-5 flex flex-col items-center gap-2">
+            <span class="text-4xl sm:text-5xl">🔢</span>
+            <span class="text-lg sm:text-xl font-extrabold">Stage 1</span>
+            <span class="text-xs sm:text-sm font-semibold opacity-95">Explore & Learn</span>
+          </button>
+
+          <button type="button" data-start-stage="2" class="bubble-btn btn-berry rounded-3xl p-5 flex flex-col items-center gap-2">
+            <span class="text-4xl sm:text-5xl">🎲</span>
+            <span class="text-lg sm:text-xl font-extrabold">Stage 2</span>
+            <span class="text-xs sm:text-sm font-semibold opacity-95">Random Surprise</span>
+          </button>
+
+          <button type="button" data-start-stage="3" class="bubble-btn btn-mint rounded-3xl p-5 flex flex-col items-center gap-2">
+            <span class="text-4xl sm:text-5xl">🪙</span>
+            <span class="text-lg sm:text-xl font-extrabold">Stage 3</span>
+            <span class="text-xs sm:text-sm font-semibold opacity-95">Match & Win Quiz!</span>
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-purple-700/80 bg-purple-50/80 inline-block px-4 py-1.5 rounded-full">
+          🎙️ Tap any shape, number, or picture card to hear it aloud!
+        </p>
+      </div>
+    </main>
+
+    <!-- ================= STAGE 1 & STAGE 2 VIEW (SIDE-BY-SIDE) ================= -->
+    <section id="learn-screen" class="hidden flex-1 flex flex-col justify-center">
+      <!-- Category Tabs + Quick-Jump Pill Strip (Stage 1 only) -->
+      <div id="quick-jump-wrap" class="mb-3 sm:mb-4 flex flex-col items-center gap-2">
+        <div id="category-tabs" class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-cat="arithmetic" class="cat-tab bubble-btn btn-sky text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full">
+            🔢 Arithmetic & Counting
+          </button>
+          <button type="button" data-cat="geometry" class="cat-tab bubble-btn btn-white text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full">
+            🔺 Geometry & Shapes
+          </button>
+          <button type="button" data-cat="simple" class="cat-tab bubble-btn btn-white text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full">
+            🎨 Patterns & Simple Math
+          </button>
+        </div>
+        <div id="quick-jump-bar" class="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar max-w-full px-1 py-1"></div>
+      </div>
+
+      <!-- Side-by-Side Stage Area -->
+      <div id="swipe-area" class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+        <!-- Left: Big Concept Card -->
+        <div class="sm:col-span-5 flex flex-col">
+          <div id="concept-hero-card" class="bubble-card rounded-[2.5rem] p-5 sm:p-6 flex-1 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[300px] sm:min-h-[380px]">
+            <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/35 pointer-events-none"></div>
+            <div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-white/30 pointer-events-none"></div>
+
+            <div class="mb-2 flex flex-wrap justify-center items-center gap-2">
+              <span id="learn-stage-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/85 text-purple-700 shadow-sm">Arithmetic</span>
+              <span id="learn-progress-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/85 text-slate-700 shadow-sm">1 / 30</span>
+            </div>
+
+            <button id="hero-visual-btn" type="button" class="focus:outline-none my-2 flex flex-col items-center justify-center transition-transform hover:scale-105 active:scale-95" title="Tap to hear concept">
+              <div id="hero-visual" class="flex items-center justify-center min-h-[120px] sm:min-h-[145px]"></div>
+            </button>
+
+            <h2 id="concept-title" class="text-3xl sm:text-4xl font-extrabold tracking-wide text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] mt-1 mb-1.5">1 — One</h2>
+            <p id="concept-subtitle" class="text-sm sm:text-base font-bold text-white/95 bg-black/15 px-4 py-2 rounded-2xl mb-3 max-w-xs leading-snug">Let's count 1 happy thing!</p>
+
+            <button id="hear-concept-btn" type="button" class="bubble-btn btn-gold px-6 sm:px-7 py-2.5 sm:py-3 rounded-full text-base sm:text-lg font-extrabold flex items-center gap-2">
+              <span>Tap to Hear</span>
+              <span id="hero-speaker-icon" class="text-xl sm:text-2xl inline-block">🔊</span>
+            </button>
+
+            <p id="spoken-phrase-subtitle" class="mt-2 min-h-[1.2rem] text-xs sm:text-sm font-bold text-amber-100 drop-shadow-sm">
+              Swipe left/right or tap any card!
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: 2x2 Example Cards -->
+        <div class="sm:col-span-7 flex flex-col justify-between">
+          <div id="examples-grid" class="grid grid-cols-2 gap-3 sm:gap-4 h-full"></div>
+        </div>
+      </div>
+
+      <!-- Sequence Progress Bar (Stage 1 only) -->
+      <div id="sequence-progress-wrap" class="mt-4 px-2">
+        <div class="w-full h-3.5 bg-white/80 rounded-full overflow-hidden border-2 border-white shadow-inner">
+          <div id="sequence-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-purple-400 to-pink-400 rounded-full transition-all duration-300" style="width: 3.3%;"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        <div id="stage1-controls" class="flex items-center gap-3 sm:gap-5">
+          <button id="prev-btn" type="button" class="bubble-btn btn-coral px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            ⬅️ Previous
+          </button>
+          <button id="next-btn" type="button" class="bubble-btn btn-mint px-6 sm:px-9 py-3.5 sm:py-4 rounded-full text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            Next ➡️
+          </button>
+        </div>
+
+        <div id="stage2-controls" class="hidden flex items-center gap-3 sm:gap-5">
+          <button id="random-btn" type="button" class="bubble-btn btn-berry px-8 sm:px-11 py-4 rounded-full text-lg sm:text-2xl font-extrabold flex items-center gap-2.5">
+            🎲 Surprise Me!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 3: MATCH & WIN QUIZ ================= -->
+    <section id="match-screen" class="hidden flex-1 flex flex-col justify-center">
+      <div class="bubble-card rounded-[2.5rem] p-5 sm:p-7 mb-4 sm:mb-6 text-center relative overflow-hidden">
+        <p id="quiz-question" class="text-xl sm:text-3xl font-extrabold text-purple-700 mb-3">How many stars do you see?</p>
+
+        <div class="flex flex-col items-center justify-center gap-3 my-2">
+          <div id="quiz-visual" class="min-h-[110px] sm:min-h-[130px] flex items-center justify-center bg-purple-50/90 border-2 border-purple-200 px-6 py-4 rounded-3xl shadow-inner max-w-full"></div>
+          <button id="quiz-hear-btn" type="button" class="bubble-btn btn-gold px-6 py-2.5 rounded-full text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <span id="quiz-speaker-icon" class="inline-block">🔊</span>
+            <span>Listen</span>
+          </button>
+        </div>
+
+        <div id="quiz-feedback" class="mt-3 min-h-[2.4rem] flex items-center justify-center">
+          <span class="text-base sm:text-lg font-bold text-slate-500">Tap the matching answer below!</span>
+        </div>
+      </div>
+
+      <div id="quiz-choices-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 mb-5"></div>
+
+      <div class="flex justify-center">
+        <button id="next-quiz-btn" type="button" class="bubble-btn btn-sky px-8 sm:px-10 py-3.5 sm:py-4 rounded-full text-lg sm:text-xl font-extrabold flex items-center gap-2">
+          ✨ Next ➡️
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= PAUSE MODAL ================= -->
+  <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-purple-950/40 backdrop-blur-sm p-4">
+    <div class="bubble-card rounded-[2.5rem] p-7 sm:p-10 w-full max-w-md text-center animate-pop-in">
+      <div class="text-6xl mb-3 animate-bounce-soft">⏸️</div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-purple-700 mb-2">Game Paused</h2>
+      <p class="text-slate-600 font-semibold mb-7">Take a little break! Ready to keep playing?</p>
+      <div class="flex flex-col gap-3.5">
+        <button id="resume-btn" type="button" class="bubble-btn btn-mint py-4 rounded-full text-xl font-extrabold w-full">
+          ▶️ Continue Playing
+        </button>
+        <button id="pause-exit-btn" type="button" class="bubble-btn btn-coral py-4 rounded-full text-xl font-extrabold w-full">
+          🏠 Exit to Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /***********************************************************************
+       * 1. INLINE SVG SHAPES & VISUAL HELPERS
+       ***********************************************************************/
+      const SHAPE_SVGS = {
+        circle: (fill = '#ff5c8a', stroke = '#ffffff', size = 128) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="drop-shadow-md"><circle cx="60" cy="60" r="48" fill="${fill}" stroke="${stroke}" stroke-width="6"/></svg>`,
+        square: (fill = '#38bdf8', stroke = '#ffffff', size = 128) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="drop-shadow-md"><rect x="16" y="16" width="88" height="88" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="6"/></svg>`,
+        triangle: (fill = '#34d399', stroke = '#ffffff', size = 128) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="drop-shadow-md"><polygon points="60,12 108,104 12,104" fill="${fill}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/></svg>`,
+        rectangle: (fill = '#fbbf24', stroke = '#ffffff', size = 140) =>
+          `<svg width="${size}" height="${Math.round(size * 0.72)}" viewBox="0 0 160 110" class="drop-shadow-md"><rect x="10" y="18" width="140" height="74" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="6"/></svg>`,
+        star: (fill = '#fde047', stroke = '#ffffff', size = 132) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="drop-shadow-md"><polygon points="60,10 75,44 112,48 84,73 92,109 60,90 28,109 36,73 8,48 45,44" fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/></svg>`,
+        heart: (fill = '#fb7185', stroke = '#ffffff', size = 130) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="drop-shadow-md"><path d="M60 104 C60 104 14 74 14 40 C14 23 27 12 42 12 C51 12 57 17 60 23 C63 17 69 12 78 12 C93 12 106 23 106 40 C106 74 60 104 60 104 Z" fill="${fill}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/></svg>`,
+        oval: (fill = '#c084fc', stroke = '#ffffff', size = 136) =>
+          `<svg width="${size}" height="${Math.round(size * 0.78)}" viewBox="0 0 150 110" class="drop-shadow-md"><ellipse cx="75" cy="55" rx="64" ry="42" fill="${fill}" stroke="${stroke}" stroke-width="6"/></svg>`,
+        diamond: (fill = '#2dd4bf', stroke = '#ffffff', size = 128) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="drop-shadow-md"><polygon points="60,10 106,60 60,110 14,60" fill="${fill}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/></svg>`
+      };
+
+      function repeatEmoji(emoji, count, sizeClass = 'text-3xl sm:text-4xl') {
+        return `<div class="flex flex-wrap items-center justify-center gap-1 ${sizeClass} leading-none">${emoji.repeat(count)}</div>`;
+      }
+
+      function subVisual(emoji, total, takeAway, sizeClass = 'text-3xl sm:text-4xl') {
+        let html = `<div class="flex flex-wrap items-center justify-center gap-1 ${sizeClass} leading-none">`;
+        for (let i = 0; i < total; i++) {
+          html += i >= total - takeAway
+            ? `<span class="take-away">${emoji}</span>`
+            : `<span>${emoji}</span>`;
+        }
+        return html + '</div>';
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function highlightSentence(sentence, key, pillClass) {
+        if (!key) return sentence;
+        const regex = new RegExp(`(${escapeRegex(key)})`, 'i');
+        return sentence.replace(regex, `<span class="word-highlight ${pillClass}">$1</span>`);
+      }
+
+      /***********************************************************************
+       * 2. MATH CURRICULUM DATA (Arithmetic, Geometry, Simple Math)
+       ***********************************************************************/
+      const COUNT_WORDS = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+      const COUNT_COLORS = [
+        'linear-gradient(135deg, #ff7eb3, #ff4d6d)',
+        'linear-gradient(135deg, #60a5fa, #2563eb)',
+        'linear-gradient(135deg, #fbbf24, #f97316)',
+        'linear-gradient(135deg, #34d399, #059669)',
+        'linear-gradient(135deg, #c084fc, #7c3aed)',
+        'linear-gradient(135deg, #fb7185, #e11d48)',
+        'linear-gradient(135deg, #2dd4bf, #0d9488)',
+        'linear-gradient(135deg, #38bdf8, #0284c7)',
+        'linear-gradient(135deg, #f472b6, #9333ea)',
+        'linear-gradient(135deg, #facc15, #f59e0b)'
+      ];
+      const COUNT_PILLS = [
+        'bg-pink-200 text-pink-900',
+        'bg-sky-200 text-sky-900',
+        'bg-amber-200 text-amber-900',
+        'bg-emerald-200 text-emerald-900',
+        'bg-purple-200 text-purple-900'
+      ];
+      const COUNT_EMOJIS = [
+        ['🍎','⭐','🐱','🎈'],
+        ['🐶','🍌','🚗','🌸'],
+        ['🍓','🦋','⚽','🍪'],
+        ['🦆','🧁','🐸','💎'],
+        ['🐟','🍇','🎩','🌻'],
+        ['🐝','🍩','🐢','🎵'],
+        ['🦁','🍉','🚀','🎁'],
+        ['🐧','🍕','🌙','✏️'],
+        ['🐘','🍦','🌈','🧸'],
+        ['🦄','🍒','👑','🎉']
+      ];
+      const COUNT_NOUNS = [
+        ['apple','star','cat','balloon'],
+        ['dogs','bananas','cars','flowers'],
+        ['berries','butterflies','balls','cookies'],
+        ['ducks','cupcakes','frogs','gems'],
+        ['fish','grapes','hats','sunflowers'],
+        ['bees','donuts','turtles','notes'],
+        ['lions','melons','rockets','gifts'],
+        ['penguins','pizzas','moons','pencils'],
+        ['elephants','cones','rainbows','bears'],
+        ['unicorns','cherries','crowns','poppers']
+      ];
+
+      const countingItems = Array.from({ length: 10 }, (_, idx) => {
+        const n = idx + 1;
+        const word = COUNT_WORDS[n];
+        const pill = COUNT_PILLS[idx % COUNT_PILLS.length];
+        const emojis = COUNT_EMOJIS[idx];
+        const nouns = COUNT_NOUNS[idx];
+        return {
+          id: `count-${n}`,
+          category: 'arithmetic',
+          catLabel: 'Counting 1–10',
+          pillLabel: `${n}`,
+          title: `${n} — ${word}`,
+          subtitle: `Let's count ${n} happy thing${n > 1 ? 's' : ''}!`,
+          speak: `Number ${n}! ${word}.`,
+          color: COUNT_COLORS[idx],
+          pillClass: pill,
+          btnClass: idx % 2 === 0 ? 'btn-sky' : 'btn-coral',
+          heroHtml: `<div class="flex flex-col items-center gap-1">
+            <div class="text-7xl sm:text-8xl font-extrabold text-white drop-shadow-[0_6px_0_rgba(0,0,0,0.18)] leading-none">${n}</div>
+            ${repeatEmoji(emojis[1], n, n > 6 ? 'text-2xl sm:text-3xl max-w-[200px]' : 'text-3xl sm:text-4xl')}
+          </div>`,
+          examples: emojis.map((em, i) => ({
+            label: `${n} ${nouns[i]}`,
+            visualHtml: repeatEmoji(em, n, n > 6 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'),
+            sentence: `Count ${n} ${nouns[i]}!`,
+            highlight: `${n}`,
+            speak: `${n} ${nouns[i]}`
+          }))
+        };
+      });
+
+      const arithmeticExtras = [
+        {
+          id: 'add-1-1', category: 'arithmetic', catLabel: 'Simple Addition', pillLabel: '1+1',
+          title: '1 + 1 = 2', subtitle: 'Put 1 and 1 together to make 2!',
+          speak: '1 plus 1 equals 2!',
+          color: 'linear-gradient(135deg, #34d399, #059669)', pillClass: 'bg-emerald-200 text-emerald-900', btnClass: 'btn-mint',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">1 + 1 = 2</div><div class="mt-2 text-3xl sm:text-4xl bg-white/25 px-4 py-1.5 rounded-2xl">🍎 + 🍎 = 🍎🍎</div>`,
+          examples: [
+            { label: '1 + 1 = 2', visualHtml: '<div class="text-3xl sm:text-4xl">🍎 + 🍎</div>', sentence: 'One and one is two.', highlight: 'two', speak: '1 apple plus 1 apple equals 2 apples' },
+            { label: '1 + 1 = 2', visualHtml: '<div class="text-3xl sm:text-4xl">🐶 + 🐶</div>', sentence: 'Now we have 2 dogs.', highlight: '2 dogs', speak: '1 dog plus 1 dog equals 2 dogs' },
+            { label: '1 + 1 = 2', visualHtml: '<div class="text-3xl sm:text-4xl">⭐ + ⭐</div>', sentence: 'Count 2 bright stars.', highlight: '2', speak: '1 star plus 1 star equals 2 stars' },
+            { label: '1 + 1 = 2', visualHtml: '<div class="text-3xl sm:text-4xl">🎈 + 🎈</div>', sentence: 'Two fun balloons!', highlight: 'Two', speak: '1 balloon plus 1 balloon equals 2 balloons' }
+          ]
+        },
+        {
+          id: 'add-2-1', category: 'arithmetic', catLabel: 'Simple Addition', pillLabel: '2+1',
+          title: '2 + 1 = 3', subtitle: 'Add 1 more to 2 to get 3!',
+          speak: '2 plus 1 equals 3!',
+          color: 'linear-gradient(135deg, #38bdf8, #2563eb)', pillClass: 'bg-sky-200 text-sky-900', btnClass: 'btn-sky',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">2 + 1 = 3</div><div class="mt-2 text-3xl sm:text-4xl bg-white/25 px-4 py-1.5 rounded-2xl">🍌🍌 + 🍌 = 3</div>`,
+          examples: [
+            { label: '2 + 1 = 3', visualHtml: '<div class="text-3xl sm:text-4xl">🍌🍌 + 🍌</div>', sentence: 'Three yummy bananas!', highlight: 'Three', speak: '2 bananas plus 1 banana equals 3 bananas' },
+            { label: '2 + 1 = 3', visualHtml: '<div class="text-3xl sm:text-4xl">🐱🐱 + 🐱</div>', sentence: 'Now there are 3 cats.', highlight: '3 cats', speak: '2 cats plus 1 cat equals 3 cats' },
+            { label: '2 + 1 = 3', visualHtml: '<div class="text-3xl sm:text-4xl">🚗🚗 + 🚗</div>', sentence: 'We have 3 little cars.', highlight: '3', speak: '2 cars plus 1 car equals 3 cars' },
+            { label: '2 + 1 = 3', visualHtml: '<div class="text-3xl sm:text-4xl">🍪🍪 + 🍪</div>', sentence: 'Three sweet cookies.', highlight: 'Three', speak: '2 cookies plus 1 cookie equals 3 cookies' }
+          ]
+        },
+        {
+          id: 'add-2-2', category: 'arithmetic', catLabel: 'Simple Addition', pillLabel: '2+2',
+          title: '2 + 2 = 4', subtitle: 'Two and two together make 4!',
+          speak: '2 plus 2 equals 4!',
+          color: 'linear-gradient(135deg, #c084fc, #7c3aed)', pillClass: 'bg-purple-200 text-purple-900', btnClass: 'btn-berry',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">2 + 2 = 4</div><div class="mt-2 text-2xl sm:text-3xl bg-white/25 px-4 py-1.5 rounded-2xl">🍓🍓 + 🍓🍓 = 4</div>`,
+          examples: [
+            { label: '2 + 2 = 4', visualHtml: '<div class="text-3xl sm:text-4xl">🍓🍓 + 🍓🍓</div>', sentence: 'Four red berries.', highlight: 'Four', speak: '2 berries plus 2 berries equals 4' },
+            { label: '2 + 2 = 4', visualHtml: '<div class="text-3xl sm:text-4xl">🦋🦋 + 🦋🦋</div>', sentence: 'Count 4 butterflies.', highlight: '4', speak: '2 plus 2 equals 4 butterflies' },
+            { label: '2 + 2 = 4', visualHtml: '<div class="text-3xl sm:text-4xl">⚽⚽ + ⚽⚽</div>', sentence: 'Four bouncy balls.', highlight: 'Four', speak: '2 balls plus 2 balls equals 4 balls' },
+            { label: '2 + 2 = 4', visualHtml: '<div class="text-3xl sm:text-4xl">🌸🌸 + 🌸🌸</div>', sentence: 'We picked 4 flowers.', highlight: '4 flowers', speak: '2 flowers plus 2 flowers equals 4 flowers' }
+          ]
+        },
+        {
+          id: 'add-3-2', category: 'arithmetic', catLabel: 'Simple Addition', pillLabel: '3+2',
+          title: '3 + 2 = 5', subtitle: 'Three plus two makes a high-five 5!',
+          speak: '3 plus 2 equals 5!',
+          color: 'linear-gradient(135deg, #fbbf24, #f97316)', pillClass: 'bg-amber-200 text-amber-900', btnClass: 'btn-gold',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">3 + 2 = 5</div><div class="mt-2 text-2xl sm:text-3xl bg-white/25 px-4 py-1.5 rounded-2xl">🐸🐸🐸 + 🐸🐸 = 5</div>`,
+          examples: [
+            { label: '3 + 2 = 5', visualHtml: '<div class="text-2xl sm:text-3xl">🐸🐸🐸 + 🐸🐸</div>', sentence: 'Five jumping frogs!', highlight: 'Five', speak: '3 frogs plus 2 frogs equals 5 frogs' },
+            { label: '3 + 2 = 5', visualHtml: '<div class="text-2xl sm:text-3xl">🧁🧁🧁+🧁🧁</div>', sentence: 'Now we have 5 treats.', highlight: '5', speak: '3 cupcakes plus 2 equals 5 cupcakes' },
+            { label: '3 + 2 = 5', visualHtml: '<div class="text-2xl sm:text-3xl">🐟🐟🐟 + 🐟🐟</div>', sentence: 'Five swimming fish.', highlight: 'Five', speak: '3 fish plus 2 fish equals 5 fish' },
+            { label: '3 + 2 = 5', visualHtml: '<div class="text-2xl sm:text-3xl">🌟🌟🌟 + 🌟🌟</div>', sentence: 'Five shiny stars!', highlight: 'Five', speak: '3 stars plus 2 stars equals 5 stars' }
+          ]
+        },
+        {
+          id: 'sub-3-1', category: 'arithmetic', catLabel: 'Simple Subtraction', pillLabel: '3-1',
+          title: '3 − 1 = 2', subtitle: 'Take away 1 from 3 and 2 are left!',
+          speak: '3 minus 1 equals 2!',
+          color: 'linear-gradient(135deg, #fb7185, #e11d48)', pillClass: 'bg-rose-200 text-rose-900', btnClass: 'btn-coral',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">3 − 1 = 2</div><div class="mt-2 bg-white/25 px-4 py-1.5 rounded-2xl">${subVisual('🍎', 3, 1)}</div>`,
+          examples: [
+            { label: '3 − 1 = 2', visualHtml: subVisual('🍎', 3, 1), sentence: 'Eat 1 apple, 2 left!', highlight: '2 left', speak: '3 apples take away 1 leaves 2 apples' },
+            { label: '3 − 1 = 2', visualHtml: subVisual('🍪', 3, 1), sentence: '2 cookies are left.', highlight: '2', speak: '3 cookies take away 1 leaves 2 cookies' },
+            { label: '3 − 1 = 2', visualHtml: subVisual('🎈', 3, 1), sentence: '1 popped, 2 stay!', highlight: '2', speak: '3 balloons take away 1 leaves 2 balloons' },
+            { label: '3 − 1 = 2', visualHtml: subVisual('🦆', 3, 1), sentence: '2 ducks still swim.', highlight: '2 ducks', speak: '3 ducks take away 1 leaves 2 ducks' }
+          ]
+        },
+        {
+          id: 'sub-4-2', category: 'arithmetic', catLabel: 'Simple Subtraction', pillLabel: '4-2',
+          title: '4 − 2 = 2', subtitle: 'Take away 2 from 4 and 2 are left!',
+          speak: '4 minus 2 equals 2!',
+          color: 'linear-gradient(135deg, #f472b6, #db2777)', pillClass: 'bg-pink-200 text-pink-900', btnClass: 'btn-coral',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">4 − 2 = 2</div><div class="mt-2 bg-white/25 px-4 py-1.5 rounded-2xl">${subVisual('🍓', 4, 2)}</div>`,
+          examples: [
+            { label: '4 − 2 = 2', visualHtml: subVisual('🍓', 4, 2), sentence: 'Share 2, keep 2!', highlight: '2', speak: '4 berries minus 2 equals 2' },
+            { label: '4 − 2 = 2', visualHtml: subVisual('🚗', 4, 2), sentence: '2 cars are still here.', highlight: '2 cars', speak: '4 cars minus 2 equals 2 cars' },
+            { label: '4 − 2 = 2', visualHtml: subVisual('⭐', 4, 2), sentence: 'Count 2 left over.', highlight: '2 left', speak: '4 stars minus 2 equals 2 stars' },
+            { label: '4 − 2 = 2', visualHtml: subVisual('🧁', 4, 2), sentence: 'Two cupcakes remain.', highlight: 'Two', speak: '4 cupcakes minus 2 equals 2 cupcakes' }
+          ]
+        },
+        {
+          id: 'sub-5-1', category: 'arithmetic', catLabel: 'Simple Subtraction', pillLabel: '5-1',
+          title: '5 − 1 = 4', subtitle: 'Take away 1 from 5 and 4 are left!',
+          speak: '5 minus 1 equals 4!',
+          color: 'linear-gradient(135deg, #818cf8, #4f46e5)', pillClass: 'bg-indigo-200 text-indigo-900', btnClass: 'btn-berry',
+          heroHtml: `<div class="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">5 − 1 = 4</div><div class="mt-2 bg-white/25 px-4 py-1.5 rounded-2xl">${subVisual('🍌', 5, 1)}</div>`,
+          examples: [
+            { label: '5 − 1 = 4', visualHtml: subVisual('🍌', 5, 1, 'text-2xl sm:text-3xl'), sentence: '4 bananas are left!', highlight: '4', speak: '5 bananas minus 1 equals 4' },
+            { label: '5 − 1 = 4', visualHtml: subVisual('🐸', 5, 1, 'text-2xl sm:text-3xl'), sentence: 'Four frogs stay.', highlight: 'Four', speak: '5 frogs minus 1 equals 4 frogs' },
+            { label: '5 − 1 = 4', visualHtml: subVisual('🍩', 5, 1, 'text-2xl sm:text-3xl'), sentence: 'Eat 1, 4 left!', highlight: '4 left', speak: '5 donuts minus 1 equals 4 donuts' },
+            { label: '5 − 1 = 4', visualHtml: subVisual('🌸', 5, 1, 'text-2xl sm:text-3xl'), sentence: 'Count 4 flowers.', highlight: '4', speak: '5 flowers minus 1 equals 4 flowers' }
+          ]
+        },
+        {
+          id: 'compare', category: 'arithmetic', catLabel: 'Compare', pillLabel: 'More/Less',
+          title: 'More, Less, Equal', subtitle: 'Compare groups to see which is bigger or the same!',
+          speak: 'More, less, and equal!',
+          color: 'linear-gradient(135deg, #2dd4bf, #0d9488)', pillClass: 'bg-teal-200 text-teal-900', btnClass: 'btn-mint',
+          heroHtml: `<div class="flex flex-col items-center gap-2 text-white font-extrabold text-3xl sm:text-4xl"><span>&gt; &nbsp; &lt; &nbsp; =</span><span class="text-xl bg-white/25 px-4 py-1 rounded-2xl">🍎🍎🍎 &gt; 🍎</span></div>`,
+          examples: [
+            { label: 'More', visualHtml: '<div class="text-2xl sm:text-3xl">🍎🍎🍎 <span class="text-emerald-600 font-black">vs</span> 🍎</div>', sentence: '3 is more than 1.', highlight: 'more', speak: '3 apples is more than 1 apple' },
+            { label: 'Less', visualHtml: '<div class="text-2xl sm:text-3xl">⭐ <span class="text-pink-600 font-black">vs</span> ⭐⭐⭐⭐</div>', sentence: '1 is less than 4.', highlight: 'less', speak: '1 star is less than 4 stars' },
+            { label: 'Equal (=)', visualHtml: '<div class="text-2xl sm:text-3xl">🍪🍪 <span class="text-sky-600 font-black">=</span> 🍪🍪</div>', sentence: '2 and 2 are equal!', highlight: 'equal', speak: '2 cookies and 2 cookies are equal' },
+            { label: 'Equal (=)', visualHtml: '<div class="text-2xl sm:text-3xl">🐶🐶🐶 <span class="text-sky-600 font-black">=</span> 🐱🐱🐱</div>', sentence: 'Both groups have 3!', highlight: 'Both', speak: '3 dogs and 3 cats are equal' }
+          ]
+        }
+      ];
+
+      const geometryItems = [
+        {
+          id: 'shape-circle', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Circle',
+          title: 'Circle', subtitle: 'Round and smooth with no corners!',
+          speak: 'Circle! A circle is round with no corners.',
+          color: 'linear-gradient(135deg, #ff7eb3, #ff4d6d)', pillClass: 'bg-pink-200 text-pink-900', btnClass: 'btn-coral',
+          heroHtml: SHAPE_SVGS.circle('#ffe066', '#ffffff', 130),
+          examples: [
+            { label: 'Clock', visualHtml: '<span class="text-6xl">🕒</span>', sentence: 'A clock is a circle.', highlight: 'circle', speak: 'A clock is a circle' },
+            { label: 'Pizza', visualHtml: '<span class="text-6xl">🍕</span>', sentence: 'A whole pizza is round!', highlight: 'round', speak: 'A pizza is round like a circle' },
+            { label: 'Ball', visualHtml: '<span class="text-6xl">⚽</span>', sentence: 'A ball rolls smoothly.', highlight: 'rolls', speak: 'A ball is round like a circle' },
+            { label: 'Sun', visualHtml: '<span class="text-6xl">☀️</span>', sentence: 'The sun is a circle!', highlight: 'circle', speak: 'The bright sun is a circle' }
+          ]
+        },
+        {
+          id: 'shape-square', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Square',
+          title: 'Square', subtitle: '4 equal sides and 4 corners!',
+          speak: 'Square! A square has 4 equal sides.',
+          color: 'linear-gradient(135deg, #38bdf8, #0284c7)', pillClass: 'bg-sky-200 text-sky-900', btnClass: 'btn-sky',
+          heroHtml: SHAPE_SVGS.square('#6ee7b7', '#ffffff', 124),
+          examples: [
+            { label: 'Gift Box', visualHtml: '<span class="text-6xl">🎁</span>', sentence: 'A gift box is square.', highlight: 'square', speak: 'A gift box is a square' },
+            { label: 'Window', visualHtml: '<span class="text-6xl">🪟</span>', sentence: '4 equal window sides.', highlight: '4 equal', speak: 'A window is a square' },
+            { label: 'Ice Cube', visualHtml: '<span class="text-6xl">🧊</span>', sentence: 'An ice cube face.', highlight: 'cube', speak: 'An ice cube has square sides' },
+            { label: 'Picture', visualHtml: '<span class="text-6xl">🖼️</span>', sentence: 'A square frame.', highlight: 'square', speak: 'A picture frame is a square' }
+          ]
+        },
+        {
+          id: 'shape-triangle', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Triangle',
+          title: 'Triangle', subtitle: '3 sides and 3 pointy corners!',
+          speak: 'Triangle! A triangle has 3 sides and 3 corners.',
+          color: 'linear-gradient(135deg, #34d399, #059669)', pillClass: 'bg-emerald-200 text-emerald-900', btnClass: 'btn-mint',
+          heroHtml: SHAPE_SVGS.triangle('#fbbf24', '#ffffff', 130),
+          examples: [
+            { label: 'Pizza Slice', visualHtml: '<span class="text-6xl">🍕</span>', sentence: 'A slice is a triangle!', highlight: 'triangle', speak: 'A pizza slice is a triangle' },
+            { label: 'Mountain', visualHtml: '<span class="text-6xl">⛰️</span>', sentence: 'A tall pointy peak.', highlight: 'pointy', speak: 'A mountain looks like a triangle' },
+            { label: 'Tent', visualHtml: '<span class="text-6xl">⛺</span>', sentence: 'A camp tent has 3 sides.', highlight: '3 sides', speak: 'A tent is a triangle' },
+            { label: 'Flag', visualHtml: '<span class="text-6xl">🚩</span>', sentence: 'A triangle flag.', highlight: 'triangle', speak: 'A flag is shaped like a triangle' }
+          ]
+        },
+        {
+          id: 'shape-rectangle', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Rectangle',
+          title: 'Rectangle', subtitle: '2 long sides and 2 short sides!',
+          speak: 'Rectangle! Two long sides and two short sides.',
+          color: 'linear-gradient(135deg, #fbbf24, #f97316)', pillClass: 'bg-amber-200 text-amber-900', btnClass: 'btn-gold',
+          heroHtml: SHAPE_SVGS.rectangle('#38bdf8', '#ffffff', 148),
+          examples: [
+            { label: 'Door', visualHtml: '<span class="text-6xl">🚪</span>', sentence: 'A door is a tall rectangle.', highlight: 'rectangle', speak: 'A door is a rectangle' },
+            { label: 'Book', visualHtml: '<span class="text-6xl">📕</span>', sentence: 'A book has 2 long sides.', highlight: '2 long', speak: 'A book is a rectangle' },
+            { label: 'Envelope', visualHtml: '<span class="text-6xl">✉️</span>', sentence: 'Mail is a rectangle.', highlight: 'rectangle', speak: 'An envelope is a rectangle' },
+            { label: 'Bus', visualHtml: '<span class="text-6xl">🚌</span>', sentence: 'A long yellow bus.', highlight: 'long', speak: 'A bus is shaped like a rectangle' }
+          ]
+        },
+        {
+          id: 'shape-star', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Star',
+          title: 'Star', subtitle: '5 sparkly points in the sky!',
+          speak: 'Star! A star has 5 sparkly points.',
+          color: 'linear-gradient(135deg, #c084fc, #7c3aed)', pillClass: 'bg-purple-200 text-purple-900', btnClass: 'btn-berry',
+          heroHtml: SHAPE_SVGS.star('#fde047', '#ffffff', 132),
+          examples: [
+            { label: 'Night Sky', visualHtml: '<span class="text-6xl">🌟</span>', sentence: 'Twinkle little star!', highlight: 'star', speak: 'Twinkle twinkle little star' },
+            { label: 'Starfish', visualHtml: '<span class="text-6xl">⭐</span>', sentence: '5 pointy arms.', highlight: '5 pointy', speak: 'A star has 5 pointy arms' },
+            { label: 'Magic Wand', visualHtml: '<span class="text-6xl">🪄</span>', sentence: 'Sparkly star magic.', highlight: 'star', speak: 'A magic wand has a star' },
+            { label: 'Award', visualHtml: '<span class="text-6xl">🏅</span>', sentence: 'You are a star!', highlight: 'star', speak: 'You are a shiny star' }
+          ]
+        },
+        {
+          id: 'shape-heart', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Heart',
+          title: 'Heart', subtitle: 'The shape of love and kindness!',
+          speak: 'Heart! A heart means love and kindness.',
+          color: 'linear-gradient(135deg, #fb7185, #e11d48)', pillClass: 'bg-rose-200 text-rose-900', btnClass: 'btn-coral',
+          heroHtml: SHAPE_SVGS.heart('#ffffff', '#ffe4e6', 126),
+          examples: [
+            { label: 'Red Heart', visualHtml: '<span class="text-6xl">❤️</span>', sentence: 'I love you!', highlight: 'love', speak: 'Red heart means love' },
+            { label: 'Balloon', visualHtml: '<span class="text-6xl">💖</span>', sentence: 'A sparkly pink heart.', highlight: 'heart', speak: 'A sparkly pink heart' },
+            { label: 'Card', visualHtml: '<span class="text-6xl">💌</span>', sentence: 'A sweet heart note.', highlight: 'heart', speak: 'A heart note' },
+            { label: 'Hug', visualHtml: '<span class="text-6xl">🤗</span>', sentence: 'Warm heart hugs.', highlight: 'heart', speak: 'Warm heart hugs' }
+          ]
+        },
+        {
+          id: 'shape-oval', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Oval',
+          title: 'Oval', subtitle: 'Like a stretched-out egg circle!',
+          speak: 'Oval! An oval looks like an egg.',
+          color: 'linear-gradient(135deg, #818cf8, #4f46e5)', pillClass: 'bg-indigo-200 text-indigo-900', btnClass: 'btn-sky',
+          heroHtml: SHAPE_SVGS.oval('#f472b6', '#ffffff', 142),
+          examples: [
+            { label: 'Egg', visualHtml: '<span class="text-6xl">🥚</span>', sentence: 'An egg is an oval!', highlight: 'oval', speak: 'An egg is shaped like an oval' },
+            { label: 'Watermelon', visualHtml: '<span class="text-6xl">🍉</span>', sentence: 'Big oval melon.', highlight: 'oval', speak: 'A watermelon is an oval' },
+            { label: 'Lemon', visualHtml: '<span class="text-6xl">🍋</span>', sentence: 'A sour oval lemon.', highlight: 'oval', speak: 'A lemon is an oval' },
+            { label: 'Football', visualHtml: '<span class="text-6xl">🏈</span>', sentence: 'A bumpy oval ball.', highlight: 'oval', speak: 'A football is an oval' }
+          ]
+        },
+        {
+          id: 'shape-diamond', category: 'geometry', catLabel: 'Geometry', pillLabel: 'Diamond',
+          title: 'Diamond', subtitle: '4 slanted sides like a kite!',
+          speak: 'Diamond! A diamond looks like a shiny kite.',
+          color: 'linear-gradient(135deg, #2dd4bf, #0d9488)', pillClass: 'bg-teal-200 text-teal-900', btnClass: 'btn-mint',
+          heroHtml: SHAPE_SVGS.diamond('#ffe066', '#ffffff', 128),
+          examples: [
+            { label: 'Kite', visualHtml: '<span class="text-6xl">🪁</span>', sentence: 'Fly a diamond kite!', highlight: 'diamond', speak: 'A kite is shaped like a diamond' },
+            { label: 'Gem', visualHtml: '<span class="text-6xl">💎</span>', sentence: 'A shiny blue diamond.', highlight: 'diamond', speak: 'A shiny gem is a diamond' },
+            { label: 'Ring', visualHtml: '<span class="text-6xl">💍</span>', sentence: 'A sparkly diamond ring.', highlight: 'diamond', speak: 'A diamond ring' },
+            { label: 'Card Suit', visualHtml: '<span class="text-6xl">♦️</span>', sentence: 'Red diamond shape!', highlight: 'diamond', speak: 'Red diamond shape' }
+          ]
+        }
+      ];
+
+      const simpleMathItems = [
+        {
+          id: 'patterns', category: 'simple', catLabel: 'Patterns', pillLabel: 'Patterns',
+          title: 'AB Patterns', subtitle: 'Colors and shapes that repeat!',
+          speak: 'Patterns! Red, blue, red, blue repeats over and over.',
+          color: 'linear-gradient(135deg, #f472b6, #9333ea)', pillClass: 'bg-pink-200 text-pink-900', btnClass: 'btn-berry',
+          heroHtml: `<div class="text-5xl sm:text-6xl tracking-widest bg-white/25 px-5 py-3 rounded-3xl">🔴🔵🔴🔵</div>`,
+          examples: [
+            { label: 'Colors', visualHtml: '<div class="text-3xl sm:text-4xl">🔴🔵🔴🔵</div>', sentence: 'Red, blue, red, blue!', highlight: 'red, blue', speak: 'Red, blue, red, blue' },
+            { label: 'Stars & Moons', visualHtml: '<div class="text-3xl sm:text-4xl">⭐🌙⭐🌙</div>', sentence: 'Star, moon repeats!', highlight: 'repeats', speak: 'Star, moon, star, moon' },
+            { label: 'Fruit Pattern', visualHtml: '<div class="text-3xl sm:text-4xl">🍎🍌🍎🍌</div>', sentence: 'What comes next? 🍎!', highlight: 'next', speak: 'Apple, banana, apple, banana' },
+            { label: 'Happy Pattern', visualHtml: '<div class="text-3xl sm:text-4xl">😊😮😊😮</div>', sentence: 'AB pattern faces!', highlight: 'AB pattern', speak: 'Happy, surprised, happy, surprised' }
+          ]
+        },
+        {
+          id: 'big-small', category: 'simple', catLabel: 'Compare Size', pillLabel: 'Big/Small',
+          title: 'Big vs. Small', subtitle: 'Compare how huge or tiny things are!',
+          speak: 'Big versus small! An elephant is big, an ant is small.',
+          color: 'linear-gradient(135deg, #fbbf24, #f97316)', pillClass: 'bg-amber-200 text-amber-900', btnClass: 'btn-gold',
+          heroHtml: `<div class="flex items-end justify-center gap-4"><span class="text-7xl sm:text-8xl leading-none">🐘</span><span class="text-3xl sm:text-4xl leading-none">🐁</span></div>`,
+          examples: [
+            { label: 'Big', visualHtml: '<span class="text-7xl">🐘</span>', sentence: 'An elephant is big!', highlight: 'big', speak: 'An elephant is very big' },
+            { label: 'Small', visualHtml: '<span class="text-4xl">🐜</span>', sentence: 'An ant is small!', highlight: 'small', speak: 'An ant is very small' },
+            { label: 'Big Ball', visualHtml: '<span class="text-7xl">🏀</span>', sentence: 'A big bouncy ball.', highlight: 'big', speak: 'A big ball' },
+            { label: 'Small Berry', visualHtml: '<span class="text-4xl">🫐</span>', sentence: 'A tiny little berry.', highlight: 'tiny', speak: 'A small berry' }
+          ]
+        },
+        {
+          id: 'tall-short', category: 'simple', catLabel: 'Compare Height', pillLabel: 'Tall/Short',
+          title: 'Tall vs. Short', subtitle: 'Look up high for tall, down low for short!',
+          speak: 'Tall versus short! A giraffe is tall, a puppy is short.',
+          color: 'linear-gradient(135deg, #34d399, #059669)', pillClass: 'bg-emerald-200 text-emerald-900', btnClass: 'btn-mint',
+          heroHtml: `<div class="flex items-end justify-center gap-4"><span class="text-7xl sm:text-8xl leading-none">🦒</span><span class="text-4xl leading-none">🐶</span></div>`,
+          examples: [
+            { label: 'Tall', visualHtml: '<span class="text-7xl">🦒</span>', sentence: 'A giraffe is tall!', highlight: 'tall', speak: 'A giraffe is very tall' },
+            { label: 'Short', visualHtml: '<span class="text-4xl">🐇</span>', sentence: 'A bunny is short.', highlight: 'short', speak: 'A bunny is short' },
+            { label: 'Tall Tree', visualHtml: '<span class="text-7xl">🌲</span>', sentence: 'Reach up tall!', highlight: 'tall', speak: 'A tall pine tree' },
+            { label: 'Short Flower', visualHtml: '<span class="text-4xl">🌼</span>', sentence: 'A short daisy.', highlight: 'short', speak: 'A short little flower' }
+          ]
+        },
+        {
+          id: 'count-by-2', category: 'simple', catLabel: 'Skip Counting', pillLabel: 'By 2s',
+          title: 'Count by 2s', subtitle: 'Jump by twos: 2, 4, 6, 8!',
+          speak: 'Counting by twos! 2, 4, 6, 8!',
+          color: 'linear-gradient(135deg, #38bdf8, #0284c7)', pillClass: 'bg-sky-200 text-sky-900', btnClass: 'btn-sky',
+          heroHtml: `<div class="text-4xl sm:text-5xl font-extrabold text-white drop-shadow-[0_5px_0_rgba(0,0,0,0.18)]">2, 4, 6, 8</div><div class="mt-2 text-2xl sm:text-3xl bg-white/25 px-4 py-1.5 rounded-2xl">👟👟  🧦🧦</div>`,
+          examples: [
+            { label: '2 Shoes', visualHtml: '<div class="text-4xl">👟👟</div>', sentence: '1 pair makes 2!', highlight: '2', speak: '2 shoes' },
+            { label: '4 Socks', visualHtml: '<div class="text-4xl">🧦🧦 🧦🧦</div>', sentence: '2 pairs make 4!', highlight: '4', speak: '4 socks' },
+            { label: '6 Cherries', visualHtml: '<div class="text-4xl">🍒 🍒 🍒</div>', sentence: 'Count by 2s: 6!', highlight: '6', speak: '6 cherries' },
+            { label: '8 Eyes', visualHtml: '<div class="text-3xl sm:text-4xl">👀 👀 👀 👀</div>', sentence: '4 pairs make 8!', highlight: '8', speak: '8 eyes' }
+          ]
+        }
+      ];
+
+      const MATH_DATA = [...countingItems, ...arithmeticExtras, ...geometryItems, ...simpleMathItems];
+
+      const QUIZ_BANK = [
+        { q: 'How many stars do you see?', speak: 'How many stars do you see?', visualHtml: repeatEmoji('⭐', 3, 'text-5xl sm:text-6xl'), answer: '3', choices: ['2','3','4','5'] },
+        { q: 'Count the yummy apples!', speak: 'Count the yummy apples!', visualHtml: repeatEmoji('🍎', 5, 'text-4xl sm:text-5xl'), answer: '5', choices: ['3','4','5','6'] },
+        { q: 'How many happy frogs?', speak: 'How many happy frogs?', visualHtml: repeatEmoji('🐸', 4, 'text-5xl sm:text-6xl'), answer: '4', choices: ['2','3','4','6'] },
+        { q: 'How many balloons?', speak: 'How many balloons?', visualHtml: repeatEmoji('🎈', 2, 'text-5xl sm:text-6xl'), answer: '2', choices: ['1','2','3','4'] },
+        { q: 'What is 1 + 1?', speak: 'What is 1 plus 1?', visualHtml: '<div class="text-4xl sm:text-5xl font-extrabold text-purple-700">1 + 1 = ?<br><span class="text-3xl sm:text-4xl">🍎 + 🍎</span></div>', answer: '2', choices: ['1','2','3','4'] },
+        { q: 'What is 2 + 1?', speak: 'What is 2 plus 1?', visualHtml: '<div class="text-4xl sm:text-5xl font-extrabold text-purple-700">2 + 1 = ?<br><span class="text-3xl sm:text-4xl">🍌🍌 + 🍌</span></div>', answer: '3', choices: ['2','3','4','5'] },
+        { q: 'What is 2 + 2?', speak: 'What is 2 plus 2?', visualHtml: '<div class="text-4xl sm:text-5xl font-extrabold text-purple-700">2 + 2 = ?<br><span class="text-3xl sm:text-4xl">🍓🍓 + 🍓🍓</span></div>', answer: '4', choices: ['3','4','5','6'] },
+        { q: 'What is 3 + 2?', speak: 'What is 3 plus 2?', visualHtml: '<div class="text-4xl sm:text-5xl font-extrabold text-purple-700">3 + 2 = ?<br><span class="text-3xl sm:text-4xl">⭐⭐⭐ + ⭐⭐</span></div>', answer: '5', choices: ['3','4','5','6'] },
+        { q: 'What is 3 − 1?', speak: 'What is 3 minus 1?', visualHtml: `<div class="text-3xl sm:text-4xl font-extrabold text-purple-700">3 − 1 = ?${subVisual('🍪', 3, 1, 'text-4xl mt-1')}</div>`, answer: '2', choices: ['1','2','3','4'] },
+        { q: 'What is 5 − 1?', speak: 'What is 5 minus 1?', visualHtml: `<div class="text-3xl sm:text-4xl font-extrabold text-purple-700">5 − 1 = ?${subVisual('🍎', 5, 1, 'text-3xl sm:text-4xl mt-1')}</div>`, answer: '4', choices: ['2','3','4','5'] },
+        { q: 'Which shape is this?', speak: 'Which shape is this?', visualHtml: SHAPE_SVGS.circle('#ff5c8a', '#ffffff', 108), answer: 'Circle', choices: ['Circle','Square','Triangle','Star'] },
+        { q: 'Which shape has 4 equal sides?', speak: 'Which shape is this?', visualHtml: SHAPE_SVGS.square('#38bdf8', '#ffffff', 104), answer: 'Square', choices: ['Oval','Square','Diamond','Heart'] },
+        { q: 'Which shape has 3 corners?', speak: 'Which shape is this?', visualHtml: SHAPE_SVGS.triangle('#34d399', '#ffffff', 108), answer: 'Triangle', choices: ['Circle','Triangle','Rectangle','Star'] },
+        { q: 'Which shape is this?', speak: 'Which shape is this?', visualHtml: SHAPE_SVGS.star('#fde047', '#ffffff', 110), answer: 'Star', choices: ['Star','Heart','Oval','Square'] },
+        { q: 'Which shape is this?', speak: 'Which shape is this?', visualHtml: SHAPE_SVGS.heart('#fb7185', '#ffffff', 108), answer: 'Heart', choices: ['Diamond','Heart','Circle','Triangle'] },
+        { q: 'What comes next?', speak: 'Red, blue, red, blue. What comes next?', visualHtml: '<div class="text-4xl sm:text-5xl">🔴🔵🔴🔵 <span class="text-purple-700 font-black">?</span></div>', answer: '🔴', choices: ['🔴','🟢','🟡','🟣'] }
+      ];
+
+      /***********************************************************************
+       * 3. APP STATE & SAFE LOCALSTORAGE
+       ***********************************************************************/
+      const COINS_STORAGE_KEY = 'learn-math-v1-coins';
+      const state = {
+        screen: 'home',
+        currentIndex: 0,
+        lastRandomIndex: -1,
+        coins: 0,
+        isMuted: false,
+        isPaused: false,
+        quizIndex: -1,
+        quizSolved: false
+      };
+
+      function loadCoins() {
+        try {
+          const saved = localStorage.getItem(COINS_STORAGE_KEY);
+          if (saved !== null) state.coins = Math.max(0, parseInt(saved, 10) || 0);
+        } catch (e) { /* storage unavailable */ }
+      }
+
+      function saveCoins() {
+        try {
+          localStorage.setItem(COINS_STORAGE_KEY, String(state.coins));
+        } catch (e) { /* storage unavailable */ }
+      }
+
+      /***********************************************************************
+       * 4. SAFE WEB AUDIO API + SYNCHRONOUS WEB SPEECH API ENGINE
+       ***********************************************************************/
+      let audioCtx = null;
+      let selectedVoice = null;
+      let availableVoices = [];
+      let toastTimeout = null;
+      let spokenResetTimeout = null;
+      window.__activeUtterances = window.__activeUtterances || [];
+
+      function showToast(text, icon = '🔊') {
+        try {
+          const toast = document.getElementById('sound-toast');
+          const iconEl = document.getElementById('sound-toast-icon');
+          const textEl = document.getElementById('sound-toast-text');
+          if (!toast || !iconEl || !textEl) return;
+          iconEl.textContent = icon;
+          textEl.textContent = text;
+          toast.classList.add('show');
+          clearTimeout(toastTimeout);
+          toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+        } catch (e) { /* ignore */ }
+      }
+
+      function ensureAudioUnlocked() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.16, delay = 0) {
+        if (state.isMuted) return;
+        try {
+          const ctx = ensureAudioUnlocked();
+          if (!ctx) return;
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, t);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + duration);
+          }
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.03);
+        } catch (e) { /* ignore audio failure */ }
+      }
+
+      function playPopSound() { playTone(380, 740, 0.09, 'sine', 0.15, 0); }
+      function playChimeSound() {
+        playTone(523.25, 523.25, 0.18, 'triangle', 0.14, 0);
+        playTone(659.25, 659.25, 0.22, 'triangle', 0.14, 0.06);
+      }
+      function playWinFanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, f, 0.34, 'triangle', 0.16, i * 0.08));
+      }
+      function playCoinDing() {
+        playTone(987.77, 987.77, 0.12, 'sine', 0.16, 0.02);
+        playTone(1318.51, 1318.51, 0.32, 'sine', 0.16, 0.11);
+      }
+      function playTryAgainBounce() { playTone(290, 195, 0.22, 'sine', 0.14, 0); }
+
+      function loadPreferredVoice() {
+        const statusPill = document.getElementById('voice-status-pill');
+        const selectEl = document.getElementById('voice-select');
+        try {
+          if (!('speechSynthesis' in window)) {
+            if (statusPill) statusPill.textContent = 'Voice: Unavailable';
+            return;
+          }
+          const voices = window.speechSynthesis.getVoices() || [];
+          availableVoices = voices;
+          if (voices.length === 0) {
+            if (statusPill) statusPill.textContent = 'Voice: Default (en-US)';
+            return;
+          }
+          const prevName = selectedVoice ? selectedVoice.name : '';
+          selectedVoice =
+            voices.find(v => v.name === prevName) ||
+            voices.find(v => /en-US/i.test(v.lang) && v.localService) ||
+            voices.find(v => /en-US/i.test(v.lang)) ||
+            voices.find(v => /^en/i.test(v.lang)) ||
+            voices[0];
+
+          if (statusPill) {
+            statusPill.textContent = selectedVoice ? `Voice: ${selectedVoice.lang}` : 'Voice: Default';
+          }
+          if (selectEl) {
+            const enVoices = voices.filter(v => /^en/i.test(v.lang));
+            const list = enVoices.length > 0 ? enVoices : voices;
+            selectEl.innerHTML = '';
+            list.forEach(v => {
+              const opt = document.createElement('option');
+              opt.value = v.name;
+              opt.textContent = `${v.name} (${v.lang})`;
+              if (selectedVoice && v.name === selectedVoice.name) opt.selected = true;
+              selectEl.appendChild(opt);
+            });
+          }
+        } catch (e) {
+          if (statusPill) statusPill.textContent = 'Voice: Unavailable';
+        }
+      }
+
+      function setSpeakerPulse(iconEl, active) {
+        try {
+          if (iconEl) iconEl.classList.toggle('speaker-active', active);
+        } catch (e) { /* ignore */ }
+      }
+
+      function showSpokenSubtitle(text) {
+        try {
+          const sub = document.getElementById('spoken-phrase-subtitle');
+          if (!sub) return;
+          sub.textContent = `🗣️ "${text}"`;
+          clearTimeout(spokenResetTimeout);
+          spokenResetTimeout = setTimeout(() => {
+            sub.textContent = 'Swipe left/right or tap any card!';
+          }, 3200);
+        } catch (e) { /* ignore */ }
+      }
+
+      function speakText(text, pulseIconEl = null, playChimeFirst = false) {
+        ensureAudioUnlocked();
+        if (state.isMuted) return;
+        if (playChimeFirst) playChimeSound();
+
+        try {
+          if (!('speechSynthesis' in window)) {
+            showToast('Speech not supported on this browser', '⚠️');
+            return;
+          }
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.volume = 1;
+          utter.rate = 0.92;
+          utter.pitch = 1.05;
+          utter.lang = 'en-US';
+          if (selectedVoice) utter.voice = selectedVoice;
+
+          window.__activeUtterances.push(utter);
+          const cleanup = () => {
+            window.__activeUtterances = window.__activeUtterances.filter(u => u !== utter);
+            setSpeakerPulse(pulseIconEl, false);
+          };
+
+          setSpeakerPulse(pulseIconEl, true);
+          showSpokenSubtitle(text);
+
+          utter.onend = cleanup;
+          utter.onerror = (evt) => {
+            cleanup();
+            const code = evt && evt.error ? evt.error : 'error';
+            if (code !== 'interrupted' && code !== 'canceled') {
+              showToast(`Voice error: ${code}`, '⚠️');
+            }
+          };
+
+          // Synchronous speak() inside user gesture
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          setSpeakerPulse(pulseIconEl, false);
+          showToast('Voice unavailable', '⚠️');
+        }
+      }
+
+      /***********************************************************************
+       * 5. SPARKLES, CONFETTI & FLYING COINS
+       ***********************************************************************/
+      function initSparkleBackground() {
+        const container = document.getElementById('sparkle-bg');
+        if (!container) return;
+        const icons = ['✨', '⭐', '🌟', '💫', '🫧'];
+        for (let i = 0; i < 18; i++) {
+          const el = document.createElement('div');
+          el.className = 'bg-star';
+          el.textContent = icons[i % icons.length];
+          el.style.left = `${Math.random() * 94 + 2}%`;
+          el.style.top = `${Math.random() * 92 + 2}%`;
+          el.style.fontSize = `${1 + Math.random() * 1.1}rem`;
+          el.style.setProperty('--dur', `${3.2 + Math.random() * 3.5}s`);
+          el.style.setProperty('--delay', `${Math.random() * 3}s`);
+          container.appendChild(el);
+        }
+      }
+
+      let confettiParticles = [];
+      let confettiRAF = null;
+      let confettiCanvas = null;
+      let cCtx = null;
+
+      function initConfetti() {
+        confettiCanvas = document.getElementById('confetti-canvas');
+        if (!confettiCanvas) return;
+        cCtx = confettiCanvas.getContext('2d');
+        const resize = () => {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', resize);
+        resize();
+      }
+
+      function launchConfetti(count = 70) {
+        if (!confettiCanvas || !cCtx) return;
+        const colors = ['#ff5c8a', '#ffb703', '#10b981', '#0ea5e9', '#a855f7', '#fde047'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.42;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 9;
+          confettiParticles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: 7 + Math.random() * 7,
+            color: colors[i % colors.length],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 1,
+            shape: i % 3 === 0 ? 'circle' : 'rect'
+          });
+        }
+        if (!confettiRAF) animateConfetti();
+      }
+
+      function animateConfetti() {
+        if (!cCtx || !confettiCanvas) return;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          p.life -= 0.015;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          if (p.shape === 'circle') {
+            cCtx.beginPath();
+            cCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            cCtx.fill();
+          } else {
+            cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+          }
+          cCtx.restore();
+        });
+        if (confettiParticles.length > 0) {
+          confettiRAF = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiRAF = null;
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      function flyCoinToCounter(sourceEl) {
+        try {
+          const targetEl = document.getElementById('coin-badge');
+          if (!sourceEl || !targetEl) return;
+          const sRect = sourceEl.getBoundingClientRect();
+          const tRect = targetEl.getBoundingClientRect();
+          const coin = document.createElement('div');
+          coin.className = 'flying-coin';
+          coin.textContent = '🪙';
+          coin.style.left = `${sRect.left + sRect.width / 2 - 22}px`;
+          coin.style.top = `${sRect.top + sRect.height / 2 - 22}px`;
+          document.body.appendChild(coin);
+          requestAnimationFrame(() => {
+            const dx = (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2);
+            const dy = (tRect.top + tRect.height / 2) - (sRect.top + sRect.height / 2);
+            coin.style.transform = `translate(${dx}px, ${dy}px) scale(0.45) rotate(360deg)`;
+            coin.style.opacity = '0.25';
+          });
+          setTimeout(() => coin.remove(), 800);
+        } catch (e) { /* ignore */ }
+      }
+
+      /***********************************************************************
+       * 6. INITIALIZE & BIND ALL CONTROLS INSIDE DOMContentLoaded
+       ***********************************************************************/
+      document.addEventListener('DOMContentLoaded', function () {
+        loadCoins();
+        initSparkleBackground();
+        initConfetti();
+
+        const topBar = document.getElementById('top-bar');
+        const homeScreen = document.getElementById('home-screen');
+        const learnScreen = document.getElementById('learn-screen');
+        const matchScreen = document.getElementById('match-screen');
+        const pauseModal = document.getElementById('pause-modal');
+        const heroSpeakerIcon = document.getElementById('hero-speaker-icon');
+        const quizSpeakerIcon = document.getElementById('quiz-speaker-icon');
+        const testVoiceIcon = document.getElementById('test-voice-icon');
+        const testChimeIcon = document.getElementById('test-chime-icon');
+
+        try {
+          if ('speechSynthesis' in window) {
+            loadPreferredVoice();
+            window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
+          }
+        } catch (e) { /* ignore */ }
+
+        function updateCoinDisplay(animate = false) {
+          document.getElementById('coin-count').textContent = state.coins;
+          document.getElementById('home-coin-count').textContent = state.coins;
+          if (animate) {
+            const icon = document.getElementById('coin-icon');
+            icon.classList.remove('animate-coin-spin');
+            void icon.offsetWidth;
+            icon.classList.add('animate-coin-spin');
+          }
+        }
+
+        function updateStageTabs() {
+          document.querySelectorAll('.stage-tab').forEach(btn => {
+            const num = Number(btn.dataset.stage);
+            const active = state.screen === `stage${num}`;
+            btn.classList.toggle('btn-sky', active && num === 1);
+            btn.classList.toggle('btn-berry', active && num === 2);
+            btn.classList.toggle('btn-mint', active && num === 3);
+            btn.classList.toggle('btn-white', !active);
+          });
+        }
+
+        function updateCategoryAndPills(currentItem) {
+          document.querySelectorAll('.cat-tab').forEach(btn => {
+            const active = btn.dataset.cat === currentItem.category;
+            btn.classList.toggle('btn-sky', active && btn.dataset.cat === 'arithmetic');
+            btn.classList.toggle('btn-berry', active && btn.dataset.cat === 'geometry');
+            btn.classList.toggle('btn-mint', active && btn.dataset.cat === 'simple');
+            btn.classList.toggle('btn-white', !active);
+          });
+
+          const bar = document.getElementById('quick-jump-bar');
+          bar.innerHTML = '';
+          MATH_DATA.forEach((item, idx) => {
+            if (item.category !== currentItem.category) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const active = idx === state.currentIndex;
+            btn.className = `bubble-btn shrink-0 text-xs font-bold px-3 py-1 rounded-full border-2 ${active ? item.btnClass : 'btn-white'}`;
+            btn.textContent = item.pillLabel;
+            btn.addEventListener('click', () => {
+              playPopSound();
+              state.currentIndex = idx;
+              renderConcept(idx, true);
+            });
+            bar.appendChild(btn);
+          });
+        }
+
+        function renderConcept(index, autoSpeak = false) {
+          const item = MATH_DATA[index];
+          const heroCard = document.getElementById('concept-hero-card');
+          heroCard.style.background = item.color;
+          heroCard.classList.remove('animate-pop-in');
+          void heroCard.offsetWidth;
+          heroCard.classList.add('animate-pop-in');
+
+          document.getElementById('learn-stage-badge').textContent = item.catLabel;
+          document.getElementById('learn-progress-badge').textContent =
+            state.screen === 'stage1' ? `${index + 1} / ${MATH_DATA.length}` : '🎲 Surprise!';
+          document.getElementById('hero-visual').innerHTML = item.heroHtml;
+          document.getElementById('concept-title').textContent = item.title;
+          document.getElementById('concept-subtitle').textContent = item.subtitle;
+
+          const pct = ((index + 1) / MATH_DATA.length) * 100;
+          document.getElementById('sequence-progress-bar').style.width = `${pct}%`;
+
+          if (state.screen === 'stage1') updateCategoryAndPills(item);
+
+          const grid = document.getElementById('examples-grid');
+          grid.innerHTML = '';
+          item.examples.forEach((ex, i) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'example-card bubble-card rounded-[2rem] p-3 sm:p-5 flex flex-col items-center justify-center gap-2 text-center animate-pop-in border-4 border-white relative';
+            card.style.animationDelay = `${i * 0.05}s`;
+            const speakerId = `ex-speaker-${i}`;
+            card.innerHTML = `
+              <span id="${speakerId}" class="absolute top-2.5 right-3 text-base opacity-60">🔊</span>
+              <div class="flex items-center justify-center min-h-[60px] sm:min-h-[72px]">${ex.visualHtml}</div>
+              <span class="inline-block text-xs sm:text-sm font-extrabold px-3 py-0.5 rounded-full ${item.pillClass}">${ex.label}</span>
+              <span class="text-sm sm:text-base md:text-lg font-bold text-slate-700 leading-snug">${highlightSentence(ex.sentence, ex.highlight, item.pillClass)}</span>
+            `;
+            card.addEventListener('click', () => {
+              playPopSound();
+              card.classList.remove('animate-tap-pop', 'border-white');
+              card.classList.add('border-amber-300');
+              void card.offsetWidth;
+              card.classList.add('animate-tap-pop');
+              setTimeout(() => {
+                card.classList.remove('border-amber-300');
+                card.classList.add('border-white');
+              }, 700);
+              speakText(ex.speak || `${ex.label}. ${ex.sentence}`, document.getElementById(speakerId), false);
+            });
+            grid.appendChild(card);
+          });
+
+          if (autoSpeak) speakText(item.speak, heroSpeakerIcon, true);
+        }
+
+        function nextConcept() {
+          state.currentIndex = (state.currentIndex + 1) % MATH_DATA.length;
+          renderConcept(state.currentIndex, true);
+        }
+
+        function prevConcept() {
+          state.currentIndex = (state.currentIndex - 1 + MATH_DATA.length) % MATH_DATA.length;
+          renderConcept(state.currentIndex, true);
+        }
+
+        function pickRandomConcept(autoSpeak = true) {
+          let next;
+          do {
+            next = Math.floor(Math.random() * MATH_DATA.length);
+          } while (next === state.lastRandomIndex && MATH_DATA.length > 1);
+          state.lastRandomIndex = next;
+          state.currentIndex = next;
+          renderConcept(next, autoSpeak);
+        }
+
+        function startQuizRound() {
+          state.quizSolved = false;
+          let idx;
+          do {
+            idx = Math.floor(Math.random() * QUIZ_BANK.length);
+          } while (idx === state.quizIndex && QUIZ_BANK.length > 1);
+          state.quizIndex = idx;
+
+          const quiz = QUIZ_BANK[idx];
+          document.getElementById('quiz-question').textContent = quiz.q;
+          document.getElementById('quiz-visual').innerHTML = quiz.visualHtml;
+          document.getElementById('quiz-feedback').innerHTML =
+            '<span class="text-base sm:text-lg font-bold text-slate-500">Tap the matching answer below!</span>';
+
+          const shuffled = [...quiz.choices];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+
+          const btnStyles = ['btn-sky', 'btn-coral', 'btn-berry', 'btn-mint'];
+          const grid = document.getElementById('quiz-choices-grid');
+          grid.innerHTML = '';
+          shuffled.forEach((choice, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `bubble-btn ${btnStyles[i % btnStyles.length]} rounded-3xl p-5 sm:p-6 flex items-center justify-center text-center animate-pop-in`;
+            btn.style.animationDelay = `${i * 0.05}s`;
+            btn.innerHTML = `<span class="text-3xl sm:text-4xl font-extrabold leading-none">${choice}</span>`;
+            btn.addEventListener('click', () => {
+              if (state.quizSolved) return;
+              if (choice === quiz.answer) {
+                state.quizSolved = true;
+                btn.classList.add('animate-tap-pop', 'ring-4', 'ring-amber-300');
+                playWinFanfare();
+                playCoinDing();
+                launchConfetti(80);
+                speakText(`Yay! The answer is ${quiz.answer}! You won a gold coin!`, quizSpeakerIcon, false);
+                state.coins += 1;
+                saveCoins();
+                flyCoinToCounter(btn);
+                setTimeout(() => updateCoinDisplay(true), 450);
+                document.getElementById('quiz-feedback').innerHTML =
+                  '<span class="inline-flex items-center gap-2 text-lg sm:text-2xl font-extrabold text-emerald-600 animate-pop-in">🎉 Yay! You got it! +1 Gold Coin! 🪙</span>';
+              } else {
+                playTryAgainBounce();
+                btn.classList.remove('animate-wobble');
+                void btn.offsetWidth;
+                btn.classList.add('animate-wobble', 'opacity-75');
+                speakText('Almost! Try again!', quizSpeakerIcon, false);
+                document.getElementById('quiz-feedback').innerHTML =
+                  '<span class="text-base sm:text-xl font-extrabold text-pink-500">💛 Almost! Try again! You got this!</span>';
+              }
+            });
+            grid.appendChild(btn);
+          });
+
+          speakText(quiz.speak, quizSpeakerIcon, true);
+        }
+
+        function switchScreen(target) {
+          ensureAudioUnlocked();
+          state.screen = target;
+          state.isPaused = false;
+          pauseModal.classList.add('hidden');
+
+          homeScreen.classList.toggle('hidden', target !== 'home');
+          topBar.classList.toggle('hidden', target === 'home');
+          learnScreen.classList.toggle('hidden', !(target === 'stage1' || target === 'stage2'));
+          matchScreen.classList.toggle('hidden', target !== 'stage3');
+
+          updateStageTabs();
+
+          if (target === 'stage1') {
+            document.getElementById('stage1-controls').classList.remove('hidden');
+            document.getElementById('stage2-controls').classList.add('hidden');
+            document.getElementById('quick-jump-wrap').classList.remove('hidden');
+            document.getElementById('sequence-progress-wrap').classList.remove('hidden');
+            renderConcept(state.currentIndex, true);
+          } else if (target === 'stage2') {
+            document.getElementById('stage1-controls').classList.add('hidden');
+            document.getElementById('stage2-controls').classList.remove('hidden');
+            document.getElementById('quick-jump-wrap').classList.add('hidden');
+            document.getElementById('sequence-progress-wrap').classList.add('hidden');
+            pickRandomConcept(true);
+          } else if (target === 'stage3') {
+            startQuizRound();
+          }
+        }
+
+        // Welcome screen buttons
+        document.querySelectorAll('[data-start-stage]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playPopSound();
+            switchScreen(`stage${btn.dataset.startStage}`);
+          });
+        });
+
+        // Audio bar controls
+        document.getElementById('test-chime-btn').addEventListener('click', () => {
+          state.isMuted = false;
+          document.getElementById('mute-btn').textContent = '🔊';
+          playWinFanfare();
+          setSpeakerPulse(testChimeIcon, true);
+          setTimeout(() => setSpeakerPulse(testChimeIcon, false), 700);
+          showToast('Chime is working!', '🔊');
+        });
+
+        document.getElementById('test-voice-btn').addEventListener('click', () => {
+          state.isMuted = false;
+          document.getElementById('mute-btn').textContent = '🔊';
+          speakText('One, two, three! Voice is ready!', testVoiceIcon, false);
+        });
+
+        document.getElementById('voice-select').addEventListener('change', (e) => {
+          const chosen = availableVoices.find(v => v.name === e.target.value);
+          if (chosen) {
+            selectedVoice = chosen;
+            const pill = document.getElementById('voice-status-pill');
+            if (pill) pill.textContent = `Voice: ${chosen.lang}`;
+            speakText('Hello! Ready to learn math!', testVoiceIcon, false);
+          }
+        });
+
+        // Top bar stage tabs
+        document.querySelectorAll('.stage-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playPopSound();
+            switchScreen(`stage${btn.dataset.stage}`);
+          });
+        });
+
+        // Category tabs
+        document.querySelectorAll('.cat-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playPopSound();
+            const firstIdx = MATH_DATA.findIndex(item => item.category === btn.dataset.cat);
+            if (firstIdx !== -1) {
+              state.currentIndex = firstIdx;
+              renderConcept(firstIdx, true);
+            }
+          });
+        });
+
+        // Mute / Pause / Exit
+        document.getElementById('mute-btn').addEventListener('click', () => {
+          state.isMuted = !state.isMuted;
+          document.getElementById('mute-btn').textContent = state.isMuted ? '🔇' : '🔊';
+          if (state.isMuted) {
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+            showToast('Sound muted', '🔇');
+          } else {
+            playChimeSound();
+            showToast('Sound turned on!', '🔊');
+          }
+        });
+
+        document.getElementById('pause-btn').addEventListener('click', () => {
+          playPopSound();
+          state.isPaused = true;
+          pauseModal.classList.remove('hidden');
+        });
+        document.getElementById('resume-btn').addEventListener('click', () => {
+          playPopSound();
+          state.isPaused = false;
+          pauseModal.classList.add('hidden');
+        });
+        document.getElementById('pause-exit-btn').addEventListener('click', () => {
+          playPopSound();
+          switchScreen('home');
+        });
+        document.getElementById('exit-btn').addEventListener('click', () => {
+          playPopSound();
+          switchScreen('home');
+        });
+
+        // Learn stage controls
+        document.getElementById('hero-visual-btn').addEventListener('click', () => {
+          speakText(MATH_DATA[state.currentIndex].speak, heroSpeakerIcon, true);
+        });
+        document.getElementById('hear-concept-btn').addEventListener('click', () => {
+          speakText(MATH_DATA[state.currentIndex].speak, heroSpeakerIcon, true);
+        });
+        document.getElementById('prev-btn').addEventListener('click', prevConcept);
+        document.getElementById('next-btn').addEventListener('click', nextConcept);
+        document.getElementById('random-btn').addEventListener('click', () => pickRandomConcept(true));
+
+        // Quiz controls
+        document.getElementById('quiz-hear-btn').addEventListener('click', () => {
+          const quiz = QUIZ_BANK[state.quizIndex];
+          if (quiz) speakText(quiz.speak, quizSpeakerIcon, true);
+        });
+        document.getElementById('next-quiz-btn').addEventListener('click', () => startQuizRound());
+
+        // Touch swipe gestures
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const swipeArea = document.getElementById('swipe-area');
+        swipeArea.addEventListener('touchstart', e => {
+          touchStartX = e.changedTouches[0].screenX;
+          touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        swipeArea.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          const dy = e.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+            if (state.screen === 'stage1') {
+              if (dx < 0) nextConcept();
+              else prevConcept();
+            } else if (state.screen === 'stage2') {
+              pickRandomConcept(true);
+            }
+          }
+        }, { passive: true });
+
+        // Keyboard arrow navigation
+        window.addEventListener('keydown', e => {
+          if (state.isPaused) return;
+          if (state.screen === 'stage1') {
+            if (e.key === 'ArrowRight') nextConcept();
+            if (e.key === 'ArrowLeft') prevConcept();
+          } else if (state.screen === 'stage2') {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+              e.preventDefault();
+              pickRandomConcept(true);
+            }
+          }
+        });
+
+        updateCoinDisplay(false);
+      });
+    })();
+  </script>
+</body>
+</html>

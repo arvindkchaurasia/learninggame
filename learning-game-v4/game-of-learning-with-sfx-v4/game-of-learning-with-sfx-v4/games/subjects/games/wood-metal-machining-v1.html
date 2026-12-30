@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>wood-metal-machining-v1 | Woodworking, Metalwork &amp; Machining</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-walnut: #1c1917;
+      --bg-slate: #1e293b;
+      --bg-steel: #334155;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --amber: #d97706;
+      --amber-light: #f59e0b;
+      --amber-dark: #92400e;
+      --cobalt: #0284c7;
+      --cobalt-dark: #0369a1;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --copper: #ea580c;
+      --copper-dark: #9a3412;
+      --rose: #e11d48;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at top left, #451a03 0%, var(--bg-slate) 44%, var(--bg-walnut) 100%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Workshop Sparkles & Blueprint Nodes */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 16%, rgba(251, 191, 36, 0.65), transparent),
+        radial-gradient(2.5px 2.5px at 78% 12%, rgba(56, 189, 248, 0.55), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(253, 186, 116, 0.5), transparent),
+        radial-gradient(3px 3px at 88% 56%, rgba(245, 158, 11, 0.5), transparent),
+        radial-gradient(2px 2px at 24% 82%, rgba(148, 163, 184, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 62% 34%, rgba(255, 255, 255, 0.5), transparent);
+      animation: twinkle 6.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.92; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: linear-gradient(135deg, rgba(28, 25, 23, 0.85), rgba(30, 41, 59, 0.78));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .age-tag {
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= TOUCH-SAFE 3D BUTTONS ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 0 var(--amber-dark); }
+    .btn-cobalt { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 4px 0 var(--cobalt-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-copper { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 4px 0 var(--copper-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #e0f2fe; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+      border: 3px solid #cbd5e1;
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.75rem, 4vw, 2.7rem);
+      color: #1c1917;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    /* ================= DEFINITION BANNER ================= */
+    .wm-intro-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #f1f5f9 100%);
+      border: 2px solid #d97706;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.14);
+    }
+
+    .wm-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: #f59e0b;
+    }
+
+    .wm-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #92400e, #0284c7);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .wm-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #d97706;
+      background: #fffbeb;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #e2e8f0; color: #1e293b; }
+    .diff-2 { background: #fef3c7; color: #92400e; }
+    .diff-3 { background: #ffedd5; color: #9a3412; }
+    .diff-4 { background: #e0f2fe; color: #075985; }
+    .diff-5 { background: #d1fae5; color: #065f46; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+      border: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 2px solid #94a3b8;
+      border-radius: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ================= GLOSSARY PANEL ================= */
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #92400e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #fef3c7;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .formula-box {
+      background: #fef3c7;
+      border-left: 5px solid #d97706;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #0c4a6e;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= 4 REAL-WORLD EXAMPLE CARDS ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #d97706; background: #fffbeb; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= EDUCATIONAL SVG ANIMATIONS ================= */
+    .anim-on .saw-stroke {
+      animation: sawBackForth 1.6s ease-in-out infinite;
+    }
+    @keyframes sawBackForth {
+      0%, 100% { transform: translateX(-14px); }
+      50% { transform: translateX(16px); }
+    }
+
+    .anim-on .spin-slow {
+      transform-origin: 160px 95px;
+      animation: spinFull 3.5s linear infinite;
+    }
+    @keyframes spinFull {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-on .flow-dash {
+      stroke-dasharray: 8 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+
+    .anim-on .glow-soft { animation: glowSoft 2.1s ease-in-out infinite; }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .anim-on .slide-tool {
+      animation: slideTool 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes slideTool {
+      from { transform: translateX(-18px); }
+      to { transform: translateX(22px); }
+    }
+
+    .anim-on .drill-plunge {
+      animation: plungeY 2.2s ease-in-out infinite;
+    }
+    @keyframes plungeY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(22px); }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #0f172a; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.92;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>🛠️</span>
+        <span class="badge">wood-metal-machining-v1</span>
+        <span class="age-tag">Ages 10–14+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.wmToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.wmPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.wmStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Woodworking, Metalwork &amp; Machining!</h1>
+      <p>Learn how makers, carpenters, welders, and machinists turn raw timber and metal into furniture, bridges, engines, and precision parts! Every concept pairs an <strong>animated SVG workshop plate</strong> with a <strong>Glossary &amp; Terms Shown</strong> panel, real-world photo links, and voice narration.</p>
+
+      <div class="wm-intro-banner">
+        <strong class="banner-label">🛠️ What are Woodworking, Metalwork &amp; Machining?</strong>
+        <p><strong>Woodworking</strong> shapes timber using saws, planes, joinery, and finishes. <strong>Metalwork</strong> cuts, bends, rivets, welds, and heat-treats metals. <strong>Machining</strong> uses precision machines like lathes, mills, and CNC tools to remove tiny chips of material down to fractions of a millimeter!</p>
+      </div>
+
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.wmStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">🥽</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Shop Safety &amp; PPE, Measuring &amp; Layout, Wood Grain, and Common Shop Metals.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wmStart('stage2')">
+          <span class="diff diff-2">Simple–Int.</span>
+          <div class="icon">🪚</div>
+          <h3>Stage 2: Woodworking</h3>
+          <p>Hand Saws &amp; Cutting, Joinery (Butt, Dado, Dovetail), Sanding &amp; Fasteners.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wmStart('stage3')">
+          <span class="diff diff-3">Int.–Complex</span>
+          <div class="icon">🔥</div>
+          <h3>Stage 3: Metalwork</h3>
+          <p>Filing &amp; Deburring, Sheet Metal Bending &amp; Rivets, Welding &amp; Heat Treating.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wmStart('stage4')">
+          <span class="diff diff-4">Complex</span>
+          <div class="icon">⚙️</div>
+          <h3>Stage 4: Machining</h3>
+          <p>The Lathe &amp; Turning, Milling Machine, Drilling &amp; Threads, Calipers &amp; CNC.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wmStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Quiz Lab (20)</h3>
+          <p>Filter by stage or play All Mixed Challenges to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Workshop Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.wmStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.wmStart('stage2')">2: Woodworking</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.wmStart('stage3')">3: Metalwork</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.wmStart('stage4')">4: Machining</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.wmStart('stage5')">5: Quiz Lab (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1WmBanner" class="wm-intro-banner on-dark hidden">
+          <strong class="banner-label">🛠️ What are Woodworking, Metalwork &amp; Machining?</strong>
+          <p><strong>Woodworking</strong> shapes timber; <strong>Metalwork</strong> bends and joins metal; <strong>Machining</strong> cuts parts with pinpoint precision using lathes, mills, and CNC.</p>
+        </div>
+
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Panel: Animated SVG Plate + Controls + Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">Shop Safety &amp; PPE</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-amber" onclick="window.wmReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-cobalt" onclick="window.wmSpeak()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Definition, Key Principle, 4 Real-World Cards, Workshop Tip -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptRule"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-World Examples</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.wmStep(-1)">⬅ Previous</button>
+          <span style="color:#fef3c7; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-amber" onclick="window.wmStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Shop Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.wmSetQuizFilter('all')">All Mixed (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.wmSetQuizFilter('stage1')">Stage 1 (5)</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.wmSetQuizFilter('stage2')">Stage 2 (5)</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.wmSetQuizFilter('stage3')">Stage 3 (5)</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.wmSetQuizFilter('stage4')">Stage 4 (5)</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Shop Quiz Lab</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-cobalt" onclick="window.wmSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.wmNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready workshop SVG plates with zero external dependencies. Tap <strong>Search Real Photo ↗</strong> on any example card to browse Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-amber" onclick="window.wmPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.wmPause(false); window.wmStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'wood-metal-machining-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED INLINE SVG WORKSHOP PLATES =================
+    const SVGS = {
+      ppe: `<svg viewBox="0 0 320 205" aria-label="Workshop safety gear PPE checklist">
+        <rect x="18" y="22" width="284" height="162" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <g transform="translate(36, 48)">
+          <rect x="0" y="0" width="70" height="44" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+          <path d="M12 22 Q35 12 58 22" fill="none" stroke="#0369a1" stroke-width="3"/>
+          <text x="35" y="64" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0c4a6e">Safety Glasses</text>
+        </g>
+        <g transform="translate(125, 48)">
+          <path d="M10 34 A25 25 0 0 1 60 34" fill="none" stroke="#334155" stroke-width="5"/>
+          <rect x="4" y="26" width="14" height="22" rx="5" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="52" y="26" width="14" height="22" rx="5" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <text x="35" y="64" text-anchor="middle" font-size="9.5" font-weight="800" fill="#78350f">Ear Muffs</text>
+        </g>
+        <g transform="translate(214, 48)">
+          <rect x="12" y="4" width="46" height="42" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+          <rect class="glow-soft" x="26" y="16" width="18" height="18" rx="4" fill="#10b981"/>
+          <text x="35" y="64" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">Dust Mask</text>
+        </g>
+        <text x="160" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">No Loose Sleeves · Tie Hair Back · Closed-Toe Shoes</text>
+      </svg>`,
+
+      measure: `<svg viewBox="0 0 320 205" aria-label="Steel ruler and try square layout">
+        <rect x="28" y="44" width="264" height="36" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+        <g stroke="#0f172a" stroke-width="2">
+          <line x1="56" y1="44" x2="56" y2="62"/><line x1="84" y1="44" x2="84" y2="56"/>
+          <line x1="112" y1="44" x2="112" y2="62"/><line x1="140" y1="44" x2="140" y2="56"/>
+          <line x1="168" y1="44" x2="168" y2="62"/><line x1="196" y1="44" x2="196" y2="56"/>
+          <line x1="224" y1="44" x2="224" y2="62"/><line x1="252" y1="44" x2="252" y2="56"/>
+        </g>
+        <!-- Try square -->
+        <rect x="52" y="102" width="160" height="22" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>
+        <rect x="52" y="102" width="28" height="74" rx="4" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
+        <text x="150" y="117" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">90° Try Square Blade</text>
+        <line class="flow-dash" x1="80" y1="124" x2="212" y2="124" stroke="#0284c7" stroke-width="3"/>
+        <text x="160" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">Measure Twice, Cut Once!</text>
+      </svg>`,
+
+      woodGrain: `<svg viewBox="0 0 320 205" aria-label="Wood plank showing grain direction and growth rings">
+        <rect x="30" y="38" width="260" height="122" rx="10" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+        <g fill="none" stroke="#92400e" stroke-width="2.5" opacity="0.8">
+          <path d="M30 62 Q160 52 290 62"/><path d="M30 88 Q160 76 290 88"/>
+          <path d="M30 114 Q160 124 290 114"/><path d="M30 140 Q160 132 290 140"/>
+        </g>
+        <line class="flow-dash" x1="60" y1="100" x2="260" y2="100" stroke="#fef08a" stroke-width="3.5"/>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#78350f">Grain Direction (Strong Along Fiber →)</text>
+        <text x="160" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Hardwood (Oak, Maple) vs. Softwood (Pine, Cedar)</text>
+      </svg>`,
+
+      metals: `<svg viewBox="0 0 320 205" aria-label="Comparison of steel, aluminum, brass, and copper bars">
+        <rect x="24" y="42" width="272" height="28" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>
+        <text x="38" y="60" font-size="10.5" font-weight="900" fill="#fff">STEEL (Fe + C) • Strong &amp; Magnetic</text>
+        <rect x="24" y="80" width="272" height="28" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <text x="38" y="98" font-size="10.5" font-weight="900" fill="#0f172a">ALUMINUM (Al) • Lightweight &amp; Rust-Free</text>
+        <rect x="24" y="118" width="272" height="28" rx="6" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+        <text x="38" y="136" font-size="10.5" font-weight="900" fill="#451a03">BRASS (Cu + Zn) • Easy to Machine &amp; Shiny</text>
+        <rect x="24" y="156" width="272" height="28" rx="6" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+        <text x="38" y="174" font-size="10.5" font-weight="900" fill="#fff">COPPER (Cu) • Best Heat &amp; Electric Conductor</text>
+      </svg>`,
+
+      handsaw: `<svg viewBox="0 0 320 205" aria-label="Hand saw cutting a wooden board showing kerf">
+        <rect x="30" y="118" width="260" height="44" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+        <rect x="155" y="118" width="8" height="26" fill="#1e293b"/>
+        <g class="saw-stroke">
+          <path d="M54 68 L224 68 L224 108 L208 100 L194 108 L180 100 L166 108 L152 100 L138 108 L124 100 L110 108 L96 100 L82 108 L54 108 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <rect x="220" y="62" width="38" height="48" rx="8" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Kerf = Width of the Saw Cut Slot</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">Always cut on the WASTE side of your layout line!</text>
+      </svg>`,
+
+      joinery: `<svg viewBox="0 0 320 205" aria-label="Butt, dado, and dovetail wood joints">
+        <rect x="12" y="28" width="90" height="148" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <rect x="115" y="28" width="90" height="148" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <rect x="218" y="28" width="90" height="148" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <!-- Butt -->
+        <rect x="28" y="68" width="58" height="18" fill="#92400e"/>
+        <rect x="48" y="86" width="18" height="50" fill="#b45309"/>
+        <text x="57" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f">BUTT</text>
+        <!-- Dado -->
+        <rect x="131" y="68" width="58" height="24" fill="#92400e"/>
+        <rect x="150" y="80" width="20" height="56" fill="#d97706" stroke="#451a03" stroke-width="1.5"/>
+        <text x="160" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f">DADO</text>
+        <!-- Dovetail -->
+        <polygon points="234,70 292,70 292,102 276,92 268,112 252,112 244,92 234,102" fill="#92400e"/>
+        <polygon points="244,94 252,112 268,112 276,94 282,134 238,134" fill="#b45309"/>
+        <text x="263" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f">DOVETAIL</text>
+      </svg>`,
+
+      sanding: `<svg viewBox="0 0 320 205" aria-label="Progressive sanding grit steps from coarse to smooth">
+        <rect x="24" y="48" width="84" height="96" rx="10" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+        <text x="66" y="86" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">80</text>
+        <text x="66" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef3c7">Coarse</text>
+        <rect x="118" y="48" width="84" height="96" rx="10" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+        <text x="160" y="86" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">120</text>
+        <text x="160" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef3c7">Medium</text>
+        <rect x="212" y="48" width="84" height="96" rx="10" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+        <text x="254" y="86" text-anchor="middle" font-size="14" font-weight="900" fill="#451a03">220</text>
+        <text x="254" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#451a03">Fine Smooth</text>
+        <line class="flow-dash" x1="36" y1="168" x2="284" y2="168" stroke="#0284c7" stroke-width="4"/>
+        <text x="160" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">Higher Grit # = Finer Sandpaper · Always Sand WITH Grain</text>
+      </svg>`,
+
+      fasteners: `<svg viewBox="0 0 320 205" aria-label="Wood screw, nail, and wood glue bond">
+        <g transform="translate(36, 40)">
+          <rect x="20" y="12" width="12" height="82" fill="#64748b" stroke="#334155" stroke-width="2"/>
+          <rect x="8" y="6" width="36" height="10" rx="3" fill="#475569"/>
+          <path d="M16 32 L36 38 M16 48 L36 54 M16 64 L36 70 M16 80 L36 86" stroke="#0f172a" stroke-width="3"/>
+          <text x="26" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">Screw</text>
+        </g>
+        <g transform="translate(132, 40)">
+          <rect x="22" y="14" width="8" height="78" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+          <rect x="10" y="8" width="32" height="8" rx="2" fill="#475569"/>
+          <text x="26" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">Nail</text>
+        </g>
+        <g transform="translate(226, 40)">
+          <rect x="6" y="24" width="44" height="68" rx="8" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+          <polygon points="20,24 36,24 28,6" fill="#f97316"/>
+          <text x="28" y="64" text-anchor="middle" font-size="9" font-weight="900" fill="#78350f">PVA</text>
+          <text x="28" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#78350f">Wood Glue</text>
+        </g>
+        <text x="160" y="186" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">Pilot Holes Prevent Wood from Splitting!</text>
+      </svg>`,
+
+      filing: `<svg viewBox="0 0 320 205" aria-label="Metal file smoothing burr edge on steel bar">
+        <rect x="30" y="116" width="260" height="44" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+        <path class="glow-soft" d="M120 116 L128 106 L138 116 L146 108 L156 116" fill="#f59e0b"/>
+        <g class="slide-tool">
+          <rect x="86" y="72" width="148" height="22" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+          <path d="M104 72 L116 94 M124 72 L136 94 M144 72 L156 94 M164 72 L176 94 M184 72 L196 94 M204 72 L216 94" stroke="#475569" stroke-width="2"/>
+          <rect x="234" y="66" width="44" height="34" rx="10" fill="#b45309" stroke="#451a03" stroke-width="2"/>
+        </g>
+        <text x="160" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Deburring: Removing Sharp Cut Edges</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Files cut best on the FORWARD push stroke!</text>
+      </svg>`,
+
+      sheetMetal: `<svg viewBox="0 0 320 205" aria-label="Sheet metal bend and pop rivet joint">
+        <path d="M36 146 L112 146 L112 68 L178 68" fill="none" stroke="#64748b" stroke-width="14" stroke-linejoin="round"/>
+        <text x="112" y="176" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">90° Brake Bend</text>
+        <!-- Rivet cross section -->
+        <rect x="206" y="102" width="84" height="16" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+        <rect x="206" y="118" width="84" height="16" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+        <rect x="242" y="92" width="12" height="52" rx="4" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+        <text x="248" y="176" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">Solid / Pop Rivet</text>
+      </svg>`,
+
+      welding: `<svg viewBox="0 0 320 205" aria-label="Arc welding joining two steel plates">
+        <rect x="30" y="128" width="126" height="36" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+        <rect x="164" y="128" width="126" height="36" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="160" cy="128" rx="18" ry="10" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+        <line x1="160" y1="36" x2="160" y2="112" stroke="#334155" stroke-width="8"/>
+        <circle class="glow-soft" cx="160" cy="118" r="20" fill="#fde047" opacity="0.85"/>
+        <circle class="glow-soft" cx="160" cy="118" r="10" fill="#ffffff"/>
+        <text x="160" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">Welding Melts Base Metal + Filler Together</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Brazing joins metal below its melting point!</text>
+      </svg>`,
+
+      heatTreat: `<svg viewBox="0 0 320 205" aria-label="Heat treating quenching and tempering cycle">
+        <rect x="20" y="42" width="84" height="106" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="62" y="78" text-anchor="middle" font-size="12" font-weight="900" fill="#991b1b">HEAT</text>
+        <text x="62" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">Red-Hot Steel</text>
+        <rect x="118" y="42" width="84" height="106" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="160" y="78" text-anchor="middle" font-size="12" font-weight="900" fill="#075985">QUENCH</text>
+        <text x="160" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Hard &amp; Brittle</text>
+        <rect x="216" y="42" width="84" height="106" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="258" y="78" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e">TEMPER</text>
+        <text x="258" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Strong &amp; Tough</text>
+        <line class="flow-dash" x1="36" y1="170" x2="284" y2="170" stroke="#0f172a" stroke-width="3"/>
+      </svg>`,
+
+      lathe: `<svg viewBox="0 0 320 205" aria-label="Lathe chuck spinning cylindrical workpiece with cutting tool">
+        <rect x="24" y="54" width="44" height="84" rx="6" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="68" y="68" width="142" height="56" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
+        <rect x="210" y="78" width="52" height="36" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <path class="spin-slow" d="M236 60 A26 26 0 0 1 258 96" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="6 4"/>
+        <g class="slide-tool">
+          <polygon points="200,130 220,118 228,162 200,162" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+        </g>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Lathe: Workpiece Spins · Cutting Tool Moves</text>
+        <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Creates round shafts, bolts, bushings &amp; wheels</text>
+      </svg>`,
+
+      mill: `<svg viewBox="0 0 320 205" aria-label="Milling machine cutter shaping flat block">
+        <rect x="44" y="128" width="232" height="34" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="78" y="96" width="164" height="32" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+        <g class="drill-plunge">
+          <rect x="144" y="28" width="32" height="68" rx="4" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5"/>
+          <line x1="146" y1="62" x2="174" y2="74" stroke="#bae6fd" stroke-width="3"/>
+          <line x1="146" y1="78" x2="174" y2="90" stroke="#bae6fd" stroke-width="3"/>
+        </g>
+        <text x="160" y="186" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Mill: Cutter Spins · Workpiece Moves on X-Y Table</text>
+      </svg>`,
+
+      drillTap: `<svg viewBox="0 0 320 205" aria-label="Twist drill bit and thread tap">
+        <rect x="48" y="116" width="224" height="44" rx="6" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
+        <rect x="108" y="116" width="28" height="44" fill="#1e293b"/>
+        <g class="drill-plunge">
+          <rect x="112" y="34" width="20" height="72" rx="3" fill="#334155"/>
+          <path d="M112 52 L132 62 M112 72 L132 82 M112 92 L132 102" stroke="#f59e0b" stroke-width="3"/>
+        </g>
+        <rect x="198" y="116" width="28" height="44" fill="#1e293b"/>
+        <path d="M198 124 L226 124 M198 136 L226 136 M198 148 L226 148" stroke="#38bdf8" stroke-width="3"/>
+        <text x="122" y="186" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">1. Drill Hole</text>
+        <text x="212" y="186" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">2. Tap Threads</text>
+      </svg>`,
+
+      caliperCnc: `<svg viewBox="0 0 320 205" aria-label="Digital caliper readout and CNC axes">
+        <rect x="28" y="64" width="264" height="24" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+        <rect x="112" y="44" width="96" height="64" rx="10" fill="#1e293b" stroke="#0284c7" stroke-width="3"/>
+        <text class="glow-soft" x="160" y="82" text-anchor="middle" font-size="16" font-weight="900" fill="#38bdf8">12.50 mm</text>
+        <rect x="52" y="132" width="216" height="40" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="160" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">CNC G-Code: X · Y · Z Axes (±0.01 mm)</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES (16 CONCEPTS) =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'Shop Safety & PPE', svg: SVGS.ppe,
+          caption: 'Essential Personal Protective Equipment (PPE) for Every Workshop',
+          def: 'Every great maker starts with safety! Personal Protective Equipment (PPE) shields your eyes, ears, and lungs from flying wood chips, metal sparks, loud machines, and fine dust.',
+          rule: 'Golden Rule: PPE ON First · Tie Hair Back · No Loose Sleeves or Jewelry',
+          tip: 'Safety glasses must always stay on whenever you or anyone nearby is cutting, drilling, or grinding.',
+          glossary: [
+            { term: 'Safety Glasses', def: 'Impact-resistant eyewear blocking wood chips & sparks.' },
+            { term: 'Ear Muffs', def: 'Protect hearing from loud saws, routers, and mills.' },
+            { term: 'Dust Mask', def: 'Filters fine sawdust and metal fumes out of your lungs.' },
+            { term: 'PPE', def: 'Personal Protective Equipment worn for workshop safety.' }
+          ],
+          apps: [
+            { em: '🥽', t: 'Woodshops', d: 'Glasses + dust mask protect against flying sawdust.', q: 'Woodworking safety glasses' },
+            { em: '🎧', t: 'Machining Labs', d: 'Hearing protection during high-speed cutting.', q: 'Hearing protection earmuffs workshop' },
+            { em: '🧤', t: 'Sheet Metal Handling', d: 'Cut-resistant gloves when carrying sharp metal edges.', q: 'Cut resistant work gloves' },
+            { em: '🥾', t: 'Closed-Toe Shoes', d: 'Protects feet from dropped tools or sharp shavings.', q: 'Steel toe safety boots' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Measuring & Layout Tools', svg: SVGS.measure,
+          caption: 'Steel Ruler Scale & 90° Try Square for Accurate Layout',
+          def: 'Before cutting a single piece of wood or metal, makers measure carefully and mark crisp layout lines using rulers, tape measures, and 90° try squares.',
+          rule: 'Shop Motto: "Measure Twice, Cut Once!"',
+          tip: 'A 90° try square checks that corners are perfectly square so boxes, frames, and parts fit tight.',
+          glossary: [
+            { term: 'Steel Ruler', def: 'Flat rigid scale with crisp millimeter/inch markings.' },
+            { term: 'Try Square', def: 'L-shaped tool checking exact 90° right angles.' },
+            { term: 'Layout Line', def: 'Pencil or scribe mark showing exactly where to cut.' },
+            { term: 'Scribe', def: 'Hard sharp pin used to scratch lines onto metal.' }
+          ],
+          apps: [
+            { em: '📏', t: 'Steel Rules', d: 'Accurate layout directly from the zero end.', q: 'Machinist steel ruler' },
+            { em: '📐', t: 'Try Squares', d: 'Check squareness on boards & welded frames.', q: 'Woodworking try square' },
+            { em: '✏️', t: 'Marking Knife', d: 'Scores crisp lines across wood fibers.', q: 'Woodworking marking knife' },
+            { em: '📐', t: 'Tape Measure', d: 'Long flexible ruler for big furniture & rooms.', q: 'Carpentry tape measure' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Wood Grain, Hardwood & Softwood', svg: SVGS.woodGrain,
+          caption: 'Wood Fiber Direction Gives Timber Its Natural Strength',
+          def: 'Wood is made of long hollow fibers bundled together—called grain. Hardwoods (like oak and maple) come from leafy deciduous trees; softwoods (like pine and cedar) come from evergreen conifers.',
+          rule: 'Strongest Along the Grain → Splits Easier Between the Grain Lines',
+          tip: 'Always check grain direction before cutting, chiseling, or sanding to avoid ugly tear-out!',
+          glossary: [
+            { term: 'Grain', def: 'Direction that long wood fibers run inside a board.' },
+            { term: 'Hardwood', def: 'Dense timber from broadleaf trees (oak, walnut, maple).' },
+            { term: 'Softwood', def: 'Faster-growing evergreen timber (pine, cedar, fir).' },
+            { term: 'Tear-Out', def: 'Rough splintering caused by cutting against grain.' }
+          ],
+          apps: [
+            { em: '🪵', t: 'Pine Framing', d: 'Light, easy-to-cut softwood for houses & shelves.', q: 'Pine lumber wood grain' },
+            { em: '🪑', t: 'Oak Furniture', d: 'Hard, durable hardwood built to last generations.', q: 'White oak wood grain' },
+            { em: '🎸', t: 'Maple Necks', d: 'Stiff hardwood holding tight guitar string tension.', q: 'Maple wood guitar neck' },
+            { em: '📦', t: 'Plywood', d: 'Thin cross-layered sheets strong in every direction.', q: 'Plywood cross layers' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Common Shop Metals', svg: SVGS.metals,
+          caption: 'Comparing Steel, Aluminum, Brass & Copper Stock',
+          def: 'Different metals have distinct weights, strengths, colors, and magnetism. Choosing the right metal saves cost, weight, and machining time.',
+          rule: 'Steel (Strong) · Aluminum (Light) · Brass (Machinable) · Copper (Conductive)',
+          tip: 'Quick shop test: bring a magnet near a scrap bar—steel sticks, while aluminum, brass, and copper do not!',
+          glossary: [
+            { term: 'Steel', def: 'Iron + carbon alloy; strong, tough, and magnetic.' },
+            { term: 'Aluminum', def: 'Light, rust-resistant metal popular in aircraft.' },
+            { term: 'Brass', def: 'Copper + zinc alloy; golden shine & easy to machine.' },
+            { term: 'Copper', def: 'Reddish metal with top heat & electrical flow.' }
+          ],
+          apps: [
+            { em: '🏗️', t: 'Mild Steel', d: 'Go-to metal for brackets, frames, and welding.', q: 'Mild steel bar stock' },
+            { em: '✈️', t: '6061 Aluminum', d: 'Lightweight aerospace & robot chassis metal.', q: 'Aluminum extrusion bar' },
+            { em: '🎺', t: 'Brass Fittings', d: 'Gears, valves, knobs, and musical instruments.', q: 'Brass machined gear' },
+            { em: '🔌', t: 'Copper Busbars', d: 'High-current power strips & heat sinks.', q: 'Copper bar stock' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Woodworking', title: 'Hand Saws & Cutting', svg: SVGS.handsaw,
+          caption: 'Hand Saw Cutting Through Timber Leaving a Narrow Kerf Slot',
+          def: 'Saw teeth are tiny chisels lined up in a row. The width of the slot the blade cuts is called the kerf. Always keep the saw on the waste side of your line so the final board stays the exact size!',
+          rule: 'Kerf = Blade Cut Width  |  Cut on the Waste Side of the Pencil Line',
+          tip: 'Rip saws cut WITH the grain; crosscut saws cut ACROSS the grain with sharper knife-like teeth.',
+          glossary: [
+            { term: 'Kerf', def: 'Width of the empty slot removed by the saw teeth.' },
+            { term: 'Waste Side', def: 'Scrap side of your line so you keep the full measured length.' },
+            { term: 'Crosscut', def: 'Sawing perpendicular (across) the wood grain.' },
+            { term: 'Rip Cut', def: 'Sawing parallel (along) the wood grain.' }
+          ],
+          apps: [
+            { em: '🪚', t: 'Panel Saw', d: 'Everyday carpenter saw for cutting boards to length.', q: 'Woodworking hand saw' },
+            { em: '🔪', t: 'Pull Saw (Ryoba)', d: 'Cuts on the pull stroke for super thin, clean kerfs.', q: 'Japanese pull saw' },
+            { em: '📐', t: 'Miter Box', d: 'Guides exact 45° and 90° picture-frame cuts.', q: 'Miter box saw' },
+            { em: '🪵', t: 'Coping Saw', d: 'Thin curved blade for tight scroll curves.', q: 'Coping saw woodworking' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Woodworking', title: 'Joinery: Butt, Dado & Dovetail', svg: SVGS.joinery,
+          caption: 'From Simple Butt Joints to Interlocking Dovetails',
+          def: 'Joinery connects pieces of wood strongly without relying only on nails. Butt joints are simple, dado grooves hold shelves snugly, and dovetails physically lock together against pulling forces!',
+          rule: 'More Interlocking Surface Area = Stronger, Longer-Lasting Joint',
+          tip: 'Classic wooden desk drawers use dovetail joints so pulling the handle never yanks the front board off.',
+          glossary: [
+            { term: 'Butt Joint', def: 'Two flat board ends pressed together at 90°.' },
+            { term: 'Dado', def: 'Flat-bottomed groove cut across grain to hold a shelf.' },
+            { term: 'Dovetail', def: 'Trapezoid pins & tails that mechanically lock tight.' },
+            { term: 'Clamp', def: 'Holds glued joints tightly until cured.' }
+          ],
+          apps: [
+            { em: '📦', t: 'Simple Boxes', d: 'Butt joints reinforced with glue and screws.', q: 'Wood butt joint' },
+            { em: '📚', t: 'Bookshelves', d: 'Dado grooves support heavy rows of books.', q: 'Wood dado joint' },
+            { em: '🗄️', t: 'Drawer Fronts', d: 'Dovetails resist decades of pulling open.', q: 'Dovetail wood joint' },
+            { em: '🪑', t: 'Chair Legs', d: 'Mortise & tenon joints handle heavy weight.', q: 'Mortise and tenon joint' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Woodworking', title: 'Sanding & Finishing', svg: SVGS.sanding,
+          caption: 'Progressing from Coarse (80) → Medium (120) → Fine (220) Grit',
+          def: 'Sandpaper grit numbers count abrasive particles per square inch. Start with coarse grit (80) to remove bumps, move through 120, and finish with fine grit (220) before applying oil or varnish.',
+          rule: 'Higher Grit Number = Finer, Smoother Surface | Always Sand WITH Grain',
+          tip: 'Wipe away sawdust with a tack cloth before brushing on clear finish for a silky smooth tabletop.',
+          glossary: [
+            { term: '80 Grit', def: 'Coarse paper for fast shaping & bump removal.' },
+            { term: '120 Grit', def: 'Medium paper smoothing scratches from coarse grit.' },
+            { term: '220 Grit', def: 'Fine paper leaving a silky pre-finish surface.' },
+            { term: 'Finish', def: 'Oil, wax, or varnish protecting wood from water.' }
+          ],
+          apps: [
+            { em: '🪵', t: 'Sanding Block', d: 'Keeps sandpaper flat so edges stay crisp.', q: 'Wood sanding block' },
+            { em: '✨', t: 'Beeswax / Oil', d: 'Brings out rich natural wood grain color.', q: 'Wood oil finish grain' },
+            { em: '🛡️', t: 'Polyurethane', d: 'Clear tough shield for dining tables & floors.', q: 'Varnish wood finish' },
+            { em: '🧹', t: 'Dust Collection', d: 'Keeps workshop air clean while sanding.', q: 'Woodworking dust collector' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Woodworking', title: 'Fasteners: Screws, Nails & Glue', svg: SVGS.fasteners,
+          caption: 'Mechanical Grip (Screws/Nails) & Chemical Bond (PVA Wood Glue)',
+          def: 'Screws pull boards tightly together with threaded grip and can be removed later. Nails drive quickly for framing. PVA wood glue bonds fibers together even stronger than the wood itself!',
+          rule: 'Drill Pilot Holes Before Screws to Prevent Splitting Thin Boards!',
+          tip: 'Always wipe squeezed-out wet wood glue right away—dried glue blocks stain and clear finish.',
+          glossary: [
+            { term: 'Screw', def: 'Threaded fastener offering strong removable holding power.' },
+            { term: 'Nail', def: 'Smooth driven pin ideal for fast framing & shear loads.' },
+            { term: 'PVA Glue', def: 'Classic yellow wood glue bonding flat grain faces.' },
+            { term: 'Pilot Hole', def: 'Pre-drilled guide hole stopping wood from cracking.' }
+          ],
+          apps: [
+            { em: '🪛', t: 'Deck Screws', d: 'Coated outdoor screws resisting rain & rust.', q: 'Wood deck screws' },
+            { em: '🔨', t: 'Framing Nails', d: 'Hold house wall studs together fast.', q: 'Carpenter hammer nail' },
+            { em: '🧴', t: 'Woodworking Clamps', d: 'Press PVA glue joints tight for 24 hours.', q: 'Bar clamps woodworking' },
+            { em: '🕳️', t: 'Countersink', d: 'Tapers hole so screw heads sit flush with wood.', q: 'Countersink drill bit' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Metalwork', title: 'Filing, Sawing & Deburring', svg: SVGS.filing,
+          caption: 'Flat Metal File Removing Sharp Cut Burrs on the Push Stroke',
+          def: 'After sawing metal with a hacksaw, sharp slivers called burrs remain on every edge. A hardened steel file pushes across the edge to deburr and smooth it safely.',
+          rule: 'File Teeth Cut on the FORWARD Push Stroke Only — Lift on the Return!',
+          tip: 'Always clamp your metal tightly inside a bench vise—never hold small sharp metal with bare fingers.',
+          glossary: [
+            { term: 'Burr', def: 'Sharp tiny metal ridge left behind after cutting.' },
+            { term: 'Deburr', def: 'Smoothing sharp edges for safety and clean fit.' },
+            { term: 'File', def: 'Hardened steel bar with angled cutting teeth.' },
+            { term: 'Hacksaw', def: 'Fine-toothed metal saw tensioned in a C-frame.' }
+          ],
+          apps: [
+            { em: '🧰', t: 'Bench Vise', d: 'Grips metal stock firmly during sawing & filing.', q: 'Metalworking bench vise' },
+            { em: '🔪', t: 'Deburring Tool', d: 'Swivel blade zips burrs off drilled holes.', q: 'Deburring tool metal' },
+            { em: '🪚', t: 'Hacksaw Frame', d: 'Cuts aluminum, brass, and mild steel tubing.', q: 'Metal hacksaw' },
+            { em: '🧹', t: 'File Card', d: 'Wire brush cleaning metal chips from file teeth.', q: 'Metalworking flat file' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Metalwork', title: 'Sheet Metal Bending & Riveting', svg: SVGS.sheetMetal,
+          caption: 'Crisp 90° Sheet Metal Brake Bend & Permanent Pop Rivet Joint',
+          def: 'Thin sheet metal is cut with snips, folded into crisp angles on a sheet-metal brake, and joined permanently with rivets where bolts or welding aren’t practical.',
+          rule: 'Bending Adds Huge Stiffness — Flat Foil Flops, Folded Channels Stay Rigid!',
+          tip: 'Commercial airplane skins are riveted aluminum sheets because rivets resist vibration without cracking.',
+          glossary: [
+            { term: 'Sheet Metal', def: 'Thin flat metal plates measured by gauge thickness.' },
+            { term: 'Brake', def: 'Clamping machine folding crisp straight metal bends.' },
+            { term: 'Rivet', def: 'Permanent metal pin mushroomed to lock two sheets.' },
+            { term: 'Tin Snips', def: 'Heavy compound shears for cutting sheet metal.' }
+          ],
+          apps: [
+            { em: '✈️', t: 'Aircraft Skins', d: 'Thousands of smooth rivets join aluminum panels.', q: 'Aircraft aluminum rivets' },
+            { em: '🧰', t: 'Metal Toolboxes', d: 'Bent steel sheets form light, super-strong trays.', q: 'Sheet metal bending brake' },
+            { em: '💨', t: 'HVAC Ducts', d: 'Folded galvanized sheet guides home airflow.', q: 'HVAC sheet metal duct' },
+            { em: '🔧', t: 'Pop Rivet Gun', d: 'Installs blind rivets from just one side.', q: 'Pop rivet tool' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Metalwork', title: 'Welding & Brazing', svg: SVGS.welding,
+          caption: 'Electric Arc Melting Two Steel Plates + Filler Into One Solid Joint',
+          def: 'Welding melts the edges of two metal pieces (often with filler rod) so they fuse into one solid continuous part. Brazing joins metals using a lower-melting brass filler without melting the base metal.',
+          rule: 'Welding = Base Metal Melts | Brazing = Only Filler Metal Melts',
+          tip: 'Welders wear dark auto-dimming helmets to protect eyes from bright UV arc light!',
+          glossary: [
+            { term: 'Weld Pool', def: 'Glowing molten puddle fusing both metal pieces.' },
+            { term: 'Arc', def: 'Super-hot electric spark between electrode & steel.' },
+            { term: 'Filler Rod', def: 'Extra metal wire melted into the joint seam.' },
+            { term: 'Brazing', def: 'Joining metals with brass/bronze below melting temp.' }
+          ],
+          apps: [
+            { em: '🌉', t: 'Steel Bridges', d: 'Structural welds hold massive highway spans.', q: 'Structural steel welding' },
+            { em: '🚲', t: 'Bike Frames', d: 'TIG welding joins thin aluminum or steel tubes.', q: 'TIG welding aluminum' },
+            { em: '🚰', t: 'Copper Pipes', d: 'Soldered/brazed leak-free plumbing joints.', q: 'Brazing copper pipe' },
+            { em: '🤖', t: 'Auto Factories', d: 'Robotic arms spot-weld car bodies in seconds.', q: 'Robotic car welding' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Metalwork', title: 'Heat Treating: Annealing & Hardening', svg: SVGS.heatTreat,
+          caption: 'Controlled Heating & Cooling Changes Steel’s Crystal Strength',
+          def: 'Heat treating reshapes steel’s microscopic crystals. Annealing heats and cools slowly to soften metal. Quenching cools rapidly to harden it. Tempering gently reheats quenched steel to restore toughness!',
+          rule: 'Fast Cool (Quench) = Hard & Brittle  |  Slow Cool (Anneal) = Soft & Workable',
+          tip: 'Untempered quenched steel can snap like glass—tempering balances hardness with shock resistance!',
+          glossary: [
+            { term: 'Heat', def: 'Warming steel glowing red-hot to rearrange crystals.' },
+            { term: 'Quench', def: 'Plunging hot steel into oil/water to lock hardness.' },
+            { term: 'Temper', def: 'Gentle reheat reducing brittleness & adding toughness.' },
+            { term: 'Anneal', def: 'Very slow cooling leaving metal soft & easy to bend.' }
+          ],
+          apps: [
+            { em: '🔧', t: 'Wrenches & Tools', d: 'Tempered steel resists rounding or snapping.', q: 'Heat treating steel forging' },
+            { em: '🔪', t: 'Chisel Edges', d: 'Hardened tips hold a sharp edge in wood & stone.', q: 'Wood chisel hardened steel' },
+            { em: '⚙️', t: 'Engine Gears', d: 'Case-hardened teeth survive millions of turns.', q: 'Hardened steel gear' },
+            { em: '🛡️', t: 'Coil Springs', d: 'Tempered spring steel flexes without sagging.', q: 'Steel coil spring' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Machining', title: 'The Lathe & Turning', svg: SVGS.lathe,
+          caption: 'Rotating Chuck Spins Round Stock While a Fixed Cutting Tool Shapes It',
+          def: 'A lathe spins a round metal or wood workpiece quickly while a sharp cutting tool slides steadily along the side—carving away thin curls (chips) to make perfectly round parts.',
+          rule: 'Lathe = Workpiece SPINS, Cutting Tool STAYS & Slides Smoothly',
+          tip: 'Every round bolt shaft, axle, wheel hub, and baseball bat starts out spinning on a lathe!',
+          glossary: [
+            { term: 'Chuck', def: 'Spinning jaws gripping the round workpiece tightly.' },
+            { term: 'Workpiece', def: 'The rotating metal or wood bar being shaped.' },
+            { term: 'Cutting Tool', def: 'Carbide or steel bit carving away thin spiral chips.' },
+            { term: 'Turning', def: 'Reducing diameter along the length of a spinning rod.' }
+          ],
+          apps: [
+            { em: '⚙️', t: 'Metal Shafts', d: 'Precision axles & drive rods for motors.', q: 'Metal lathe turning' },
+            { em: '⚾', t: 'Wood Bats', d: 'Carved fast on high-speed woodturning lathes.', q: 'Wood lathe turning' },
+            { em: '🔩', t: 'Custom Bushings', d: 'Exact smooth round sleeves for hinges & bikes.', q: 'Machined brass bushing' },
+            { em: '🥣', t: 'Wooden Bowls', d: 'Artisans hollow bowls safely spinning on a lathe.', q: 'Lathe wood bowl' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Machining', title: 'The Milling Machine', svg: SVGS.mill,
+          caption: 'Spinning Multi-Tooth Cutter Carving Flat Surfaces & Slots',
+          def: 'A milling machine flips the lathe idea: the cutting tool (end mill) spins at high speed while the workpiece is clamped onto a flat table that moves accurately left/right (X) and forward/back (Y).',
+          rule: 'Mill = Cutting Tool SPINS, Workpiece Moves on X–Y–Z Axes',
+          tip: 'Milling machines carve flat engine blocks, crisp pockets, gears, and custom aluminum robot brackets!',
+          glossary: [
+            { term: 'End Mill', def: 'Spinning multi-flute cutter cutting sideways & down.' },
+            { term: 'X-Y Table', def: 'Flat slotted bed moving the clamped part precisely.' },
+            { term: 'Vise', def: 'Heavy precision clamp holding stock rock-steady.' },
+            { term: 'Pocket', def: 'Flat-bottomed cavity carved inside a solid block.' }
+          ],
+          apps: [
+            { em: '🏎️', t: 'Engine Blocks', d: 'Milled flat so gaskets seal with zero leaks.', q: 'Milling machine steel' },
+            { em: '🤖', t: 'Robot Brackets', d: 'Light aluminum plates with clean milled slots.', q: 'CNC milled aluminum part' },
+            { em: '💻', t: 'Laptop Bodies', d: 'Carved from one solid block of recycled aluminum!', q: 'CNC aluminum unibody' },
+            { em: '模具', t: 'Injection Molds', d: 'Precision steel cavities shaping plastic toys.', q: 'Injection mold steel' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Machining', title: 'Drilling, Tapping & Threads', svg: SVGS.drillTap,
+          caption: 'Two-Step Process: 1. Drill Pilot Hole → 2. Tap Internal Threads',
+          def: 'A twist drill bit cuts a smooth round hole. Then a fluted tool called a tap screws gently into that hole to carve spiral threads—letting a matching bolt fasten tightly inside!',
+          rule: 'Step 1: Drill Tap-Size Hole  |  Step 2: Use Cutting Oil & Tap Straight',
+          tip: 'Back the tap up half a turn every full turn forward to snap off chips so the tap never jams!',
+          glossary: [
+            { term: 'Twist Drill', def: 'Fluted rotating bit making clean round holes.' },
+            { term: 'Tap', def: 'Hardened cutting tool carving internal screw threads.' },
+            { term: 'Thread Pitch', def: 'Distance from one screw ridge crest to the next.' },
+            { term: 'Cutting Oil', def: 'Cools and lubricates metal during drilling & tapping.' }
+          ],
+          apps: [
+            { em: '🔩', t: 'Threaded Holes', d: 'Hold car engines and bike brakes without loose nuts.', q: 'Thread tap wrench metal' },
+            { em: '🛠️', t: 'Drill Press', d: 'Guarantees holes go straight down at exact 90°.', q: 'Workshop drill press' },
+            { em: '📐', t: 'Metric Threads', d: 'Common sizes like M4, M6, and M8 in robotics.', q: 'Metric bolt thread gauge' },
+            { em: '⚙️', t: 'Die Tool', d: 'Carves matching external threads onto round rods.', q: 'Tap and die set' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Machining', title: 'Tolerances, Calipers & CNC', svg: SVGS.caliperCnc,
+          caption: 'Digital Caliper (0.01 mm Resolution) & CNC G-Code Precision',
+          def: 'Tolerance is how close a part must be to its exact blueprint size (like ±0.05 mm). Digital calipers measure parts to hundredths of a millimeter. CNC machines read computer G-code to cut identical parts automatically!',
+          rule: 'Tight Tolerance = Reliable Fit | CNC = Computer Numerical Control (G-Code)',
+          tip: 'G-code commands like G01 X12.5 Y8.0 simply tell motors the exact coordinates to move!',
+          glossary: [
+            { term: 'Caliper', def: 'Precision sliding jaw gauge reading to 0.01 mm.' },
+            { term: 'Tolerance', def: 'Allowed size wiggle room (e.g., ±0.05 mm).' },
+            { term: 'CNC', def: 'Computer-controlled motors running lathes & mills.' },
+            { term: 'G-Code', def: 'Simple text coordinate commands guiding CNC paths.' }
+          ],
+          apps: [
+            { em: '📏', t: 'Digital Calipers', d: 'Measure outside width, inside holes & depth.', q: 'Digital vernier caliper' },
+            { em: '🤖', t: 'CNC Routers', d: 'Carve intricate wood signs & furniture panels.', q: 'CNC router woodworking' },
+            { em: '✈️', t: 'Jet Parts', d: 'Tolerances tighter than a human hair keep engines safe.', q: 'CNC machining aerospace' },
+            { em: '🖨️', t: '3D Printers', d: 'Also run on X-Y-Z coordinates & G-code!', q: '3D printer G-code nozzle' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 SHOP QUIZ QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Safety', q: 'Which piece of PPE must always be worn when cutting, drilling, or grinding?', svg: SVGS.ppe, opts: ['Safety glasses', 'Loose scarf', 'Flip-flops', 'Necklace'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Layout', q: 'Which angle does a standard try square check when marking wood or metal?', svg: SVGS.measure, opts: ['45°', '90° (right angle)', '120°', '180°'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Wood Grain', q: 'Along which direction is a wooden board naturally the strongest?', svg: SVGS.woodGrain, opts: ['Along the grain fibers', 'Across the thin edge', 'No difference', 'Only upside down'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Shop Metals', q: 'Which common shop metal is magnetic because it is an iron + carbon alloy?', svg: SVGS.metals, opts: ['Steel', 'Aluminum', 'Brass', 'Copper'], ans: 0 },
+      { stage: 'stage1', tag: 'Stage 1 • Softwood vs Hardwood', q: 'Which tree type gives us softwood lumber like pine and cedar?', svg: SVGS.woodGrain, opts: ['Evergreen conifers', 'Deciduous oaks', 'Palm bushes', 'Cacti'], ans: 0 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • Cutting', q: 'What is the width of the slot removed by a saw blade called?', svg: SVGS.handsaw, opts: ['Grain', 'Kerf', 'Dado', 'Burr'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Joinery', q: 'Which interlocking wood joint is famous for keeping drawer fronts from pulling off?', svg: SVGS.joinery, opts: ['Butt joint', 'Dovetail joint', 'Tape joint', 'Staple joint'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Sanding', q: 'Which sandpaper grit number gives the SMOOTHEST, finest finish?', svg: SVGS.sanding, opts: ['60 grit', '80 grit', '120 grit', '220 grit'], ans: 3 },
+      { stage: 'stage2', tag: 'Stage 2 • Fasteners', q: 'Why do woodworkers drill a pilot hole before driving a screw near a board end?', svg: SVGS.fasteners, opts: ['To stop wood from splitting', 'To dull the screw', 'To make glue thicker', 'To hide the ruler'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Sanding Direction', q: 'Which direction should you move sandpaper for the cleanest finish?', svg: SVGS.sanding, opts: ['With the wood grain', 'Random zig-zags', 'Only in tight circles', 'Sideways across grain'], ans: 0 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • Filing', q: 'On which stroke do the teeth of a standard metal file cut best?', svg: SVGS.filing, opts: ['Forward push stroke', 'Backward pull stroke', 'Sideways tap', 'No stroke'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Deburring', q: 'What is the sharp little metal ridge left behind after sawing metal called?', svg: SVGS.filing, opts: ['Kerf', 'Burr', 'Grain', 'Dado'], ans: 1 },
+      { stage: 'stage3', tag: 'Stage 3 • Sheet Metal', q: 'Why are airplane aluminum skins often fastened with rivets?', svg: SVGS.sheetMetal, opts: ['They resist vibration permanently', 'They melt easily', 'They are made of wood', 'They bend by hand'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Welding vs Brazing', q: 'How is brazing different from fusion welding?', svg: SVGS.welding, opts: ['Brazing melts only the filler metal', 'Brazing uses no heat', 'Welding uses only glue', 'They are identical'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Heat Treating', q: 'What happens when red-hot steel is quenched rapidly in oil or water?', svg: SVGS.heatTreat, opts: ['It gets harder (and more brittle)', 'It turns into copper', 'It becomes soft rubber', 'It melts away'], ans: 0 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Lathe', q: 'On a machining lathe, which part spins at high speed?', svg: SVGS.lathe, opts: ['The workpiece', 'The floor', 'The safety sign', 'The wrench'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Milling', q: 'On a milling machine, which part spins while the table moves in X and Y?', svg: SVGS.mill, opts: ['The cutting tool (end mill)', 'The vise', 'The ruler', 'The workbench'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Tapping', q: 'Which tool is used to carve internal screw threads inside a drilled metal hole?', svg: SVGS.drillTap, opts: ['A tap', 'A wood plane', 'A sandpaper block', 'A try square'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Precision', q: 'Which handheld gauge accurately measures metal parts to 0.01 mm?', svg: SVGS.caliperCnc, opts: ['Digital caliper', 'Tape measure', 'Hammer', 'Paintbrush'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • CNC', q: 'What does CNC stand for in modern computer-guided machining?', svg: SVGS.caliperCnc, opts: ['Computer Numerical Control', 'Cutting Nails Cleanly', 'Cool New Chisel', 'Copper Nickel Coil'], ans: 0 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__wmUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#f59e0b', '#0ea5e9', '#10b981', '#f97316', '#fde047', '#e11d48'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      document.getElementById('stage1WmBanner').classList.toggle('hidden', currentStage !== 'stage1');
+
+      document.getElementById('conceptPills').innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.wmSelectConcept(${i})">${i + 1}. ${item.title.split(':')[0].split('&')[0].trim()}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptRule').textContent = c.rule;
+      document.getElementById('conceptTip').textContent = '🛠️ In the Workshop: ' + c.tip;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      document.getElementById('conceptGlossary').innerHTML = (c.glossary || []).map(g =>
+        `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+      ).join('');
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.wmAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.wmStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.wmSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.wmSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.wmStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.wmReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.wmSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.wmAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.wmNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.wmSpeak = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.wmSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.wmToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.wmPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

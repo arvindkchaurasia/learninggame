@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>physics-learning-v1 | Interactive Physics Game</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-deep: #0b1120;
+      --bg-indigo: #1e1b4b;
+      --bg-blue: #0c4a6e;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --cyan: #06b6d4;
+      --cyan-dark: #0e7490;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --rose: #f43f5e;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top left, var(--bg-blue) 0%, var(--bg-indigo) 46%, var(--bg-deep) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Cosmic Starfield Background */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 18%, rgba(56, 189, 248, 0.75), transparent),
+        radial-gradient(2.5px 2.5px at 78% 12%, rgba(253, 224, 71, 0.65), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(165, 180, 252, 0.6), transparent),
+        radial-gradient(3px 3px at 88% 58%, rgba(34, 211, 238, 0.55), transparent),
+        radial-gradient(2px 2px at 24% 82%, rgba(251, 191, 36, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 62% 36%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(2px 2px at 32% 28%, rgba(255, 255, 255, 0.5), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .age-tag {
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= BUTTONS (TOUCH-SAFE) ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 4px 0 var(--indigo-dark); }
+    .btn-cyan { background: linear-gradient(135deg, #06b6d4, #0891b2); color: #fff; box-shadow: 0 4px 0 var(--cyan-dark); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 0 var(--gold-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1.5px solid #67e8f9;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #cffafe; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      color: #1e1b4b;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 22px;
+      line-height: 1.55;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #06b6d4;
+      background: #ecfeff;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #d1fae5; color: #065f46; }
+    .diff-2 { background: #cffafe; color: #155e75; }
+    .diff-3 { background: #e0e7ff; color: #3730a3; }
+    .diff-4 { background: #fae8ff; color: #86198f; }
+    .diff-5 { background: #fef3c7; color: #92400e; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border: 2px solid transparent;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #1e1b4b;
+      border-color: #22d3ee;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #22d3ee;
+      color: #083344;
+      border-color: #22d3ee;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .formula-box {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tip-bar {
+      margin-top: 10px;
+      background: #ecfeff;
+      border: 1.5px solid #67e8f9;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #155e75;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= PHYSICS DEFINITION BANNER & GLOSSARY ================= */
+    .physics-intro-banner {
+      background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%);
+      border: 2px solid #818cf8;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      text-align: left;
+      color: #1e1b4b;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+    }
+
+    .physics-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #22d3ee;
+    }
+
+    .physics-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .physics-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #3730a3;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #e0e7ff;
+      color: #312e81;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    /* ================= 4 REAL-LIFE APPLICATION CARDS ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #6366f1; background: #eef2ff; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= EDUCATIONAL SVG ANIMATIONS ================= */
+    .anim-on .slide-right { animation: slideRight 2.6s ease-in-out infinite; }
+    @keyframes slideRight {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(135px); }
+      100% { transform: translateX(0px); }
+    }
+
+    .anim-on .drop-ball { animation: gravityDrop 1.8s cubic-bezier(0.55, 0.055, 0.675, 0.19) infinite alternate; }
+    @keyframes gravityDrop {
+      from { transform: translateY(0px); }
+      to { transform: translateY(108px); }
+    }
+
+    .anim-on .pendulum {
+      transform-origin: 160px 30px;
+      animation: swingPendulum 2.4s ease-in-out infinite;
+    }
+    @keyframes swingPendulum {
+      0%, 100% { transform: rotate(-28deg); }
+      50% { transform: rotate(28deg); }
+    }
+
+    .anim-on .wave-shift {
+      stroke-dasharray: 12 6;
+      animation: waveFlow 1.3s linear infinite;
+    }
+    @keyframes waveFlow {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .anim-on .pulse-ring {
+      transform-origin: 70px 105px;
+      animation: soundPulse 2s ease-out infinite;
+    }
+    .anim-on .pulse-ring-2 {
+      transform-origin: 70px 105px;
+      animation: soundPulse 2s ease-out 0.65s infinite;
+    }
+    @keyframes soundPulse {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .anim-on .electron-flow {
+      stroke-dasharray: 7 11;
+      animation: flowDash 1.2s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .anim-on .photon-move {
+      animation: shootPhoton 1.9s linear infinite;
+    }
+    @keyframes shootPhoton {
+      0% { transform: translateX(0px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(175px); opacity: 0; }
+    }
+
+    .anim-on .heat-rise {
+      animation: riseHeat 2.4s ease-in-out infinite;
+    }
+    @keyframes riseHeat {
+      0% { transform: translateY(10px); opacity: 0.2; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-28px); opacity: 0; }
+    }
+
+    .anim-on .collide-a { animation: colA 2.2s ease-in-out infinite; }
+    .anim-on .collide-b { animation: colB 2.2s ease-in-out infinite; }
+    @keyframes colA {
+      0%, 100% { transform: translateX(0px); }
+      45%, 55% { transform: translateX(62px); }
+    }
+    @keyframes colB {
+      0%, 100% { transform: translateX(0px); }
+      45%, 55% { transform: translateX(-62px); }
+    }
+
+    .anim-on .glow-soft { animation: glowSoft 2.2s ease-in-out infinite; }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #1e1b4b; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #bae6fd;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>🚀</span>
+        <span class="badge">physics-learning-v1</span>
+        <span class="age-tag">Ages 12–14+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.plToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.plPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.plStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen: 5 Progressive Stages -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Welcome to Physics Learning!</h1>
+      <p>Start with intuitive everyday physics—motion, force, and energy—then climb through waves, electricity, magnetism, thermodynamics, optics, and introductory quantum &amp; relativity frontiers. Every concept pairs an <strong>animated SVG textbook plate</strong> with a <strong>Glossary &amp; Terms Shown</strong> panel, formulas, real-life uses, and voice narration!</p>
+      <div class="physics-intro-banner">
+        <strong class="banner-label">⚛️ What is Physics?</strong>
+        <p><strong>Physics</strong> is the branch of science that studies <strong>matter, energy, motion, forces, space, and time</strong>—and how everything in the universe interacts, from tiny atoms and light waves to speeding cars, rockets, and orbiting planets.</p>
+      </div>
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.plStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">🏃</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Motion, Speed, Force &amp; Friction, Gravity, and Potential/Kinetic Energy.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.plStart('stage2')">
+          <span class="diff diff-2">Simple–Int.</span>
+          <div class="icon">🌊</div>
+          <h3>Stage 2: Waves &amp; Light</h3>
+          <p>Frequency, Sound &amp; Pitch, Reflection/Refraction, and EM Spectrum.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.plStart('stage3')">
+          <span class="diff diff-3">Int.–Complex</span>
+          <div class="icon">⚡</div>
+          <h3>Stage 3: Mechanics &amp; Electricity</h3>
+          <p>Newton’s 3 Laws, Work &amp; Power, Ohm’s Law Circuits &amp; Magnetism.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.plStart('stage4')">
+          <span class="diff diff-4">Complex</span>
+          <div class="icon">🌌</div>
+          <h3>Stage 4: Advanced Frontiers</h3>
+          <p>Thermodynamics, Momentum, Mirrors/Lenses, Quantum &amp; Relativity.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.plStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Quiz Lab (20)</h3>
+          <p>Filter by stage or play All Mixed Challenges to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Physics Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.plStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.plStart('stage2')">2: Waves &amp; Light</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.plStart('stage3')">3: Mechanics &amp; E</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.plStart('stage4')">4: Frontiers</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.plStart('stage5')">5: Quiz Lab (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1PhysicsBanner" class="physics-intro-banner on-dark hidden">
+          <strong class="banner-label">⚛️ What is Physics?</strong>
+          <p><strong>Physics</strong> is the branch of science that studies <strong>matter, energy, motion, forces, space, and time</strong>—and how everything in the universe interacts.</p>
+        </div>
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Card: Animated SVG Textbook Plate + Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">Motion &amp; Speed</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-indigo" onclick="window.plReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-cyan" onclick="window.plSpeakCurrent()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+
+          <!-- Right Card: Definition, Formula, 4 Real-Life Apps -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptFormula"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-Life Applications</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.plStep(-1)">⬅ Previous</button>
+          <span style="color:#e0f2fe; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-cyan" onclick="window.plStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Progressive Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.plSetQuizFilter('all')">All Mixed (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.plSetQuizFilter('stage1')">Stage 1 (5)</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.plSetQuizFilter('stage2')">Stage 2 (5)</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.plSetQuizFilter('stage3')">Stage 3 (5)</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.plSetQuizFilter('stage4')">Stage 4 (5)</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Quiz</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-cyan" onclick="window.plSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.plNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready scientific SVG plates with zero external dependencies. Tap <strong>Search Real Photo ↗</strong> on any application card to explore Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-indigo" onclick="window.plPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.plPause(false); window.plStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'physics-learning-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED SCIENTIFIC SVG PLATES =================
+    const SVGS = {
+      speed: `<svg viewBox="0 0 320 205" aria-label="Moving cart showing speed and velocity">
+        <line x1="20" y1="145" x2="300" y2="145" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+        <g stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6">
+          <line x1="60" y1="145" x2="60" y2="160"/><line x1="160" y1="145" x2="160" y2="160"/><line x1="260" y1="145" x2="260" y2="160"/>
+        </g>
+        <text x="52" y="176" font-size="11" font-weight="700" fill="#475569">0m</text>
+        <text x="148" y="176" font-size="11" font-weight="700" fill="#475569">50m</text>
+        <text x="244" y="176" font-size="11" font-weight="700" fill="#475569">100m</text>
+        <g class="slide-right">
+          <rect x="44" y="96" width="66" height="34" rx="10" fill="#06b6d4" stroke="#0e7490" stroke-width="3"/>
+          <circle cx="58" cy="134" r="10" fill="#0f172a"/><circle cx="96" cy="134" r="10" fill="#0f172a"/>
+          <line x1="114" y1="112" x2="152" y2="112" stroke="#f59e0b" stroke-width="4"/>
+          <polygon points="158,112 146,104 146,120" fill="#f59e0b"/>
+          <text x="118" y="98" font-size="11" font-weight="800" fill="#b45309">v →</text>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#1e1b4b">Speed = Distance ÷ Time</text>
+      </svg>`,
+
+      force: `<svg viewBox="0 0 320 205" aria-label="Push force and friction free-body diagram">
+        <rect x="20" y="142" width="280" height="22" rx="6" fill="#cbd5e1"/>
+        <rect x="116" y="76" width="88" height="66" rx="10" fill="#6366f1" stroke="#312e81" stroke-width="3"/>
+        <text x="160" y="114" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">MASS</text>
+        <g class="glow-soft">
+          <line x1="30" y1="108" x2="104" y2="108" stroke="#10b981" stroke-width="6"/>
+          <polygon points="112,108 98,98 98,118" fill="#10b981"/>
+          <text x="34" y="94" font-size="11" font-weight="800" fill="#047857">Applied Push</text>
+          <line x1="208" y1="136" x2="282" y2="136" stroke="#f43f5e" stroke-width="5"/>
+          <polygon points="206,136 220,128 220,144" fill="#f43f5e"/>
+          <text x="218" y="122" font-size="11" font-weight="800" fill="#be123c">← Friction</text>
+        </g>
+      </svg>`,
+
+      gravity: `<svg viewBox="0 0 320 205" aria-label="Ball falling under Earth's gravity">
+        <ellipse cx="160" cy="184" rx="130" ry="14" fill="#94a3b8"/>
+        <g class="drop-ball">
+          <circle cx="160" cy="40" r="20" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+          <line x1="160" y1="62" x2="160" y2="86" stroke="#dc2626" stroke-width="4"/>
+          <polygon points="160,92 152,80 168,80" fill="#dc2626"/>
+        </g>
+        <text x="195" y="64" font-size="12" font-weight="800" fill="#dc2626">g = 9.8 m/s²</text>
+        <text x="28" y="34" font-size="12" font-weight="800" fill="#1e1b4b">Weight = m × g</text>
+      </svg>`,
+
+      energy: `<svg viewBox="0 0 320 205" aria-label="Swinging pendulum exchanging PE and KE">
+        <rect x="96" y="20" width="128" height="12" rx="6" fill="#334155"/>
+        <g class="pendulum">
+          <line x1="160" y1="30" x2="160" y2="148" stroke="#475569" stroke-width="4"/>
+          <circle cx="160" cy="154" r="22" fill="#06b6d4" stroke="#0e7490" stroke-width="3"/>
+          <text x="160" y="159" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">E</text>
+        </g>
+        <text x="22" y="178" font-size="11" font-weight="800" fill="#3730a3">Peak = Max PE</text>
+        <text x="196" y="178" font-size="11" font-weight="800" fill="#047857">Bottom = Max KE</text>
+      </svg>`,
+
+      wave: `<svg viewBox="0 0 320 205" aria-label="Transverse wave showing wavelength and amplitude">
+        <line x1="20" y1="104" x2="300" y2="104" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <path class="wave-shift" d="M20 104 Q55 34 90 104 T160 104 T230 104 T300 104" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
+        <line x1="55" y1="69" x2="55" y2="104" stroke="#f59e0b" stroke-width="3"/>
+        <text x="14" y="62" font-size="10.5" font-weight="800" fill="#b45309">Amplitude</text>
+        <line x1="90" y1="146" x2="230" y2="146" stroke="#4f46e5" stroke-width="3"/>
+        <text x="118" y="164" font-size="11" font-weight="800" fill="#3730a3">Wavelength (λ)</text>
+      </svg>`,
+
+      sound: `<svg viewBox="0 0 320 205" aria-label="Speaker emitting expanding sound wave rings">
+        <circle class="pulse-ring" cx="70" cy="105" r="34" fill="none" stroke="#06b6d4" stroke-width="4"/>
+        <circle class="pulse-ring-2" cx="70" cy="105" r="34" fill="none" stroke="#6366f1" stroke-width="4"/>
+        <polygon points="36,86 62,86 86,62 86,148 62,124 36,124" fill="#1e293b"/>
+        <text x="180" y="54" font-size="12" font-weight="800" fill="#1e1b4b">High Frequency = High Pitch</text>
+        <text x="180" y="176" font-size="11" font-weight="700" fill="#0e7490">Travels as Compressions</text>
+      </svg>`,
+
+      optics: `<svg viewBox="0 0 320 205" aria-label="Light ray bending through prism">
+        <polygon points="160,36 226,160 94,160" fill="rgba(186,230,253,0.55)" stroke="#0284c7" stroke-width="3.5"/>
+        <line class="glow-soft" x1="20" y1="112" x2="122" y2="108" stroke="#f59e0b" stroke-width="5"/>
+        <line class="glow-soft" x1="122" y1="108" x2="196" y2="108" stroke="#f43f5e" stroke-width="4"/>
+        <line class="glow-soft" x1="196" y1="108" x2="296" y2="86" stroke="#ef4444" stroke-width="3.5"/>
+        <line class="glow-soft" x1="196" y1="112" x2="296" y2="112" stroke="#10b981" stroke-width="3.5"/>
+        <line class="glow-soft" x1="196" y1="116" x2="296" y2="140" stroke="#6366f1" stroke-width="3.5"/>
+        <text x="20" y="96" font-size="11" font-weight="800" fill="#b45309">White Light</text>
+        <text x="228" y="76" font-size="10.5" font-weight="800" fill="#dc2626">Refraction</text>
+      </svg>`,
+
+      spectrum: `<svg viewBox="0 0 320 200" aria-label="Electromagnetic spectrum">
+        <defs>
+          <linearGradient id="emGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="35%" stop-color="#f59e0b"/>
+            <stop offset="52%" stop-color="#ef4444"/>
+            <stop offset="60%" stop-color="#10b981"/>
+            <stop offset="68%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+        <rect class="glow-soft" x="18" y="72" width="284" height="44" rx="12" fill="url(#emGrad)" stroke="#0f172a" stroke-width="2.5"/>
+        <g font-size="9.5" font-weight="800" fill="#0f172a">
+          <text x="24" y="136">Radio</text><text x="86" y="136">Micro</text><text x="142" y="136">IR</text>
+          <text x="176" y="136">Visible</text><text x="228" y="136">UV</text><text x="262" y="136">X / γ</text>
+        </g>
+        <text x="160" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#1e1b4b">Shorter λ → Higher Energy →</text>
+      </svg>`,
+
+      newton: `<svg viewBox="0 0 320 205" aria-label="Newton's 3 laws action and reaction">
+        <rect x="64" y="78" width="76" height="58" rx="10" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3"/>
+        <rect x="180" y="78" width="76" height="58" rx="10" fill="#06b6d4" stroke="#0e7490" stroke-width="3"/>
+        <text x="102" y="112" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">A</text>
+        <text x="218" y="112" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">B</text>
+        <g class="glow-soft">
+          <line x1="140" y1="62" x2="66" y2="62" stroke="#f43f5e" stroke-width="5"/><polygon points="58,62 72,54 72,70" fill="#f43f5e"/>
+          <line x1="180" y1="62" x2="254" y2="62" stroke="#10b981" stroke-width="5"/><polygon points="262,62 248,54 248,70" fill="#10b981"/>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#1e1b4b">F = m × a  |  Action ↔ Reaction</text>
+      </svg>`,
+
+      circuit: `<svg viewBox="0 0 320 205" aria-label="Simple DC circuit with flowing electrons">
+        <rect class="electron-flow" x="62" y="48" width="196" height="114" rx="16" fill="none" stroke="#06b6d4" stroke-width="5"/>
+        <rect x="44" y="84" width="36" height="44" rx="6" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+        <text x="62" y="111" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">V</text>
+        <circle class="glow-soft" cx="258" cy="106" r="22" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+        <text x="258" y="111" text-anchor="middle" font-size="11" font-weight="900" fill="#854d0e">R</text>
+        <text x="160" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0e7490">Ohm’s Law: V = I × R</text>
+      </svg>`,
+
+      magnet: `<svg viewBox="0 0 320 205" aria-label="Bar magnet with field lines">
+        <ellipse class="glow-soft" cx="160" cy="106" rx="116" ry="64" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="8 5"/>
+        <ellipse class="glow-soft" cx="160" cy="106" rx="88" ry="42" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="8 5"/>
+        <rect x="96" y="86" width="64" height="40" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <rect x="160" y="86" width="64" height="40" rx="6" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+        <text x="128" y="112" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">N</text>
+        <text x="192" y="112" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">S</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e1b4b">Field Lines Flow N → S</text>
+      </svg>`,
+
+      thermo: `<svg viewBox="0 0 320 205" aria-label="Heat transfer conduction convection radiation">
+        <rect x="28" y="146" width="264" height="22" rx="8" fill="#ef4444"/>
+        <g class="heat-rise">
+          <path d="M90 140 Q82 110 96 86 Q106 68 92 48" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M160 140 Q152 110 166 86 Q176 68 162 48" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>
+          <path d="M230 140 Q222 110 236 86 Q246 68 232 48" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <text x="160" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">Conduction · Convection · Radiation</text>
+      </svg>`,
+
+      momentum: `<svg viewBox="0 0 320 205" aria-label="Two spheres colliding showing momentum conservation">
+        <line x1="20" y1="142" x2="300" y2="142" stroke="#334155" stroke-width="4"/>
+        <circle class="collide-a" cx="76" cy="116" r="24" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3"/>
+        <circle class="collide-b" cx="244" cy="116" r="24" fill="#06b6d4" stroke="#0e7490" stroke-width="3"/>
+        <text x="160" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e1b4b">p = m × v  (Conserved!)</text>
+      </svg>`,
+
+      quantum: `<svg viewBox="0 0 320 205" aria-label="Photon hitting atom and Einstein E=mc2">
+        <circle cx="248" cy="106" r="40" fill="none" stroke="#6366f1" stroke-width="3" stroke-dasharray="6 4"/>
+        <circle cx="248" cy="106" r="14" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <g class="photon-move">
+          <circle cx="48" cy="106" r="10" fill="#06b6d4"/>
+          <path d="M18 106 Q28 92 38 106 T58 106" fill="none" stroke="#22d3ee" stroke-width="3"/>
+        </g>
+        <text x="116" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#3730a3">E = mc²</text>
+        <text x="116" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">Photons = Light Energy Packets</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'Motion, Speed & Velocity', svg: SVGS.speed,
+          caption: 'Animated Cart: Constant Velocity Vector v →',
+          def: 'Motion is a change in position over time. Speed tells how fast an object moves, while velocity adds direction (like 60 km/h north).',
+          formula: 'Speed (v) = Distance (d) ÷ Time (t)',
+          tip: 'Average speed divides total distance by total time—even if you sped up or slowed down along the way!',
+          glossary: [
+            { term: 'v →', def: 'Velocity vector: speed with a direction shown by the arrow.' },
+            { term: 'Distance (d)', def: 'Total ground covered, marked in meters (0m, 50m, 100m).' },
+            { term: 'Time (t)', def: 'How long the motion takes, measured in seconds (s).' },
+            { term: 'Speed', def: 'How fast an object travels regardless of direction.' }
+          ],
+          apps: [
+            { em: '🚗', t: 'Car Speedometer', d: 'Displays instantaneous speed in mph or km/h.', q: 'Car speedometer' },
+            { em: '🏃', t: 'Track Sprints', d: '100m dash runners average ~10 m/s.', q: '100m sprint athletics' },
+            { em: '✈️', t: 'Airplanes', d: 'Pilots track airspeed + wind direction (velocity).', q: 'Commercial airplane flight' },
+            { em: '🛰️', t: 'GPS Navigation', d: 'Estimates arrival time using distance ÷ speed.', q: 'GPS satellite navigation' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Force & Friction', svg: SVGS.force,
+          caption: 'Free-Body Diagram: Applied Push vs. Friction',
+          def: 'A force is a push or pull that can start, stop, or change an object’s motion. Friction is the rubbing force that opposes sliding motion.',
+          formula: 'Net Force = Applied Force − Friction (in Newtons, N)',
+          tip: 'Smooth ice has low friction, while rubber shoes on concrete create high friction for grip!',
+          glossary: [
+            { term: 'MASS', def: 'The amount of matter inside an object (measured in kg).' },
+            { term: 'Applied Push', def: 'The force pushing the object forward to start motion.' },
+            { term: 'Friction ←', def: 'Rubbing force between surfaces that slows sliding motion.' },
+            { term: 'Net Force', def: 'Combined push minus friction, measured in Newtons (N).' }
+          ],
+          apps: [
+            { em: '👟', t: 'Shoe Tread', d: 'High friction keeps you from slipping while running.', q: 'Running shoe tread' },
+            { em: '🚲', t: 'Bike Brakes', d: 'Brake pads squeeze the wheel rim using friction.', q: 'Bicycle brake pad' },
+            { em: '⛸️', t: 'Ice Skating', d: 'Low friction lets blades glide effortlessly.', q: 'Ice skating blade' },
+            { em: '🚀', t: 'Rocket Thrust', d: 'Huge upward force overcomes gravity & drag.', q: 'Rocket launch thrust' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Gravity & Weight', svg: SVGS.gravity,
+          caption: 'Free-Fall Acceleration on Earth (g ≈ 9.8 m/s²)',
+          def: 'Gravity pulls every object with mass toward every other object with mass. Mass stays the same everywhere, while weight changes with gravity.',
+          formula: 'Weight (W) = Mass (m) × Gravity (g)',
+          tip: 'On the Moon (lower gravity), your mass is identical—but you weigh only about 1/6 as much!',
+          glossary: [
+            { term: 'g = 9.8 m/s²', def: 'Acceleration of falling objects due to Earth’s gravity.' },
+            { term: 'Weight (W)', def: 'Downward pull of gravity on an object, measured in Newtons.' },
+            { term: 'Mass (m)', def: 'Amount of matter in the ball; stays the same everywhere.' },
+            { term: '↓ Arrow', def: 'Points straight toward Earth’s center where gravity pulls.' }
+          ],
+          apps: [
+            { em: '🌕', t: 'Moon Orbits', d: 'Earth’s gravity keeps the Moon circling us.', q: 'Moon orbiting Earth' },
+            { em: '🌊', t: 'Ocean Tides', d: 'Moon’s gravity pulls ocean water up and down.', q: 'Ocean tide coastline' },
+            { em: '🏀', t: 'Basketball Arc', d: 'Gravity pulls the ball down in a smooth parabola.', q: 'Basketball jump shot' },
+            { em: '⚖️', t: 'Bathroom Scale', d: 'Measures downward weight force in lb or kg.', q: 'Weighing scale' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Energy: Potential & Kinetic', svg: SVGS.energy,
+          caption: 'Swinging Pendulum: Energy Switches Between PE & KE',
+          def: 'Energy is the ability to do work. Potential energy (PE) is stored energy from height or stretch; kinetic energy (KE) is energy of motion.',
+          formula: 'PE = m · g · h   |   KE = ½ · m · v²',
+          tip: 'Energy is never created or destroyed—it only transforms from one form into another!',
+          glossary: [
+            { term: 'Max PE', def: 'Potential Energy: stored energy, highest at the top of the swing.' },
+            { term: 'Max KE', def: 'Kinetic Energy: motion energy, highest at the lowest point.' },
+            { term: 'E', def: 'Total mechanical energy (PE + KE), conserved as it swings.' },
+            { term: 'h / v', def: 'Height (h) above the bottom, and swinging speed (v).' }
+          ],
+          apps: [
+            { em: '🎢', t: 'Roller Coasters', d: 'Top of the hill = Max PE; bottom = Max KE.', q: 'Roller coaster hill' },
+            { em: '🏹', t: 'Bow & Arrow', d: 'Pulled string stores elastic potential energy.', q: 'Archery bow tension' },
+            { em: '💧', t: 'Hydroelectric Dam', d: 'Falling water spins turbines for electricity.', q: 'Hydroelectric dam' },
+            { em: '🚲', t: 'Coasting Downhill', d: 'Stored height turns into fast rolling speed.', q: 'Cyclist riding downhill' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Waves & Light', title: 'Mechanical Waves & Frequency', svg: SVGS.wave,
+          caption: 'Transverse Wave: Wavelength (λ) & Amplitude',
+          def: 'A wave transfers energy from place to place without permanently moving matter. Frequency (Hz) counts how many waves pass each second.',
+          formula: 'Wave Speed (v) = Frequency (f) × Wavelength (λ)',
+          tip: 'Bigger amplitude means taller waves and more energy carried!',
+          glossary: [
+            { term: 'Amplitude', def: 'Maximum height of the wave from the center rest line.' },
+            { term: 'Wavelength (λ)', def: 'Distance from one crest (or trough) to the next matching point.' },
+            { term: 'Frequency (f)', def: 'How many full waves pass a point each second (in Hz).' },
+            { term: 'Wave Speed (v)', def: 'How fast the wave pattern travels across space.' }
+          ],
+          apps: [
+            { em: '🌊', t: 'Ocean Swells', d: 'Carry wind energy thousands of miles across water.', q: 'Ocean wave swell' },
+            { em: '🎸', t: 'Guitar Strings', d: 'Plucking sends standing waves along the string.', q: 'Guitar string vibration' },
+            { em: '🌋', t: 'Seismic Waves', d: 'Earthquakes send energy waves through rock.', q: 'Seismograph earthquake wave' },
+            { em: '🪢', t: 'Jump Rope Waves', d: 'Flicking one end sends a wave pulse traveling.', q: 'Jump rope wave' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Waves & Light', title: 'Sound & Pitch', svg: SVGS.sound,
+          caption: 'Expanding Pressure Rings Emitted from a Speaker',
+          def: 'Sound travels as longitudinal pressure waves through air, water, or solids. Frequency controls pitch (high/low), and amplitude controls loudness.',
+          formula: 'Speed of Sound in Air ≈ 343 m/s',
+          tip: 'Sound cannot travel through the empty vacuum of space because there are no air particles to vibrate!',
+          glossary: [
+            { term: 'Expanding Rings', def: 'Pressure waves spreading outward from the vibrating speaker.' },
+            { term: 'Pitch', def: 'How high or low a sound seems, controlled by frequency.' },
+            { term: 'Compressions', def: 'Regions where air particles squeeze tightly together.' },
+            { term: 'Loudness', def: 'How strong a sound is, controlled by wave amplitude.' }
+          ],
+          apps: [
+            { em: '🎧', t: 'Headphones', d: 'Tiny cones vibrate air into music & speech.', q: 'Audio speaker cone' },
+            { em: '🐬', t: 'Echolocation', d: 'Dolphins & bats bounce sound to "see" objects.', q: 'Dolphin echolocation' },
+            { em: '⚡', t: 'Thunder Delay', d: 'Light arrives instantly; sound lags ~1 km per 3 s.', q: 'Lightning thunder storm' },
+            { em: '🎵', t: 'Musical Pitch', d: 'Tight, short strings vibrate faster for higher notes.', q: 'Violin strings' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Waves & Light', title: 'Reflection & Refraction', svg: SVGS.optics,
+          caption: 'Prism Refraction: Bending White Light into a Spectrum',
+          def: 'Reflection happens when light bounces off a surface. Refraction happens when light bends as it enters a new material like glass or water.',
+          formula: 'Law of Reflection: Angle In (θᵢ) = Angle Out (θᵣ)',
+          tip: 'A straw looks "bent" inside a glass of water because light slows down and refracts!',
+          glossary: [
+            { term: 'White Light', def: 'A blend of all visible rainbow colors traveling together.' },
+            { term: 'Prism', def: 'Clear glass triangle that slows and separates light colors.' },
+            { term: 'Refraction', def: 'Bending of light as it enters a new material like glass.' },
+            { term: 'θᵢ / θᵣ', def: 'Angles of incidence (in) and reflection (out) measured from normal.' }
+          ],
+          apps: [
+            { em: '🪞', t: 'Mirrors', d: 'Reflect light cleanly at equal angles.', q: 'Mirror reflection optics' },
+            { em: '🌈', t: 'Rainbows', d: 'Raindrops refract & disperse sunlight into colors.', q: 'Natural rainbow sky' },
+            { em: '👓', t: 'Eyeglasses', d: 'Curved lenses bend light to focus on your retina.', q: 'Optical lens glasses' },
+            { em: '🔦', t: 'Fiber Optics', d: 'Bounce laser pulses inside glass cables for internet.', q: 'Optical fiber cable' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Waves & Light', title: 'Electromagnetic Spectrum', svg: SVGS.spectrum,
+          caption: 'From Long Radio Waves to High-Energy Gamma Rays',
+          def: 'Visible light is only a tiny slice of the electromagnetic spectrum—waves of electric and magnetic energy traveling at the speed of light.',
+          formula: 'Speed of Light (c) ≈ 300,000,000 m/s',
+          tip: 'Radio waves have long wavelengths; UV, X-rays, and gamma rays have short, high-energy wavelengths.',
+          glossary: [
+            { term: 'Radio / Micro', def: 'Long-wavelength, lower-energy waves used for Wi-Fi & ovens.' },
+            { term: 'IR / Visible', def: 'Heat waves (infrared) and colors our human eyes can see.' },
+            { term: 'UV / X / γ', def: 'Short-wavelength, high-energy waves (ultraviolet, X-ray, gamma).' },
+            { term: 'c', def: 'Speed of light in a vacuum: about 300,000,000 m/s.' }
+          ],
+          apps: [
+            { em: '📻', t: 'Radio & Wi-Fi', d: 'Long EM waves carry music & data wirelessly.', q: 'Radio antenna tower' },
+            { em: '📡', t: 'Microwave Oven', d: 'Microwaves warm water molecules inside food.', q: 'Microwave oven' },
+            { em: '🏥', t: 'Medical X-Rays', d: 'High-energy waves pass through soft tissue to show bones.', q: 'Medical X-ray skeleton' },
+            { em: '☀️', t: 'UV Sunlight', d: 'Short UV waves explain why sunscreen protects skin.', q: 'Sunscreen UV protection' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Mechanics & Electricity', title: 'Newton’s 3 Laws of Motion', svg: SVGS.newton,
+          caption: 'Action ↔ Reaction: Equal & Opposite Force Pairs',
+          def: '1st Law (Inertia): Objects resist changing motion. 2nd Law: F = ma links force, mass, and acceleration. 3rd Law: Every action has an equal, opposite reaction.',
+          formula: 'F = m × a   (Force = Mass × Acceleration)',
+          tip: 'Doubling the mass while keeping the same push cuts acceleration in half!',
+          glossary: [
+            { term: 'F = m × a', def: 'Force equals mass times acceleration (Newton’s 2nd Law).' },
+            { term: 'A ↔ B', def: 'Two interacting objects pushing with equal, opposite forces.' },
+            { term: 'Acceleration (a)', def: 'How quickly an object’s velocity speeds up or slows down.' },
+            { term: 'Inertia', def: 'Tendency of an object to keep its current motion.' }
+          ],
+          apps: [
+            { em: '🛡️', t: 'Seatbelts (1st)', d: 'Stop your body when inertia keeps you moving forward.', q: 'Car seatbelt safety' },
+            { em: '🛒', t: 'Shopping Cart (2nd)', d: 'A heavy full cart needs more force to accelerate.', q: 'Shopping cart' },
+            { em: '🚀', t: 'Rockets (3rd)', d: 'Gas pushes down; rocket launches upward.', q: 'Space rocket liftoff' },
+            { em: '🏊', t: 'Swimming (3rd)', d: 'Hands push water backward to glide forward.', q: 'Swimmer freestyle' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Mechanics & Electricity', title: 'Work & Power', svg: SVGS.force,
+          caption: 'Work Transfers Energy When Force Moves a Mass',
+          def: 'Work is done when a force moves an object a distance (in Joules). Power measures how fast that work is done (in Watts).',
+          formula: 'Work (W) = F × d   |   Power (P) = W ÷ t',
+          tip: 'Holding a heavy book still does ZERO physics work because the distance moved is 0!',
+          glossary: [
+            { term: 'Work (W)', def: 'Energy transferred when a force moves an object a distance (Joules).' },
+            { term: 'Force (F)', def: 'Push or pull applied to the mass, measured in Newtons (N).' },
+            { term: 'Distance (d)', def: 'How far the object actually moves along the force.' },
+            { term: 'Power (P)', def: 'Rate of doing work per second, measured in Watts (W).' }
+          ],
+          apps: [
+            { em: '🏋️', t: 'Weightlifting', d: 'Lifting a barbell upward transfers energy (Work).', q: 'Weightlifting barbell' },
+            { em: '💡', t: 'LED Lightbulbs', d: 'Use fewer Watts to produce bright light.', q: 'LED light bulb' },
+            { em: '🧗', t: 'Climbing Stairs', d: 'Running up fast takes the same work—but higher power!', q: 'Climbing staircase' },
+            { em: '🏗️', t: 'Cranes', d: 'Lift massive steel beams with powerful motors.', q: 'Construction crane' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Mechanics & Electricity', title: 'Ohm’s Law & Circuits', svg: SVGS.circuit,
+          caption: 'Animated Closed Loop: Electrons Flowing Around R',
+          def: 'Electric current (I) flows around a closed loop when pushed by voltage (V) and slowed by resistance (R).',
+          formula: 'V = I × R   (Voltage = Current × Resistance)',
+          tip: 'A switch breaks the loop so current stops flowing immediately!',
+          glossary: [
+            { term: 'V (Voltage)', def: 'Electrical "push" from the battery, measured in Volts (V).' },
+            { term: 'I (Current)', def: 'Flow of electrons around the loop, measured in Amps (A).' },
+            { term: 'R (Resistance)', def: 'Slows current and uses energy (e.g., bulb), in Ohms (Ω).' },
+            { term: 'Closed Loop', def: 'Complete wire path needed for electricity to keep flowing.' }
+          ],
+          apps: [
+            { em: '🔋', t: 'Batteries', d: 'Provide voltage (push) for portable gadgets.', q: 'AA battery circuit' },
+            { em: '📱', t: 'Phone Chargers', d: 'Convert wall voltage safely to charge lithium cells.', q: 'USB phone charger' },
+            { em: '🏠', t: 'Home Wiring', d: 'Parallel circuits keep lights on independently.', q: 'Electrical circuit board' },
+            { em: '🔦', t: 'Flashlights', d: 'Simple series loop: battery → switch → LED.', q: 'Flashlight diagram' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Mechanics & Electricity', title: 'Magnetism & Electromagnets', svg: SVGS.magnet,
+          caption: 'Magnetic Field Lines Looping North → South',
+          def: 'Magnets attract iron and have North/South poles (opposites attract, likes repel). Moving electric charges also create magnetic fields!',
+          formula: 'More Coils + Higher Current = Stronger Electromagnet',
+          tip: 'Earth itself acts like a giant bar magnet, guiding compass needles north!',
+          glossary: [
+            { term: 'N (North)', def: 'North magnetic pole where field lines loop outward.' },
+            { term: 'S (South)', def: 'South magnetic pole where field lines curve back in.' },
+            { term: 'Field Lines', def: 'Dashed loops showing the direction and strength of magnetic force.' },
+            { term: 'Electromagnet', def: 'Temporary magnet powered by electric current in wire coils.' }
+          ],
+          apps: [
+            { em: '🧭', t: 'Compasses', d: 'Align with Earth’s magnetic field for navigation.', q: 'Magnetic compass' },
+            { em: '🚆', t: 'Maglev Trains', d: 'Float above tracks with magnetic repulsion.', q: 'Maglev train' },
+            { em: '🏭', t: 'Electric Motors', d: 'Turn electric current into spinning motion.', q: 'Electric motor copper coil' },
+            { em: '🏥', t: 'MRI Scanners', d: 'Use strong electromagnets to image inside bodies.', q: 'MRI scanner hospital' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Advanced Frontiers', title: 'Thermodynamics & Heat Transfer', svg: SVGS.thermo,
+          caption: 'Thermal Energy Rising via Convection Currents',
+          def: 'Heat flows from warmer objects to cooler ones through three pathways: conduction (touch), convection (fluid flow), and radiation (EM waves).',
+          formula: 'Q = m · c · ΔT   (Heat Energy Change)',
+          tip: 'Sunlight warms Earth through empty space purely by electromagnetic radiation!',
+          glossary: [
+            { term: 'Q (Heat)', def: 'Thermal energy transferred due to temperature difference.' },
+            { term: 'Conduction', def: 'Heat passing directly between touching solid objects.' },
+            { term: 'Convection', def: 'Rising warm fluid/air currents shown by the wavy arrows.' },
+            { term: 'Radiation', def: 'Infrared waves carrying heat energy even through empty space.' }
+          ],
+          apps: [
+            { em: '🍳', t: 'Metal Pan (Conduction)', d: 'Direct contact transfers heat into food.', q: 'Cooking pan stove' },
+            { em: '🎈', t: 'Hot Air Balloon', d: 'Warm air expands, rises & lifts (convection).', q: 'Hot air balloon' },
+            { em: '☀️', t: 'Solar Warmth (Radiation)', d: 'Infrared waves cross empty space to warm us.', q: 'Sun solar radiation' },
+            { em: '🧊', t: 'Thermos Flask', d: 'Vacuum wall blocks conduction & convection.', q: 'Vacuum thermos flask' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Advanced Frontiers', title: 'Momentum & Conservation', svg: SVGS.momentum,
+          caption: 'Elastic Collision: Total Momentum Stays Constant',
+          def: 'Momentum is "mass in motion." In any closed collision without outside forces, the total momentum before equals the total momentum after.',
+          formula: 'p = m × v   |   p(before) = p(after)',
+          tip: 'A slow heavy truck can have just as much momentum as a tiny fast baseball!',
+          glossary: [
+            { term: 'p (Momentum)', def: 'Mass in motion: equal to mass × velocity (kg·m/s).' },
+            { term: 'm (Mass)', def: 'Amount of matter in each colliding sphere.' },
+            { term: 'v (Velocity)', def: 'Speed and direction of each sphere before and after impact.' },
+            { term: 'Conserved', def: 'Total momentum stays the same before and after collision.' }
+          ],
+          apps: [
+            { em: '🎱', t: 'Billiards', d: 'Cue ball transfers its momentum into the target ball.', q: 'Billiards pool balls' },
+            { em: '🎳', t: 'Bowling', d: 'Heavy ball carries momentum into all 10 pins.', q: 'Bowling ball pins' },
+            { em: '🚗', t: 'Airbags', d: 'Extend collision time to reduce peak impact force.', q: 'Car airbag safety' },
+            { em: '⚽', t: 'Newton’s Cradle', d: 'Conserves both momentum and kinetic energy.', q: 'Newtons cradle' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Advanced Frontiers', title: 'Optics: Mirrors & Lenses', svg: SVGS.optics,
+          caption: 'Curved Optics Bending Parallel Light Rays to a Focus',
+          def: 'Convex lenses converge (focus) light to magnify or project images. Concave lenses diverge (spread) light to correct nearsightedness.',
+          formula: '1/f = 1/d₀ + 1/dᵢ   (Thin Lens Equation)',
+          tip: 'Your eye contains a flexible convex lens that focuses images right onto your retina!',
+          glossary: [
+            { term: 'f (Focal)', def: 'Distance from the lens center to the sharp focal point.' },
+            { term: 'd₀ / dᵢ', def: 'Object distance (d₀) and image distance (dᵢ) from the lens.' },
+            { term: 'Convex', def: 'Thicker-in-the-middle lens that bends light inward to focus.' },
+            { term: 'Refraction', def: 'Bending of light rays as they pass through glass or lenses.' }
+          ],
+          apps: [
+            { em: '🔭', t: 'Telescopes', d: 'Gather dim starlight to magnify distant galaxies.', q: 'Astronomical telescope' },
+            { em: '🔬', t: 'Microscopes', d: 'Compound lenses zoom in on living cells.', q: 'Optical microscope' },
+            { em: '📷', t: 'Cameras', d: 'Focus sharp light rays onto digital sensors.', q: 'Camera lens optics' },
+            { em: '🔍', t: 'Magnifying Glass', d: 'Single convex lens enlarges fine print.', q: 'Magnifying glass' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Advanced Frontiers', title: 'Quantum & Relativity Intro', svg: SVGS.quantum,
+          caption: 'Photon Energy Packet & Einstein’s E = mc²',
+          def: 'Quantum physics shows light travels in tiny energy packets called photons. Einstein’s relativity links mass and energy (E = mc²) and shows fast-moving clocks tick slightly slower (time dilation).',
+          formula: 'E = m · c²   |   Photon Energy: E = h · f',
+          tip: 'GPS satellites orbit so fast that engineers actually adjust their atomic clocks using Einstein’s relativity!',
+          glossary: [
+            { term: 'E = mc²', def: 'Mass (m) and energy (E) are linked via speed of light squared.' },
+            { term: 'Photon', def: 'Tiny massless packet of light energy moving along the wave.' },
+            { term: 'h · f', def: 'Planck’s constant (h) times frequency (f) gives photon energy.' },
+            { term: 'Atom Target', def: 'Nucleus & electron shell absorbing incoming photon energy.' }
+          ],
+          apps: [
+            { em: '☀️', t: 'Solar Panels', d: 'Photons knock electrons loose to generate electricity.', q: 'Solar panel photovoltaic' },
+            { em: '📡', t: 'GPS Clocks', d: 'Relativity keeps your phone map accurate to meters.', q: 'GPS satellite atomic clock' },
+            { em: '💡', t: 'Lasers', d: 'Quantum-aligned photons form tight, focused beams.', q: 'Laser beam optics' },
+            { em: '⚛️', t: 'Stars & Fusion', d: 'Tiny mass converts into huge sunlight via E = mc².', q: 'Sun nuclear fusion' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 PROGRESSIVE QUIZ QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Speed', q: 'A runner completes 100 meters in 10 seconds. What is their average speed?', svg: SVGS.speed, opts: ['5 m/s', '10 m/s', '20 m/s', '100 m/s'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Force', q: 'Which force opposes sliding motion between two surfaces touching each other?', svg: SVGS.force, opts: ['Gravity', 'Friction', 'Magnetism', 'Light'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Gravity', q: 'When you visit the Moon, what happens to your MASS and WEIGHT?', svg: SVGS.gravity, opts: ['Both stay identical', 'Mass changes, weight stays same', 'Mass stays same, weight drops', 'Both drop to zero'], ans: 2 },
+      { stage: 'stage1', tag: 'Stage 1 • Energy', q: 'At the very top of a roller coaster hill, a car has its MAXIMUM:', svg: SVGS.energy, opts: ['Kinetic energy', 'Potential energy', 'Friction only', 'Zero energy'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Velocity', q: 'How is velocity different from speed?', svg: SVGS.speed, opts: ['Velocity includes direction', 'Speed is always faster', 'Velocity has no units', 'They are opposite'], ans: 0 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • Waves', q: 'If wave frequency is 5 Hz and wavelength is 2 m, what is the wave speed (v = f × λ)?', svg: SVGS.wave, opts: ['2.5 m/s', '7 m/s', '10 m/s', '20 m/s'], ans: 2 },
+      { stage: 'stage2', tag: 'Stage 2 • Sound', q: 'Why can’t astronauts hear explosions in the vacuum of space?', svg: SVGS.sound, opts: ['Space is too bright', 'No air particles to vibrate', 'Sound travels too fast', 'Gravity stops sound'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Optics', q: 'When light bends as it passes from air into water, it is called:', svg: SVGS.optics, opts: ['Reflection', 'Refraction', 'Friction', 'Inertia'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Spectrum', q: 'Which electromagnetic wave has the highest energy and shortest wavelength?', svg: SVGS.spectrum, opts: ['Radio waves', 'Microwaves', 'Visible red light', 'Gamma rays'], ans: 3 },
+      { stage: 'stage2', tag: 'Stage 2 • Pitch', q: 'A guitar string vibrating at a higher frequency produces a:', svg: SVGS.sound, opts: ['Higher pitch', 'Lower pitch', 'No sound', 'Red color'], ans: 0 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • Newton’s Laws', q: 'Using F = m × a, how much force accelerates a 2 kg ball at 5 m/s²?', svg: SVGS.newton, opts: ['2.5 N', '7 N', '10 N', '20 N'], ans: 2 },
+      { stage: 'stage3', tag: 'Stage 3 • Newton’s 3rd', q: 'A rocket pushes exhaust gas downward, and the gas pushes the rocket upward. Which law?', svg: SVGS.newton, opts: ['1st Law', '2nd Law', '3rd Law', 'Ohm’s Law'], ans: 2 },
+      { stage: 'stage3', tag: 'Stage 3 • Work', q: 'If you hold a heavy box completely still without moving it, how much physics work is done?', svg: SVGS.force, opts: ['0 Joules', '10 Joules', '50 Joules', '100 Joules'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Ohm’s Law', q: 'In a circuit with 2 A current and 6 Ω resistance, what is the voltage (V = I × R)?', svg: SVGS.circuit, opts: ['3 V', '4 V', '8 V', '12 V'], ans: 3 },
+      { stage: 'stage3', tag: 'Stage 3 • Magnetism', q: 'How can you make an electromagnet stronger?', svg: SVGS.magnet, opts: ['Remove the iron core', 'Use fewer wire coils', 'Add more wire coils & current', 'Turn off the battery'], ans: 2 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Heat', q: 'How does sunlight travel through empty space to warm the Earth?', svg: SVGS.thermo, opts: ['Conduction', 'Convection', 'Radiation', 'Friction'], ans: 2 },
+      { stage: 'stage4', tag: 'Stage 4 • Momentum', q: 'What is the momentum (p = m × v) of a 3 kg bowling ball rolling at 4 m/s?', svg: SVGS.momentum, opts: ['0.75 kg·m/s', '7 kg·m/s', '12 kg·m/s', '24 kg·m/s'], ans: 2 },
+      { stage: 'stage4', tag: 'Stage 4 • Lenses', q: 'Which type of lens converges parallel light rays to a focal point?', svg: SVGS.optics, opts: ['Convex lens', 'Flat window', 'Brick wall', 'Shadow'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Quantum', q: 'In quantum physics, tiny packets of light energy are called:', svg: SVGS.quantum, opts: ['Protons', 'Photons', 'Neutrons', 'Newtons'], ans: 1 },
+      { stage: 'stage4', tag: 'Stage 4 • Relativity', q: 'Which everyday technology must adjust its atomic clocks using Einstein’s relativity?', svg: SVGS.quantum, opts: ['Wooden ruler', 'GPS satellites', 'Bicycle bell', 'Paper kite'], ans: 1 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__plUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#06b6d4', '#6366f1', '#f59e0b', '#10b981', '#f43f5e', '#fde047'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      const pillsBox = document.getElementById('conceptPills');
+      pillsBox.innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.plSelectConcept(${i})">${i + 1}. ${item.title.split(':')[0]}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptTip').textContent = '💡 ' + c.tip;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptFormula').textContent = c.formula;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      const glossaryBox = document.getElementById('glossaryBox');
+      const glossaryEl = document.getElementById('conceptGlossary');
+      if (glossaryBox && glossaryEl) {
+        if (c.glossary && c.glossary.length > 0) {
+          glossaryBox.classList.remove('hidden');
+          glossaryEl.innerHTML = c.glossary.map(g =>
+            `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+          ).join('');
+        } else {
+          glossaryBox.classList.add('hidden');
+          glossaryEl.innerHTML = '';
+        }
+      }
+
+      const stage1Banner = document.getElementById('stage1PhysicsBanner');
+      if (stage1Banner) {
+        stage1Banner.classList.toggle('hidden', currentStage !== 'stage1');
+      }
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.plAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.plStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.plSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.plSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.plStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.plReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.plSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.plAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.plNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.plSpeakCurrent = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.plSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.plToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.plPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved gold coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>

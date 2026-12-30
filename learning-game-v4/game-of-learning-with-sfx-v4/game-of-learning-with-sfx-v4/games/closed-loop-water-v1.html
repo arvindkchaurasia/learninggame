@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>closed-loop-water-v1 | Water Recycling &amp; Reuse in Closed Systems</title>
+  <style>
+    /* ================= DESIGN TOKENS & RESET ================= */
+    :root {
+      --bg-marine: #041b2d;
+      --bg-indigo: #1e1b4b;
+      --bg-teal: #0f766e;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --aqua: #06b6d4;
+      --aqua-dark: #0e7490;
+      --teal: #14b8a6;
+      --teal-dark: #0f766e;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --rose: #e11d48;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, var(--bg-teal) 0%, var(--bg-indigo) 46%, var(--bg-marine) 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Animated Water-Droplet & Orbital Dots Background */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 18%, rgba(34, 211, 238, 0.65), transparent),
+        radial-gradient(3px 3px at 78% 12%, rgba(94, 234, 212, 0.55), transparent),
+        radial-gradient(2px 2px at 44% 70%, rgba(165, 180, 252, 0.55), transparent),
+        radial-gradient(3px 3px at 88% 58%, rgba(56, 189, 248, 0.55), transparent),
+        radial-gradient(2.5px 2.5px at 22% 84%, rgba(45, 212, 191, 0.5), transparent),
+        radial-gradient(2px 2px at 62% 34%, rgba(255, 255, 255, 0.5), transparent);
+      animation: floatGlow 6.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      from { opacity: 0.45; transform: translateY(0px); }
+      to { opacity: 0.95; transform: translateY(-6px); }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP CONTROL BAR ================= */
+    .topbar {
+      background: rgba(4, 27, 45, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #06b6d4, #14b8a6);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .age-tag {
+      background: rgba(165, 180, 252, 0.22);
+      border: 1px solid rgba(165, 180, 252, 0.6);
+      color: #e0e7ff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      background: rgba(245, 158, 11, 0.22);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    /* ================= TOUCH-SAFE 3D BUTTONS ================= */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-aqua { background: linear-gradient(135deg, #06b6d4, #0891b2); color: #fff; box-shadow: 0 4px 0 var(--aqua-dark); }
+    .btn-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); color: #fff; box-shadow: 0 4px 0 var(--teal-dark); }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 4px 0 var(--indigo-dark); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 0 var(--gold-dark); }
+    .btn-slate { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+
+    .search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1.5px solid #67e8f9;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 100%;
+      margin-top: auto;
+      touch-action: manipulation;
+    }
+    .search-link:hover { background: #cffafe; }
+
+    /* ================= WELCOME SCREEN ================= */
+    .welcome {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      border: 3px solid #99f6e4;
+      margin: auto 0;
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.7rem, 4vw, 2.7rem);
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    /* ================= DEFINITION BANNER ================= */
+    .wl-intro-banner {
+      background: linear-gradient(135deg, #ecfeff 0%, #eef2ff 100%);
+      border: 2px solid #06b6d4;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.14);
+    }
+
+    .wl-intro-banner.on-dark {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: #2dd4bf;
+    }
+
+    .wl-intro-banner strong.banner-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #0891b2, #4f46e5);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .wl-intro-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #334155;
+      max-width: none;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stage-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    button.stage-card {
+      width: 100%;
+      font-family: inherit;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+      border: 3px solid #99f6e4;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    button.stage-card:hover {
+      border-color: #06b6d4;
+      background: #ecfeff;
+      transform: translateY(-3px);
+    }
+
+    .stage-card .diff {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .diff-1 { background: #ccfbf1; color: #115e59; }
+    .diff-2 { background: #cffafe; color: #155e75; }
+    .diff-3 { background: #e0e7ff; color: #3730a3; }
+    .diff-4 { background: #fae8ff; color: #86198f; }
+    .diff-5 { background: #fef3c7; color: #92400e; }
+
+    .stage-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .stage-card h3 { color: #0f172a; margin-bottom: 5px; font-size: 1rem; }
+    .stage-card p { font-size: 0.82rem; margin: 0; color: #475569; line-height: 1.38; }
+
+    /* ================= TABS & PILLS ================= */
+    .stage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+      touch-action: manipulation;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #0e7490;
+      border-color: #2dd4bf;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill.active {
+      background: #2dd4bf;
+      color: #042f2e;
+      border-color: #2dd4bf;
+    }
+
+    /* ================= SIDE-BY-SIDE LAYOUT ================= */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      border: 2px solid #99f6e4;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .level-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-top: 8px;
+    }
+
+    .plate-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #ecfeff 100%);
+      border: 2px solid #67e8f9;
+      border-radius: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plate-box svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ================= GLOSSARY PANEL ================= */
+    .glossary-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .glossary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0e7490;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    .glossary-badge {
+      flex-shrink: 0;
+      background: #cffafe;
+      color: #155e75;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .def-text {
+      font-size: 0.98rem;
+      color: #334155;
+      line-height: 1.5;
+      margin: 4px 0 10px;
+    }
+
+    .formula-box {
+      background: #eef2ff;
+      border-left: 5px solid #4f46e5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #312e81;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tip-bar {
+      margin-top: 12px;
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #115e59;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ================= 4 REAL-WORLD EXAMPLE CARDS ================= */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (max-width: 460px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .app-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .app-card .em { font-size: 1.55rem; }
+    .app-card h4 { font-size: 0.9rem; color: #0f172a; }
+    .app-card p { font-size: 0.78rem; color: #475569; line-height: 1.32; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= STAGE 5: QUIZ LAB ================= */
+    .quiz-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 2px solid #99f6e4;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-prompt {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover { border-color: #06b6d4; background: #ecfeff; transform: translateY(-2px); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 26px;
+    }
+
+    /* ================= EDUCATIONAL SVG ANIMATIONS ================= */
+    .anim-on .flow-dash {
+      stroke-dasharray: 8 7;
+      animation: flowDash 1.3s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -30; } }
+
+    .anim-on .drop-fall {
+      animation: dripFall 1.9s ease-in infinite;
+    }
+    .anim-on .drop-fall-2 {
+      animation: dripFall 2.2s ease-in 0.7s infinite;
+    }
+    @keyframes dripFall {
+      0% { transform: translateY(0px); opacity: 0.25; }
+      40% { opacity: 1; }
+      100% { transform: translateY(34px); opacity: 0; }
+    }
+
+    .anim-on .bubble-rise {
+      animation: riseUp 2.1s ease-in-out infinite;
+    }
+    .anim-on .bubble-rise-2 {
+      animation: riseUp 2.5s ease-in-out 0.6s infinite;
+    }
+    @keyframes riseUp {
+      0% { transform: translateY(10px); opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-30px); opacity: 0; }
+    }
+
+    .anim-on .spin-slow {
+      transform-origin: 160px 104px;
+      animation: spinSlow 10s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-on .glow-soft { animation: glowSoft 2.1s ease-in-out infinite; }
+    @keyframes glowSoft {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= PAUSE MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { color: #0e7490; margin-bottom: 8px; }
+    .modal p { color: #475569; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: #a5f3fc;
+      text-align: center;
+      margin-top: 14px;
+      opacity: 0.92;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>💧</span>
+        <span class="badge">closed-loop-water-v1</span>
+        <span class="age-tag">Ages 10–14+</span>
+      </div>
+      <div class="controls">
+        <div class="coin-pill" title="Gold Coins Earned">🪙 <span id="coinCount">0</span></div>
+        <button type="button" class="btn btn-ghost" id="btnMute" onclick="window.wlToggleMute()">🔊 Sound On</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnPause" onclick="window.wlPause(true)">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost hidden" id="btnMenu" onclick="window.wlStart('menu')">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Welcome Screen -->
+    <section id="viewWelcome" class="welcome">
+      <h1>Water Recycling &amp; Reuse in Closed Systems!</h1>
+      <p>Discover how Earth—and space stations orbiting above it—clean and reuse the exact same water over and over again! Every concept pairs an <strong>animated inline SVG textbook plate</strong> with a <strong>Glossary &amp; Terms Shown</strong> panel right below it, real-world photo links, and voice narration.</p>
+
+      <div class="wl-intro-banner">
+        <strong class="banner-label">💧 What is Closed-Loop Water Recycling?</strong>
+        <p><strong>Closed-loop water recycling</strong> captures used water, cleans it through physical, biological, and chemical steps, and returns it safely for reuse inside the same system—just like Earth’s natural water cycle or the International Space Station (ISS), where astronauts recover over 90% of every drop!</p>
+      </div>
+
+      <div class="stage-grid">
+        <button type="button" class="stage-card" onclick="window.wlStart('stage1')">
+          <span class="diff diff-1">Simple</span>
+          <div class="icon">🌍</div>
+          <h3>Stage 1: Foundations</h3>
+          <p>Earth’s Water Cycle, Closed vs. Open, Greywater vs. Blackwater, Every Drop Counts.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wlStart('stage2')">
+          <span class="diff diff-2">Simple–Int.</span>
+          <div class="icon">🧽</div>
+          <h3>Stage 2: Physical Filters</h3>
+          <p>Coarse Screens, Sedimentation, Multi-Media Sand &amp; Carbon, Micro/Ultrafiltration.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wlStart('stage3')">
+          <span class="diff diff-3">Int.–Complex</span>
+          <div class="icon">🦠</div>
+          <h3>Stage 3: Bio &amp; Chemical</h3>
+          <p>Aerobic Bio-Reactors, Anaerobic Digestion, Activated Carbon, UV &amp; Ozone.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wlStart('stage4')">
+          <span class="diff diff-4">Complex</span>
+          <div class="icon">🛰️</div>
+          <h3>Stage 4: Closed-Loop Tech</h3>
+          <p>Reverse Osmosis, Vapor Distillation, ISS Water Recovery, Aquaponics.</p>
+        </button>
+        <button type="button" class="stage-card" onclick="window.wlStart('stage5')">
+          <span class="diff diff-5">Challenge Lab</span>
+          <div class="icon">🏆</div>
+          <h3>Stage 5: Quiz Lab (20)</h3>
+          <p>Filter by stage or play All Mixed Challenges to earn gold coins!</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Container -->
+    <section id="viewGame" class="hidden">
+      <nav class="stage-tabs" aria-label="Closed-Loop Water Stages">
+        <button type="button" class="tab" data-tab="stage1" onclick="window.wlStart('stage1')">1: Foundations</button>
+        <button type="button" class="tab" data-tab="stage2" onclick="window.wlStart('stage2')">2: Physical</button>
+        <button type="button" class="tab" data-tab="stage3" onclick="window.wlStart('stage3')">3: Bio &amp; Chem</button>
+        <button type="button" class="tab" data-tab="stage4" onclick="window.wlStart('stage4')">4: Closed-Loop</button>
+        <button type="button" class="tab" data-tab="stage5" onclick="window.wlStart('stage5')">5: Quiz Lab (20)</button>
+      </nav>
+
+      <!-- Stages 1–4: Side-by-Side Concept Explorer -->
+      <div id="viewLearn">
+        <div id="stage1WlBanner" class="wl-intro-banner on-dark hidden">
+          <strong class="banner-label">💧 What is Closed-Loop Water Recycling?</strong>
+          <p><strong>Closed-loop recycling</strong> cleans used water and sends it right back into the same system—saving scarce freshwater on Earth and keeping astronauts alive in space.</p>
+        </div>
+
+        <div class="pills" id="conceptPills"></div>
+
+        <div class="grid-main">
+          <!-- Left Card: Animated SVG Plate + Controls + Glossary -->
+          <div class="panel">
+            <span class="level-tag" id="conceptTag">Stage 1</span>
+            <h2 class="concept-title" id="conceptTitle">Earth’s Natural Water Cycle</h2>
+            <div class="plate-box anim-on" id="plateBox">
+              <div id="conceptSvg" style="width:100%;display:flex;justify-content:center;"></div>
+              <div class="plate-caption" id="plateCaption"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-teal" onclick="window.wlReplay()">↻ Replay Animation</button>
+              <button type="button" class="btn btn-aqua" onclick="window.wlSpeak()">🔊 Listen</button>
+            </div>
+            <div class="glossary-box" id="glossaryBox">
+              <div class="glossary-title">📖 Glossary &amp; Terms Shown</div>
+              <div class="glossary-list" id="conceptGlossary"></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Definition, Key Principle, 4 Real-Life Examples, Did You Know Tip -->
+          <div class="panel">
+            <p class="def-text" id="conceptDef"></p>
+            <div class="formula-box" id="conceptRule"></div>
+            <h4 style="margin-bottom:8px; color:#0f172a; font-size:0.94rem;">Real-Life Examples</h4>
+            <div class="apps-grid" id="conceptApps"></div>
+            <div class="tip-bar" id="conceptTip"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" onclick="window.wlStep(-1)">⬅ Previous</button>
+          <span style="color:#cffafe; font-weight:700;" id="conceptProgress">1 / 4</span>
+          <button type="button" class="btn btn-aqua" onclick="window.wlStep(1)">Next ➡</button>
+        </div>
+      </div>
+
+      <!-- Stage 5: Water Loop Quiz Lab -->
+      <div id="viewQuiz" class="hidden">
+        <div class="pills" id="quizFilters">
+          <button type="button" class="pill active" data-qf="all" onclick="window.wlSetQuizFilter('all')">All Mixed (20)</button>
+          <button type="button" class="pill" data-qf="stage1" onclick="window.wlSetQuizFilter('stage1')">Stage 1 (5)</button>
+          <button type="button" class="pill" data-qf="stage2" onclick="window.wlSetQuizFilter('stage2')">Stage 2 (5)</button>
+          <button type="button" class="pill" data-qf="stage3" onclick="window.wlSetQuizFilter('stage3')">Stage 3 (5)</button>
+          <button type="button" class="pill" data-qf="stage4" onclick="window.wlSetQuizFilter('stage4')">Stage 4 (5)</button>
+        </div>
+
+        <div class="quiz-wrap">
+          <span class="level-tag" id="quizTag">Water Loop Quiz</span>
+          <div class="quiz-prompt" id="quizQuestion"></div>
+          <div class="plate-box anim-on" id="quizSvgWrap" style="min-height:175px;"></div>
+          <div class="options-grid" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="nav-row">
+            <button type="button" class="btn btn-aqua" onclick="window.wlSpeakQuiz()">🔊 Read Question</button>
+            <button type="button" class="btn btn-emerald hidden" id="btnNextQuiz" onclick="window.wlNextQuiz()">Next Question ➡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-note">
+      100% offline-ready scientific SVG plates with zero external dependencies. Tap <strong>Search Real Photo ↗</strong> on any example card to browse Wikimedia Commons in a new tab.
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-bg" id="pauseModal">
+    <div class="modal">
+      <h2>Game Paused</h2>
+      <p>Take a breather! Your gold coins are saved on this device.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-teal" onclick="window.wlPause(false)">▶ Continue</button>
+        <button type="button" class="btn btn-slate" onclick="window.wlPause(false); window.wlStart('menu');">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE & SAFE STORAGE =================
+    const STORAGE_KEY = 'closed-loop-water-v1-coins';
+    let coins = 0;
+    let muted = false;
+    let currentStage = 'menu';
+    let conceptIdx = 0;
+    let quizFilter = 'all';
+    let activeQuiz = [];
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let audioCtx = null;
+
+    try {
+      coins = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      coins = 0;
+    }
+
+    // ================= ANIMATED INLINE SVG PLATES =================
+    const SVGS = {
+      waterCycle: `<svg viewBox="0 0 320 205" aria-label="Earth's natural closed water cycle">
+        <defs>
+          <linearGradient id="seaG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#0c4a6e"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="148" width="320" height="57" fill="url(#seaG)"/>
+        <circle class="glow-soft" cx="268" cy="42" r="24" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
+        <path d="M56 54 Q76 28 106 42 Q128 32 140 54 Q112 64 56 54 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+        <circle class="drop-fall" cx="84" cy="70" r="5" fill="#0ea5e9"/>
+        <circle class="drop-fall-2" cx="110" cy="74" r="5" fill="#0ea5e9"/>
+        <path class="flow-dash" d="M236 142 Q232 96 144 54" fill="none" stroke="#14b8a6" stroke-width="3.5"/>
+        <g font-size="10.5" font-weight="800" fill="#0f172a">
+          <text x="200" y="102" fill="#0f766e">Evaporation ↑</text>
+          <text x="48" y="24" fill="#334155">Condensation</text>
+          <text x="26" y="114" fill="#0284c7">Precipitation ↓</text>
+          <text x="160" y="182" text-anchor="middle" fill="#e0f2fe">Collection (Oceans &amp; Rivers)</text>
+        </g>
+      </svg>`,
+
+      closedVsOpen: `<svg viewBox="0 0 320 205" aria-label="Open linear water use vs closed loop recycling">
+        <rect x="10" y="22" width="144" height="162" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+        <rect x="166" y="22" width="144" height="162" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <text x="82" y="44" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9f1239">OPEN (Once-Through)</text>
+        <text x="238" y="44" text-anchor="middle" font-size="10.5" font-weight="800" fill="#115e59">CLOSED LOOP</text>
+        <line class="flow-dash" x1="34" y1="102" x2="132" y2="102" stroke="#e11d48" stroke-width="5"/>
+        <text x="82" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#881337">Use → Waste Away</text>
+        <circle class="spin-slow" cx="238" cy="106" r="36" fill="none" stroke="#0d9488" stroke-width="6" stroke-dasharray="12 8"/>
+        <text x="238" y="110" text-anchor="middle" font-size="10" font-weight="900" fill="#0f766e">REUSE</text>
+        <text x="82" y="160" text-anchor="middle" font-size="9" font-weight="700" fill="#9f1239">High Loss</text>
+        <text x="238" y="168" text-anchor="middle" font-size="9" font-weight="700" fill="#115e59">90%+ Recovered</text>
+      </svg>`,
+
+      greyBlack: `<svg viewBox="0 0 320 205" aria-label="Greywater vs Blackwater sources">
+        <rect x="14" y="28" width="140" height="148" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <rect x="166" y="28" width="140" height="148" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+        <text x="84" y="54" text-anchor="middle" font-size="11.5" font-weight="900" fill="#075985">GREYWATER</text>
+        <text x="84" y="82" text-anchor="middle" font-size="24">🚿 🧺</text>
+        <text x="84" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Sinks, Showers,</text>
+        <text x="84" y="128" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Laundry (Light Soap)</text>
+        <text x="84" y="158" text-anchor="middle" font-size="9" font-weight="800" fill="#047857">Easier to Reuse!</text>
+        <text x="236" y="54" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5b21b6">BLACKWATER</text>
+        <text x="236" y="82" text-anchor="middle" font-size="24">🚽 🍽️</text>
+        <text x="236" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4c1d95">Toilets &amp; Heavy</text>
+        <text x="236" y="128" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4c1d95">Kitchen Waste</text>
+        <text x="236" y="158" text-anchor="middle" font-size="9" font-weight="800" fill="#be123c">Needs Full Treatment</text>
+      </svg>`,
+
+      everyDrop: `<svg viewBox="0 0 320 205" aria-label="Earth freshwater fraction chart">
+        <rect x="28" y="42" width="264" height="44" rx="10" fill="#0284c7"/>
+        <text x="160" y="69" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">97% Saltwater (Oceans)</text>
+        <rect x="28" y="102" width="180" height="36" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <text x="118" y="124" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0c4a6e">~2% Locked in Ice &amp; Glaciers</text>
+        <rect class="glow-soft" x="218" y="102" width="74" height="36" rx="8" fill="#10b981" stroke="#047857" stroke-width="2"/>
+        <text x="255" y="124" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">&lt;1% Usable!</text>
+        <text x="160" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">Recycling Protects Our Tiny &lt;1% Freshwater!</text>
+      </svg>`,
+
+      coarseScreen: `<svg viewBox="0 0 320 205" aria-label="Coarse bar screen catching debris">
+        <rect x="20" y="68" width="280" height="72" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <line class="flow-dash" x1="28" y1="104" x2="292" y2="104" stroke="#06b6d4" stroke-width="8"/>
+        <g stroke="#334155" stroke-width="6">
+          <line x1="150" y1="54" x2="150" y2="154"/><line x1="168" y1="54" x2="168" y2="154"/>
+        </g>
+        <circle cx="136" cy="92" r="9" fill="#92400e"/>
+        <rect x="122" y="114" width="16" height="10" rx="3" fill="#64748b"/>
+        <text x="86" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">Debris Blocked</text>
+        <text x="236" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857">Water Passes →</text>
+        <text x="160" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Step 1: Protect Pumps from Sticks, Trash &amp; Grit</text>
+      </svg>`,
+
+      sedimentation: `<svg viewBox="0 0 320 205" aria-label="Sedimentation settling tank with sludge bottom">
+        <rect x="34" y="42" width="252" height="122" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <rect x="34" y="132" width="252" height="32" rx="6" fill="#78350f"/>
+        <circle class="drop-fall" cx="106" cy="76" r="6" fill="#92400e"/>
+        <circle class="drop-fall-2" cx="164" cy="72" r="7" fill="#78350f"/>
+        <circle class="drop-fall" cx="222" cy="80" r="5.5" fill="#a16207"/>
+        <text x="160" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">Clearer Water at Top</text>
+        <text x="160" y="152" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fef3c7">Settled Sludge Layer (Gravity ↓)</text>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Slow Flow Lets Heavy Particles Sink</text>
+      </svg>`,
+
+      sandCarbon: `<svg viewBox="0 0 320 205" aria-label="Multi-media sand, gravel, and carbon filter column">
+        <rect x="86" y="28" width="148" height="148" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+        <rect x="88" y="48" width="144" height="32" fill="#bae6fd"/>
+        <rect x="88" y="80" width="144" height="30" fill="#1e293b"/>
+        <rect x="88" y="110" width="144" height="30" fill="#fde68a"/>
+        <rect x="88" y="140" width="144" height="34" fill="#94a3b8"/>
+        <g font-size="10" font-weight="800">
+          <text x="160" y="68" text-anchor="middle" fill="#0369a1">Raw Water In ↓</text>
+          <text x="160" y="99" text-anchor="middle" fill="#e2e8f0">Activated Carbon</text>
+          <text x="160" y="129" text-anchor="middle" fill="#78350f">Fine Sand</text>
+          <text x="160" y="161" text-anchor="middle" fill="#0f172a">Coarse Gravel</text>
+        </g>
+        <text x="160" y="196" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Layered Traps Catch Smaller Particles Downward</text>
+      </svg>`,
+
+      microUltra: `<svg viewBox="0 0 320 205" aria-label="Microfiltration vs Ultrafiltration membrane pores">
+        <rect x="148" y="34" width="24" height="136" rx="6" fill="#0f766e"/>
+        <g fill="#ccfbf1">
+          <rect x="148" y="54" width="24" height="10"/><rect x="148" y="86" width="24" height="10"/>
+          <rect x="148" y="118" width="24" height="10"/><rect x="148" y="146" width="24" height="10"/>
+        </g>
+        <circle cx="88" cy="70" r="16" fill="#92400e"/><text x="88" y="74" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">Dust</text>
+        <circle cx="110" cy="116" r="12" fill="#7c3aed"/><text x="110" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">Bact.</text>
+        <line class="flow-dash" x1="176" y1="60" x2="276" y2="60" stroke="#06b6d4" stroke-width="5"/>
+        <line class="flow-dash" x1="176" y1="122" x2="276" y2="122" stroke="#06b6d4" stroke-width="5"/>
+        <text x="72" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">Microbes Blocked</text>
+        <text x="242" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="#047857">Pure H₂O →</text>
+        <text x="160" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">MF (0.1 µm) &amp; UF (0.01 µm) Membranes</text>
+      </svg>`,
+
+      aerobic: `<svg viewBox="0 0 320 205" aria-label="Aerobic bio-reactor tank with rising air bubbles">
+        <rect x="44" y="42" width="232" height="122" rx="14" fill="#cffafe" stroke="#0891b2" stroke-width="3"/>
+        <circle class="bubble-rise" cx="96" cy="144" r="7" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <circle class="bubble-rise-2" cx="160" cy="148" r="8" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <circle class="bubble-rise" cx="224" cy="142" r="7" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <ellipse cx="128" cy="96" rx="16" ry="10" fill="#10b981"/>
+        <ellipse cx="192" cy="86" rx="18" ry="11" fill="#059669"/>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0e7490">O₂ Bubbles Feed Helpful Bacteria</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">Microbes Eat Organic Waste → Clean Water + CO₂</text>
+      </svg>`,
+
+      anaerobic: `<svg viewBox="0 0 320 205" aria-label="Sealed anaerobic digester capturing biogas">
+        <path d="M76 160 L76 92 A84 54 0 0 1 244 92 L244 160 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+        <rect x="78" y="114" width="164" height="44" fill="#78350f"/>
+        <circle class="bubble-rise" cx="136" cy="108" r="6" fill="#fde047"/>
+        <circle class="bubble-rise-2" cx="184" cy="104" r="7" fill="#fbbf24"/>
+        <line x1="160" y1="38" x2="160" y2="14" stroke="#f59e0b" stroke-width="6"/>
+        <text x="160" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#fde047">CH₄ Biogas Energy ↑</text>
+        <text x="160" y="142" text-anchor="middle" font-size="10" font-weight="800" fill="#fef3c7">Oxygen-Free Sludge</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#3730a3">Zero O₂ → Turns Waste Into Methane Fuel!</text>
+      </svg>`,
+
+      carbon: `<svg viewBox="0 0 320 205" aria-label="Activated carbon adsorption pores trapping molecules">
+        <rect x="52" y="42" width="216" height="120" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+        <circle cx="106" cy="88" r="18" fill="#475569"/>
+        <circle cx="164" cy="116" r="22" fill="#475569"/>
+        <circle cx="216" cy="84" r="16" fill="#475569"/>
+        <circle class="glow-soft" cx="106" cy="88" r="7" fill="#f59e0b"/>
+        <circle class="glow-soft" cx="164" cy="116" r="8" fill="#22d3ee"/>
+        <circle class="glow-soft" cx="216" cy="84" r="6" fill="#fb7185"/>
+        <text x="160" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Adsorption: Molecules Stick to Carbon Pores</text>
+        <text x="160" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Removes Chlorine, Odors &amp; Chemical Tastes</text>
+      </svg>`,
+
+      uvOzone: `<svg viewBox="0 0 320 205" aria-label="UV-C quartz disinfection chamber">
+        <rect x="34" y="64" width="252" height="78" rx="16" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+        <rect class="glow-soft" x="48" y="92" width="224" height="22" rx="11" fill="#a855f7" stroke="#6d28d9" stroke-width="2"/>
+        <line class="flow-dash" x1="34" y1="80" x2="286" y2="80" stroke="#06b6d4" stroke-width="4"/>
+        <line class="flow-dash" x1="34" y1="126" x2="286" y2="126" stroke="#06b6d4" stroke-width="4"/>
+        <text x="160" y="107" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">UV-C Lamp (254 nm)</text>
+        <text x="160" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4c1d95">UV &amp; Ozone Disinfection (No Bad Taste!)</text>
+        <text x="160" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Neutralizes 99.99% of Germs &amp; Viruses</text>
+      </svg>`,
+
+      ro: `<svg viewBox="0 0 320 205" aria-label="Reverse osmosis pressure forcing H2O through membrane">
+        <rect x="148" y="34" width="22" height="136" rx="4" fill="#4f46e5"/>
+        <line class="flow-dash" x1="28" y1="102" x2="142" y2="102" stroke="#f59e0b" stroke-width="7"/>
+        <line class="flow-dash" x1="176" y1="102" x2="292" y2="102" stroke="#06b6d4" stroke-width="7"/>
+        <text x="82" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">High Pressure →</text>
+        <text x="82" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Salts / Brine Left</text>
+        <text x="236" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0284c7">Pure H₂O Out</text>
+        <text x="236" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Permeate Stream</text>
+        <text x="160" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="#312e81">Reverse Osmosis (RO) Membrane</text>
+      </svg>`,
+
+      vcd: `<svg viewBox="0 0 320 205" aria-label="Vapor compression distillation drum">
+        <circle class="spin-slow" cx="160" cy="104" r="62" fill="#e0f2fe" stroke="#0284c7" stroke-width="4" stroke-dasharray="14 6"/>
+        <circle cx="160" cy="104" r="34" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
+        <text x="160" y="102" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5eead4">STEAM</text>
+        <text x="160" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">→ COOL</text>
+        <text x="160" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#0c4a6e">Vapor Compression Distillation (VCD)</text>
+        <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Works in Zero Gravity by Spinning!</text>
+      </svg>`,
+
+      iss: `<svg viewBox="0 0 320 205" aria-label="ISS closed-loop water recovery diagram">
+        <rect x="18" y="34" width="102" height="58" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+        <text x="69" y="59" text-anchor="middle" font-size="10" font-weight="800" fill="#312e81">Cabin Air</text>
+        <text x="69" y="75" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4338ca">Sweat &amp; Breath</text>
+        <rect x="18" y="114" width="102" height="58" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="69" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">Urine Stream</text>
+        <text x="69" y="155" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">VCD Distiller</text>
+        <rect class="glow-soft" x="172" y="64" width="128" height="78" rx="14" fill="#0f766e" stroke="#2dd4bf" stroke-width="3"/>
+        <text x="236" y="96" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">ISS WRS</text>
+        <text x="236" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ccfbf1">~98% Recovered!</text>
+        <line class="flow-dash" x1="120" y1="63" x2="172" y2="90" stroke="#4f46e5" stroke-width="3.5"/>
+        <line class="flow-dash" x1="120" y1="143" x2="172" y2="116" stroke="#d97706" stroke-width="3.5"/>
+        <text x="160" y="194" text-anchor="middle" font-size="10" font-weight="800" fill="#0c4a6e">Pure Drinking Water for Astronauts</text>
+      </svg>`,
+
+      aquaponics: `<svg viewBox="0 0 320 205" aria-label="Aquaponics living machine closed loop">
+        <rect x="20" y="42" width="118" height="94" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="79" y="76" text-anchor="middle" font-size="24">🐟</text>
+        <text x="79" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">Fish Tank</text>
+        <rect x="182" y="42" width="118" height="94" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+        <text x="241" y="76" text-anchor="middle" font-size="24">🥬</text>
+        <text x="241" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">Plant Grow Bed</text>
+        <path class="flow-dash" d="M138 66 L182 66" fill="none" stroke="#d97706" stroke-width="4"/>
+        <path class="flow-dash" d="M182 118 L138 118" fill="none" stroke="#06b6d4" stroke-width="4"/>
+        <text x="160" y="168" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">Fish Feed Plants · Plant Roots Clean Water</text>
+      </svg>`
+    };
+
+    // ================= 4 PROGRESSIVE LEARNING STAGES (16 CONCEPTS) =================
+    const STAGES = {
+      stage1: [
+        {
+          tag: 'Stage 1 • Foundations', title: 'Earth’s Natural Water Cycle', svg: SVGS.waterCycle,
+          caption: 'The Original Closed-Loop System Powered by Sunlight',
+          def: 'Earth has been recycling the exact same water for billions of years! Solar heat turns ocean water into vapor (evaporation), clouds cool it (condensation), rain falls (precipitation), and rivers gather it back.',
+          rule: 'Natural Loop: Evaporation ↑ → Condensation → Precipitation ↓ → Collection',
+          tip: 'A glass of water you drink today may once have fallen as rain during the age of dinosaurs!',
+          glossary: [
+            { term: 'Evaporation', def: 'Sunlight warms liquid water into invisible water vapor.' },
+            { term: 'Condensation', def: 'Rising vapor cools in the sky to form cloud droplets.' },
+            { term: 'Precipitation', def: 'Heavy droplets fall back down as rain, snow, or hail.' },
+            { term: 'Collection', def: 'Water gathers in rivers, lakes, oceans & underground.' }
+          ],
+          apps: [
+            { em: '☀️', t: 'Solar Evaporation', d: 'Leaves salt behind, lifting pure fresh vapor upward.', q: 'Evaporation water cycle' },
+            { em: '🌧️', t: 'Rainwater Harvesting', d: 'Collects clean roof rain for gardens & irrigation.', q: 'Rainwater harvesting tank' },
+            { em: '🏔️', t: 'Mountain Snowpack', d: 'Acts as a natural frozen reservoir releasing water slowly.', q: 'Mountain snowpack river' },
+            { em: '💧', t: 'Aquifers', d: 'Underground gravel layers store filtered rainwater.', q: 'Groundwater aquifer diagram' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Closed vs. Open Water Systems', svg: SVGS.closedVsOpen,
+          caption: 'Linear Once-Through Use vs. Circular Closed-Loop Reuse',
+          def: 'An open (once-through) system uses clean water once and dumps it away. A closed-loop system captures, treats, and reuses that water repeatedly inside the same facility or habitat.',
+          rule: 'Open = High Freshwater Loss  |  Closed Loop = 90%+ Water Recovered',
+          tip: 'Many modern car washes capture and filter 85%+ of their rinse water in a closed loop!',
+          glossary: [
+            { term: 'Open System', def: 'Water flows in once, gets used, and leaves as waste.' },
+            { term: 'Closed Loop', def: 'Used water is cleaned and piped right back for reuse.' },
+            { term: 'Recovery %', def: 'Share of used water successfully returned as clean.' },
+            { term: 'Reclaimed', def: 'Treated wastewater safe for irrigation or industrial use.' }
+          ],
+          apps: [
+            { em: '🚗', t: 'Eco Car Washes', d: 'Filter and reuse soapy rinse water over and over.', q: 'Car wash water recycling' },
+            { em: '🛰️', t: 'Space Stations', d: 'Cannot run pipes to Earth—must close the loop!', q: 'ISS water recovery system' },
+            { em: '🏭', t: 'Cooling Towers', d: 'Recirculate industrial cooling water continuously.', q: 'Industrial cooling tower water' },
+            { em: '🏙️', t: 'Purple Pipe Cities', d: 'Reclaimed water irrigates city parks & golf courses.', q: 'Reclaimed water purple pipe' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Greywater vs. Blackwater', svg: SVGS.greyBlack,
+          caption: 'Sorting Used Water Streams Makes Recycling Faster & Safer',
+          def: 'Greywater comes from sinks, showers, and laundry—light soap and lint make it easier to clean. Blackwater comes from toilets and greasy kitchens, requiring full biological & disinfection treatment.',
+          rule: 'Greywater = Lightly Used (Easy Reuse)  |  Blackwater = Heavy Waste (Full Steps)',
+          tip: 'Keeping greywater separate from blackwater saves huge amounts of energy and chemicals!',
+          glossary: [
+            { term: 'Greywater', def: 'Used water from showers, sinks & washing machines.' },
+            { term: 'Blackwater', def: 'Toilet & heavy kitchen waste containing pathogens.' },
+            { term: 'Pathogen', def: 'Harmful microbe (bacteria/virus) that can cause illness.' },
+            { term: 'Separation', def: 'Using dual pipes to keep light and heavy streams apart.' }
+          ],
+          apps: [
+            { em: '🚿', t: 'Shower-to-Garden', d: 'Filtered greywater safely irrigates outdoor trees.', q: 'Greywater recycling garden' },
+            { em: '🚽', t: 'Dual-Flush Reuse', d: 'Treated greywater can flush building toilets.', q: 'Dual flush toilet water' },
+            { em: '🏢', t: 'Green Buildings', d: 'Hotels & dorms cut freshwater bills with dual piping.', q: 'Green building water reuse' },
+            { em: '⚠️', t: 'Kitchen Grease', d: 'Fats & food scraps belong in full wastewater treatment.', q: 'Wastewater treatment plant' }
+          ]
+        },
+        {
+          tag: 'Stage 1 • Foundations', title: 'Why Every Drop Counts', svg: SVGS.everyDrop,
+          caption: 'Less Than 1% of Earth’s Water is Accessible Freshwater',
+          def: 'Although Earth looks blue from space, 97% of its water is salty ocean and ~2% is frozen in glaciers. Less than 1% is liquid freshwater available for drinking, farming, and cities!',
+          rule: '97% Saltwater + ~2% Frozen Ice + <1% Accessible Freshwater = 100%',
+          tip: 'Recycling water protects rivers, lakes, and underground aquifers for future generations.',
+          glossary: [
+            { term: '97% Ocean', def: 'Saltwater too salty to drink without desalination.' },
+            { term: '2% Glaciers', def: 'Freshwater locked up inside polar ice caps & snow.' },
+            { term: '<1% Usable', def: 'Tiny share in lakes, rivers & aquifers we rely on.' },
+            { term: 'Conservation', def: 'Using less freshwater & reusing what we already have.' }
+          ],
+          apps: [
+            { em: '🌾', t: 'Agriculture (~70%)', d: 'Farming uses the largest share of global freshwater.', q: 'Drip irrigation agriculture' },
+            { em: '🏜️', t: 'Dry Cities', d: 'Cities like Singapore & Los Angeles lead water reuse.', q: 'NEWater Singapore plant' },
+            { em: '🏠', t: 'Leak Fixes', d: 'Fixing one dripping faucet saves thousands of gallons.', q: 'Water conservation faucet' },
+            { em: '🌊', t: 'Desalination', d: 'Removes ocean salt, though it requires high energy.', q: 'Desalination plant reverse osmosis' }
+          ]
+        }
+      ],
+      stage2: [
+        {
+          tag: 'Stage 2 • Physical Filters', title: 'Coarse Screens & Grit Removal', svg: SVGS.coarseScreen,
+          caption: 'First Line of Defense: Bar Screens Stop Large Debris',
+          def: 'Every water recycling plant starts with physical bar screens and grit chambers. They trap leaves, plastic wrappers, hair, sand, and pebbles before water reaches delicate pumps and membranes.',
+          rule: 'Step 1 = Trap Large Solids First to Protect Downstream Equipment',
+          tip: 'Flushable wipes still clog city screens—only flush toilet paper to keep treatment plants smooth!',
+          glossary: [
+            { term: 'Bar Screen', def: 'Parallel metal bars catching trash, sticks & wipes.' },
+            { term: 'Grit', def: 'Heavy sand, gravel & coffee grounds that wear pumps.' },
+            { term: 'Influent', def: 'Raw dirty water entering the first treatment step.' },
+            { term: 'Effluent', def: 'Cleaner water flowing out to the next stage.' }
+          ],
+          apps: [
+            { em: '🏗️', t: 'Headworks', d: 'Entry chamber of every municipal water plant.', q: 'Wastewater bar screen' },
+            { em: '🌧️', t: 'Storm Drains', d: 'Metal grates stop street litter from reaching rivers.', q: 'Storm drain grate filter' },
+            { em: '🏊', t: 'Pool Skimmers', d: 'Mesh baskets trap floating leaves before the pump.', q: 'Swimming pool skimmer basket' },
+            { em: '🐟', t: 'Aquarium Intake', d: 'Sponge pre-filters protect quiet water pumps.', q: 'Aquarium filter sponge' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Physical Filters', title: 'Sedimentation & Settling', svg: SVGS.sedimentation,
+          caption: 'Gravity Pulls Heavy Suspended Solids Down to the Tank Floor',
+          def: 'Once large trash is gone, water slows down inside wide settling tanks (clarifiers). Gravity pulls heavier mud, silt, and tiny solids downward to form a sludge layer while clearer water flows off the top.',
+          rule: 'Slow Velocity + Gravity = Suspended Solids Sink as Sludge',
+          tip: 'Engineers sometimes add safe coagulants (like alum) so tiny floating specks clump together and sink faster!',
+          glossary: [
+            { term: 'Clarifier', def: 'Wide quiet tank where water slows for settling.' },
+            { term: 'Sludge', def: 'Thick settled layer of mud & solids at the bottom.' },
+            { term: 'Turbidity', def: 'Cloudiness caused by floating microscopic specks.' },
+            { term: 'Coagulant', def: 'Helper mineral that clumps fine particles together.' }
+          ],
+          apps: [
+            { em: '💧', t: 'City Clarifiers', d: 'Giant circular concrete tanks separating solids.', q: 'Wastewater clarifier tank' },
+            { em: '🏞️', t: 'Retention Ponds', d: 'Let muddy stormwater settle before joining creeks.', q: 'Stormwater retention pond' },
+            { em: '☕', t: 'French Press', d: 'Grounds settle at the bottom before pouring.', q: 'Water turbidity comparison' },
+            { em: '🧪', t: 'Jar Testing', d: 'Labs test exact coagulant doses for clear water.', q: 'Water treatment jar test' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Physical Filters', title: 'Multi-Media Sand & Carbon Filters', svg: SVGS.sandCarbon,
+          caption: 'Stacked Layers Trap Progressively Smaller Particles',
+          def: 'Water trickles down through stacked beds of activated carbon, fine sand, and coarse gravel. Larger specks stay near the top while finer gaps deeper down trap stubborn suspended dirt.',
+          rule: 'Top (Coarse/Carbon) → Middle (Fine Sand) → Bottom (Support Gravel)',
+          tip: 'When filters fill up with dirt, plants "backwash" clean water upward to flush them fresh again!',
+          glossary: [
+            { term: 'Carbon Bed', def: 'Porous granules trapping odors & organic chemicals.' },
+            { term: 'Fine Sand', def: 'Tight mineral grains straining microscopic silt.' },
+            { term: 'Gravel', def: 'Coarse stone base supporting upper filter layers.' },
+            { term: 'Backwash', def: 'Reversing water flow upward to clean a clogged filter.' }
+          ],
+          apps: [
+            { em: '🚰', t: 'Tap Filters', d: 'Pitcher & fridge cartridges use carbon + media.', q: 'Water filter cartridge carbon' },
+            { em: '🏊', t: 'Sand Pool Filters', d: 'Keep backyard pool water crystal clear all summer.', q: 'Swimming pool sand filter' },
+            { em: '🏕️', t: 'DIY Bio-Sand', d: 'Layered sand filters provide safe village water.', q: 'Biosand water filter' },
+            { em: '🌿', t: 'Rain Gardens', d: 'Soil & gravel layers naturally filter street runoff.', q: 'Rain garden filtration' }
+          ]
+        },
+        {
+          tag: 'Stage 2 • Physical Filters', title: 'Microfiltration & Ultrafiltration', svg: SVGS.microUltra,
+          caption: 'Hollow-Fiber Membranes Blocking Bacteria & Tiny Particles',
+          def: 'Microfiltration (MF) and Ultrafiltration (UF) push water through microscopic polymer membrane pores thousands of times thinner than a human hair—physically blocking bacteria, cysts, and even some viruses.',
+          rule: 'MF Pores (~0.1 µm): Block Bacteria  |  UF Pores (~0.01 µm): Block Viruses',
+          tip: 'Unlike chemical disinfectants, membrane pores act like an ultra-fine physical sieve!',
+          glossary: [
+            { term: 'MF (0.1 µm)', def: 'Microfiltration blocking suspended solids & bacteria.' },
+            { term: 'UF (0.01 µm)', def: 'Ultrafiltration catching smaller colloids & viruses.' },
+            { term: 'Membrane', def: 'Thin selective barrier letting H₂O pass while blocking germs.' },
+            { term: 'Micron (µm)', def: 'One millionth of a meter (hair is ~70 µm wide).' }
+          ],
+          apps: [
+            { em: '🎒', t: 'Backpacking Straws', d: 'Hollow-fiber UF lets hikers drink safely from streams.', q: 'Hollow fiber water filter' },
+            { em: '🏙️', t: 'Water Reuse Plants', d: 'UF pre-treats water before Reverse Osmosis.', q: 'Ultrafiltration membrane module' },
+            { em: '🥛', t: 'Food Processing', d: 'Separates clean water & milk proteins gently.', q: 'Membrane filtration industrial' },
+            { em: '🏥', t: 'Hospital Water', d: 'Produces ultra-clean, bacteria-free rinse water.', q: 'Water purification membrane' }
+          ]
+        }
+      ],
+      stage3: [
+        {
+          tag: 'Stage 3 • Bio & Chemical', title: 'Aerobic Bio-Reactors', svg: SVGS.aerobic,
+          caption: 'Pumping Oxygen Bubbles Feeds Helpful Waste-Eating Bacteria',
+          def: 'In an aerobic bio-reactor, blowers pump oxygen bubbles through wastewater. Friendly oxygen-loving microbes eat dissolved sugars, oils, and nitrogen waste—turning murky water into clean fluid.',
+          rule: 'Organic Waste + O₂ + Helpful Bacteria → Clean Water + CO₂ + Biomass',
+          tip: 'Think of aerobic bacteria as a tiny underground cleanup crew working 24/7!',
+          glossary: [
+            { term: 'Aerobic', def: 'Process requiring dissolved oxygen (O₂) to run.' },
+            { term: 'O₂ Bubbles', def: 'Air pumped upward to keep microbes active & healthy.' },
+            { term: 'Biomass', def: 'Fluffy clumps of helpful microbes eating waste.' },
+            { term: 'Bioreactor', def: 'Engineered tank hosting living cleanup bacteria.' }
+          ],
+          apps: [
+            { em: '🏭', t: 'Activated Sludge', d: 'Core biological step inside modern city plants.', q: 'Aeration tank wastewater' },
+            { em: '🐠', t: 'Bio-Balls', d: 'High-surface plastic beads housing tank bacteria.', q: 'Aquarium bio balls filter' },
+            { em: '🏢', t: 'MBR Systems', d: 'Combine aerobic bacteria + UF membranes in one tank.', q: 'Membrane bioreactor MBR' },
+            { em: '🌿', t: 'Constructed Wetlands', d: 'Plant roots pump oxygen down to soil microbes.', q: 'Constructed wetland wastewater' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Bio & Chemical', title: 'Anaerobic Digestion & Biogas', svg: SVGS.anaerobic,
+          caption: 'Sealed Oxygen-Free Tank Turning Sludge Into Renewable Methane',
+          def: 'When sludge settles without oxygen (anaerobic), special microbes break it down inside sealed domes. This cuts waste volume in half and produces methane biogas (CH₄) to generate electricity and heat!',
+          rule: 'Sludge (Zero O₂) → CH₄ Biogas Energy + Nutrient-Rich Biosolids',
+          tip: 'Many water recycling plants generate so much biogas that they power themselves cleanly!',
+          glossary: [
+            { term: 'Anaerobic', def: 'Happens inside a sealed tank with NO oxygen.' },
+            { term: 'Biogas (CH₄)', def: 'Methane gas captured to fuel engines & heaters.' },
+            { term: 'Digester', def: 'Airtight dome where anaerobic microbes thrive.' },
+            { term: 'Biosolids', def: 'Treated nutrient-rich residue useful as fertilizer.' }
+          ],
+          apps: [
+            { em: '⚡', t: 'Energy-Positive Plants', d: 'Burn captured biogas to run pumps & aeration.', q: 'Anaerobic digester domes' },
+            { em: '🐄', t: 'Farm Digesters', d: 'Turn dairy manure into clean farm electricity.', q: 'Biogas digester farm' },
+            { em: '🌱', t: 'Soil Fertilizer', d: 'Stabilized biosolids return nutrients to farmland.', q: 'Compost biosolids soil' },
+            { em: '♻️', t: 'Food Waste Loops', d: 'Schools & cities digest cafeteria scraps cleanly.', q: 'Biogas energy plant' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Bio & Chemical', title: 'Activated Carbon Adsorption', svg: SVGS.carbon,
+          caption: 'Microscopic Pores Attract & Hold Dissolved Chemical Molecules',
+          def: 'Activated carbon is heated charcoal riddled with millions of microscopic pores. Instead of just straining solids, chemical molecules STICK to its surface (adsorption)—removing odors, chlorine, and tastes.',
+          rule: 'Absorption = Soaks Inside  |  Adsorption = Sticks Tightly to Surface Pores',
+          tip: 'Just 1 gram of activated carbon has as much internal surface area as a whole tennis court!',
+          glossary: [
+            { term: 'Adsorption', def: 'Dissolved molecules clinging to the carbon surface.' },
+            { term: 'Pores', def: 'Tiny internal tunnels giving huge trapping area.' },
+            { term: 'Chlorine', def: 'Disinfectant chemical removed for better taste.' },
+            { term: 'GAC', def: 'Granular Activated Carbon used in large filter tanks.' }
+          ],
+          apps: [
+            { em: '🥤', t: 'Fridge Pitchers', d: 'Remove tap chlorine odor for crisp drinking water.', q: 'Activated carbon water filter' },
+            { em: '🐟', t: 'Fish Tank Cartridges', d: 'Keep aquarium water clear and odor-free.', q: 'Activated carbon granules' },
+            { em: '🏥', t: 'Medical Filters', d: 'Purify water for kidney dialysis & lab work.', q: 'Water purification activated carbon' },
+            { em: '🚀', t: 'Spacecraft Beds', d: 'Polish trace organic odors out of recycled air & water.', q: 'Activated charcoal texture' }
+          ]
+        },
+        {
+          tag: 'Stage 3 • Bio & Chemical', title: 'UV & Ozone Disinfection', svg: SVGS.uvOzone,
+          caption: 'Chemical-Free Light & Ozone Neutralize 99.99% of Germs',
+          def: 'Before recycled water is reused or drunk, disinfection stops any remaining germs. UV-C light scrambles microbe DNA inside a quartz sleeve, while ozone (O₃) oxidizes pathogens and turns safely back into oxygen.',
+          rule: 'UV-C (254 nm) = Scrambles Germs | O₃ (Ozone) → Safe O₂ After Treatment',
+          tip: 'Unlike heavy chlorine, UV-C leaves zero chemical taste or smell in the final clean water!',
+          glossary: [
+            { term: 'UV-C', def: 'High-energy ultraviolet light disabling microbe DNA.' },
+            { term: '254 nm', def: 'Peak wavelength most effective at stopping germs.' },
+            { term: 'Ozone (O₃)', def: 'Reactive oxygen gas killing microbes cleanly.' },
+            { term: 'Disinfection', def: 'Final polishing step ensuring safe, germ-free water.' }
+          ],
+          apps: [
+            { em: '💧', t: 'City UV Channels', d: 'Glow purple underwater to sterilize effluent.', q: 'UV disinfection wastewater' },
+            { em: '🍾', t: 'Bottling Plants', d: 'Use ozone to sanitize reusable bottles cleanly.', q: 'Ozone water treatment' },
+            { em: '🏠', t: 'Home UV Units', d: 'Protect rural well water without adding chemicals.', q: 'UV water sterilizer lamp' },
+            { em: '🏊', t: 'Clean Pools', d: 'Lower harsh chlorine odors with secondary UV.', q: 'Swimming pool UV system' }
+          ]
+        }
+      ],
+      stage4: [
+        {
+          tag: 'Stage 4 • Closed-Loop Tech', title: 'Reverse Osmosis & Brine Recovery', svg: SVGS.ro,
+          caption: 'High Pressure Forces Pure H₂O Through a Semi-Permeable Membrane',
+          def: 'Reverse Osmosis (RO) pushes salty or recycled water under high pressure against a super-tight membrane. Pure H₂O molecules squeeze through as permeate, leaving dissolved salts and metals behind as brine.',
+          rule: 'High Pressure → Pure H₂O (Permeate) Passes  |  Salts Stay in Brine',
+          tip: 'Modern RO plants use energy-recovery wheels to cut electricity use by over 50%!',
+          glossary: [
+            { term: 'RO Membrane', def: 'Tightest barrier blocking even dissolved salt ions.' },
+            { term: 'Permeate', def: 'Ultra-pure freshwater that passes through the membrane.' },
+            { term: 'Brine', def: 'Concentrated salty reject stream left behind.' },
+            { term: 'Pressure', def: 'Pump force overcoming natural osmotic flow.' }
+          ],
+          apps: [
+            { em: '🚰', t: 'Under-Sink RO', d: 'Produces crisp, ultra-pure drinking water at home.', q: 'Reverse osmosis home filter' },
+            { em: '🌊', t: 'Desalination', d: 'Turns ocean seawater into city drinking water.', q: 'Reverse osmosis desalination' },
+            { em: '🏙️', t: 'Direct Potable Reuse', d: 'Recycles purified city water to drinking standards.', q: 'Water recycling RO plant' },
+            { em: '💻', t: 'Microchip Fabs', d: 'Need ultra-pure RO water to rinse silicon wafers.', q: 'Ultrapure water semiconductor' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Closed-Loop Tech', title: 'Vapor Compression Distillation', svg: SVGS.vcd,
+          caption: 'Spinning Drum Separates Pure Steam from Salts in Zero Gravity',
+          def: 'Boiling normally relies on gravity so bubbles float up. On a space station, Vapor Compression Distillation (VCD) spins a drum to create artificial gravity—separating pure steam from salty brine and reusing the heat!',
+          rule: 'Spin (Centrifugal Force) + Low-Pressure Boil → Condense Pure Distillate',
+          tip: 'Recycling the heat of condensation makes VCD dramatically more efficient than a stovetop kettle!',
+          glossary: [
+            { term: 'VCD', def: 'Vapor Compression Distillation—efficient space distiller.' },
+            { term: 'Distillate', def: 'Pure water condensed back from clean steam.' },
+            { term: 'Centrifugal', def: 'Spinning force acting like gravity to pull brine out.' },
+            { term: 'Latent Heat', def: 'Heat recycled from condensing steam to boil new liquid.' }
+          ],
+          apps: [
+            { em: '🛰️', t: 'ISS Urine Processor', d: 'Recovers pure water from astronaut wastewater.', q: 'ISS urine processor assembly' },
+            { em: '🚢', t: 'Cruise Ships', d: 'Produce fresh drinking water right at sea.', q: 'Ship freshwater distiller' },
+            { em: '🏭', t: 'Zero Liquid Discharge', d: 'Industries recover every last drop from brine.', q: 'Vapor compression evaporator' },
+            { em: '🧪', t: 'Lab Distillation', d: 'Prepares contaminant-free distilled water.', q: 'Distillation apparatus chemistry' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Closed-Loop Tech', title: 'ISS Water Recovery Systems', svg: SVGS.iss,
+          caption: 'How Astronauts Recover ~98% of Every Drop in Orbit',
+          def: 'Resupplying water by rocket costs thousands of dollars per gallon. The International Space Station (ISS) captures cabin humidity (sweat & breath) plus urine distillate, filters and oxidizes it, and returns ultra-pure drinking water!',
+          rule: 'Cabin Humidity + VCD Urine Distillate → Multi-Filter + Oxidation → ~98% Loop',
+          tip: 'In 2023, NASA achieved ~98% water recovery on the ISS—a crucial milestone for Mars missions!',
+          glossary: [
+            { term: 'ISS WRS', def: 'Water Recovery System onboard the Space Station.' },
+            { term: 'Humidity', def: 'Water vapor from astronaut breath & sweat.' },
+            { term: 'Oxidation', def: 'High-heat catalytic reactor breaking down trace toxins.' },
+            { term: '~98% Loop', def: 'Almost every single drop is reused continuously.' }
+          ],
+          apps: [
+            { em: '🛰️', t: 'Low Earth Orbit', d: 'Keeps 6–7 astronauts hydrated without daily rockets.', q: 'NASA water recovery system ISS' },
+            { em: '🔴', t: 'Future Mars Bases', d: 'Essential closed-loop life support for deep space.', q: 'Mars habitat life support' },
+            { em: '🤿', t: 'Submarines', d: 'Run sealed life-support loops deep underwater.', q: 'Submarine water system' },
+            { em: '🏜️', t: 'Remote Outposts', d: 'Cut water trucking needs in Arctic/desert stations.', q: 'Antarctic research station water' }
+          ]
+        },
+        {
+          tag: 'Stage 4 • Closed-Loop Tech', title: 'Aquaponics & Living Machines', svg: SVGS.aquaponics,
+          caption: 'Symbiotic Biological Loop: Fish Feed Plants, Plants Clean Water',
+          def: 'Aquaponics links fish tanks with soil-free plant beds in a living closed loop. Beneficial bacteria convert fish waste into plant fertilizer; plant roots absorb those nutrients and send clean water straight back to the fish!',
+          rule: 'Fish Waste → Nitrifying Bacteria → Plant Fertilizer → Clean Water → Fish',
+          tip: 'Aquaponics uses up to 90% LESS water than outdoor farming while producing BOTH fresh greens and fish!',
+          glossary: [
+            { term: 'Aquaponics', def: 'Fish farming + hydroponic plants in one water loop.' },
+            { term: 'Living Machine', def: 'Indoor ecological tanks mimicking natural wetlands.' },
+            { term: 'Nitrification', def: 'Bacteria turning fish ammonia into plant nitrates.' },
+            { term: 'Symbiosis', def: 'Two living systems helping each other thrive.' }
+          ],
+          apps: [
+            { em: '🥬', t: 'Urban Farms', d: 'Grow lettuce, basil & tilapia inside city warehouses.', q: 'Aquaponics indoor farm' },
+            { em: '🏫', t: 'School Labs', d: 'Popular classroom ecosystem teaching biology & water.', q: 'Classroom aquaponics system' },
+            { em: '🌿', t: 'Eco-Centers', d: 'Living machines purify building wastewater naturally.', q: 'Living machine wastewater' },
+            { em: '🚀', t: 'Space Gardens', d: 'Future habitats blend plants, water & oxygen loops.', q: 'Bioregenerative life support' }
+          ]
+        }
+      ]
+    };
+
+    // ================= STAGE 5: 20 WATER LOOP QUIZ QUESTIONS =================
+    const QUIZ_BANK = [
+      // Stage 1 (5)
+      { stage: 'stage1', tag: 'Stage 1 • Water Cycle', q: 'Which solar-powered step turns liquid ocean water into rising water vapor?', svg: SVGS.waterCycle, opts: ['Condensation', 'Evaporation', 'Precipitation', 'Collection'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Closed Systems', q: 'How is a closed-loop water system different from an open once-through system?', svg: SVGS.closedVsOpen, opts: ['Closed loops dump water once', 'Closed loops clean & reuse water repeatedly', 'Closed loops use only saltwater', 'They are identical'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Greywater', q: 'Which household stream is considered GREYWATER (easier to recycle)?', svg: SVGS.greyBlack, opts: ['Toilet waste', 'Shower & sink water', 'Motor oil', 'Paint thinner'], ans: 1 },
+      { stage: 'stage1', tag: 'Stage 1 • Freshwater', q: 'Roughly what fraction of Earth’s water is liquid freshwater accessible for use?', svg: SVGS.everyDrop, opts: ['97%', '50%', '25%', 'Less than 1%'], ans: 3 },
+      { stage: 'stage1', tag: 'Stage 1 • Blackwater', q: 'Why must blackwater (toilet waste) be kept separate from greywater when possible?', svg: SVGS.greyBlack, opts: ['It carries pathogens needing full treatment', 'It is colder', 'It has no water', 'It evaporates instantly'], ans: 0 },
+      // Stage 2 (5)
+      { stage: 'stage2', tag: 'Stage 2 • Coarse Screens', q: 'What is the main job of a bar screen at the start of a water recycling plant?', svg: SVGS.coarseScreen, opts: ['Add salt', 'Catch big trash, sticks & wipes to protect pumps', 'Freeze water', 'Measure pH'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Sedimentation', q: 'Which force pulls heavy suspended solids down as sludge in a slow settling tank?', svg: SVGS.sedimentation, opts: ['Magnetism', 'Gravity', 'Light pressure', 'Sound waves'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Sand & Carbon', q: 'How do plants clean a multi-media sand filter once it traps lots of dirt?', svg: SVGS.sandCarbon, opts: ['Backwashing clean water upward', 'Painting it blue', 'Freezing it solid', 'Adding mud'], ans: 0 },
+      { stage: 'stage2', tag: 'Stage 2 • Membranes', q: 'Which membrane has smaller pores capable of blocking tiny viruses (~0.01 µm)?', svg: SVGS.microUltra, opts: ['Bar screen', 'Ultrafiltration (UF)', 'Gravel bed', 'Garden hose'], ans: 1 },
+      { stage: 'stage2', tag: 'Stage 2 • Turbidity', q: 'What does the word "turbidity" describe in water quality testing?', svg: SVGS.sedimentation, opts: ['Cloudiness from floating specks', 'Sweetness', 'Temperature', 'Noise level'], ans: 0 },
+      // Stage 3 (5)
+      { stage: 'stage3', tag: 'Stage 3 • Aerobic', q: 'Why do engineers pump oxygen bubbles into an aerobic bio-reactor?', svg: SVGS.aerobic, opts: ['To feed helpful waste-eating bacteria', 'To freeze the tank', 'To add odor', 'To make rust'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Anaerobic', q: 'What valuable renewable gas is captured inside an oxygen-free anaerobic digester?', svg: SVGS.anaerobic, opts: ['Helium', 'Methane biogas (CH₄)', 'Neon', 'Smoke'], ans: 1 },
+      { stage: 'stage3', tag: 'Stage 3 • Activated Carbon', q: 'What is the process where dissolved odors & chlorine stick to carbon pore surfaces?', svg: SVGS.carbon, opts: ['Adsorption', 'Evaporation', 'Freezing', 'Melting'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • UV-C', q: 'How does UV-C light disinfect recycled water without leaving a chemical taste?', svg: SVGS.uvOzone, opts: ['Scrambles microbe DNA', 'Adds heavy salt', 'Turns water into ice', 'Blocks gravity'], ans: 0 },
+      { stage: 'stage3', tag: 'Stage 3 • Ozone', q: 'What harmless gas does ozone (O₃) naturally break down into after disinfection?', svg: SVGS.uvOzone, opts: ['Oxygen (O₂)', 'Smoke', 'Gasoline', 'Chlorine'], ans: 0 },
+      // Stage 4 (5)
+      { stage: 'stage4', tag: 'Stage 4 • Reverse Osmosis', q: 'In Reverse Osmosis, what is the ultra-pure water passing through the membrane called?', svg: SVGS.ro, opts: ['Brine', 'Sludge', 'Permeate', 'Grit'], ans: 2 },
+      { stage: 'stage4', tag: 'Stage 4 • VCD Space Tech', q: 'Why does Vapor Compression Distillation (VCD) spin its drum inside a space station?', svg: SVGS.vcd, opts: ['To mimic gravity in orbit', 'To play music', 'To cool snacks', 'To block sunlight'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • ISS WRS', q: 'About how much water can NASA’s upgraded ISS Water Recovery System recover?', svg: SVGS.iss, opts: ['10%', '35%', '50%', 'Up to ~98%'], ans: 3 },
+      { stage: 'stage4', tag: 'Stage 4 • Aquaponics', q: 'In an aquaponics closed loop, what naturally converts fish waste into plant nutrients?', svg: SVGS.aquaponics, opts: ['Beneficial nitrifying bacteria', 'Plastic foam', 'Cold ice', 'Salt crystals'], ans: 0 },
+      { stage: 'stage4', tag: 'Stage 4 • Brine', q: 'In Reverse Osmosis, what is the concentrated salty water left behind called?', svg: SVGS.ro, opts: ['Permeate', 'Vapor', 'Brine', 'Humidity'], ans: 2 }
+    ];
+
+    // ================= SAFE AUDIO, SPEECH & CONFETTI =================
+    function beep(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (muted) return;
+      try {
+        if ('speechSynthesis' in window) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          u.volume = 1;
+          window.__wlUtterance = u;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#06b6d4', '#14b8a6', '#4f46e5', '#10b981', '#fde047', '#f43f5e'];
+        const pieces = Array.from({ length: 55 }, () => ({
+          x: canvas.width / 2, y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.7) * 13,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        }));
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          pieces.forEach(p => {
+            if (p.life <= 0.02) return;
+            alive = true;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.02;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          });
+          if (alive) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      } catch (e) {}
+    }
+
+    function addCoin() {
+      coins += 1;
+      document.getElementById('coinCount').textContent = coins;
+      try { localStorage.setItem(STORAGE_KEY, String(coins)); } catch (e) {}
+      beep(587, 0.12, 'triangle');
+      setTimeout(() => beep(880, 0.22, 'triangle'), 90);
+      launchConfetti();
+    }
+
+    // ================= RENDERERS =================
+    function renderConcept() {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      const c = list[conceptIdx];
+
+      document.getElementById('stage1WlBanner').classList.toggle('hidden', currentStage !== 'stage1');
+
+      document.getElementById('conceptPills').innerHTML = list.map((item, i) =>
+        `<button type="button" class="pill ${i === conceptIdx ? 'active' : ''}" onclick="window.wlSelectConcept(${i})">${i + 1}. ${item.title.split(':')[0].split('&')[0].trim()}</button>`
+      ).join('');
+
+      document.getElementById('conceptTag').textContent = c.tag;
+      document.getElementById('conceptTitle').textContent = c.title;
+      document.getElementById('conceptSvg').innerHTML = c.svg;
+      document.getElementById('plateCaption').textContent = c.caption;
+      document.getElementById('conceptDef').textContent = c.def;
+      document.getElementById('conceptRule').textContent = c.rule;
+      document.getElementById('conceptTip').textContent = '💡 Did You Know? ' + c.tip;
+      document.getElementById('conceptProgress').textContent = `${conceptIdx + 1} / ${list.length}`;
+
+      document.getElementById('conceptGlossary').innerHTML = (c.glossary || []).map(g =>
+        `<div class="glossary-item"><span class="glossary-badge">${g.term}</span><span>${g.def}</span></div>`
+      ).join('');
+
+      document.getElementById('conceptApps').innerHTML = c.apps.map(a => {
+        const url = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(a.q);
+        return `<div class="app-card">
+          <div class="em">${a.em}</div>
+          <h4>${a.t}</h4>
+          <p>${a.d}</p>
+          <a class="search-link" href="${url}" target="_blank" rel="noopener noreferrer">🔍 Search Real Photo ↗</a>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const item = activeQuiz[quizIdx];
+      document.getElementById('quizTag').textContent = `${item.tag} (${quizIdx + 1}/${activeQuiz.length})`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizSvgWrap').innerHTML = item.svg;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('btnNextQuiz').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((opt, i) =>
+        `<button type="button" class="opt-btn" onclick="window.wlAnswer(this, ${i}, ${item.ans})">${opt}</button>`
+      ).join('');
+    }
+
+    // ================= GLOBAL TOUCH-SAFE HANDLERS =================
+    window.wlStart = function (stageKey) {
+      currentStage = stageKey;
+      const welcome = document.getElementById('viewWelcome');
+      const game = document.getElementById('viewGame');
+      const pauseBtn = document.getElementById('btnPause');
+      const menuBtn = document.getElementById('btnMenu');
+
+      if (stageKey === 'menu') {
+        welcome.classList.remove('hidden');
+        game.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      welcome.classList.add('hidden');
+      game.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      menuBtn.classList.remove('hidden');
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === stageKey));
+      const isQuiz = stageKey === 'stage5';
+      document.getElementById('viewLearn').classList.toggle('hidden', isQuiz);
+      document.getElementById('viewQuiz').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        window.wlSetQuizFilter(quizFilter);
+      } else {
+        conceptIdx = 0;
+        renderConcept();
+      }
+      beep(520, 0.08);
+    };
+
+    window.wlSelectConcept = function (idx) {
+      conceptIdx = idx;
+      renderConcept();
+      beep(520, 0.08);
+    };
+
+    window.wlStep = function (dir) {
+      const list = STAGES[currentStage];
+      if (!list) return;
+      conceptIdx = (conceptIdx + dir + list.length) % list.length;
+      renderConcept();
+      beep(dir > 0 ? 560 : 460, 0.08);
+    };
+
+    window.wlReplay = function () {
+      const box = document.getElementById('plateBox');
+      box.classList.remove('anim-on');
+      void box.offsetWidth;
+      box.classList.add('anim-on');
+      beep(620, 0.08);
+    };
+
+    window.wlSetQuizFilter = function (filter) {
+      quizFilter = filter;
+      document.querySelectorAll('[data-qf]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qf === filter);
+      });
+      activeQuiz = filter === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.stage === filter);
+      quizIdx = 0;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.wlAnswer = function (btnEl, selectedIdx, correctIdx) {
+      if (quizAnswered) return;
+      const fb = document.getElementById('quizFeedback');
+      if (selectedIdx === correctIdx) {
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        fb.textContent = '🎉 Spot on! +1 Gold Coin!';
+        fb.style.color = '#059669';
+        addCoin();
+        document.getElementById('btnNextQuiz').classList.remove('hidden');
+      } else {
+        btnEl.classList.add('wrong');
+        fb.textContent = 'Almost! No penalty—try another choice.';
+        fb.style.color = '#e11d48';
+        beep(260, 0.14, 'sawtooth');
+      }
+    };
+
+    window.wlNextQuiz = function () {
+      quizIdx = (quizIdx + 1) % activeQuiz.length;
+      renderQuiz();
+      beep(540, 0.08);
+    };
+
+    window.wlSpeak = function () {
+      const c = STAGES[currentStage] && STAGES[currentStage][conceptIdx];
+      if (!c) return;
+      const glossaryText = (c.glossary || []).map(g => `${g.term}: ${g.def}`).join(' ');
+      speak(`${c.title}. ${c.def} ${c.tip} Key terms: ${glossaryText}`);
+    };
+
+    window.wlSpeakQuiz = function () {
+      const item = activeQuiz[quizIdx];
+      if (item) speak(item.q);
+    };
+
+    window.wlToggleMute = function () {
+      muted = !muted;
+      document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    };
+
+    window.wlPause = function (open) {
+      document.getElementById('pauseModal').classList.toggle('open', open);
+    };
+
+    // Initialize saved gold coin counter
+    document.getElementById('coinCount').textContent = coins;
+  </script>
+</body>
+</html>
